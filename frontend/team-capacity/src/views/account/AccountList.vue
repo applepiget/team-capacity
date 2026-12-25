@@ -66,7 +66,7 @@
             :error="loadError"
             error-title="账号列表加载失败"
             empty-text="暂无账号"
-            empty-hint="当前筛选条件下没有账号；可为在岗人员批量创建账号，或手工新建账号。"
+            empty-hint="当前筛选条件下没有账号；可为在岗自有人员批量创建账号，或手工新建账号。"
             action-text="新建账号"
             :show-action="true"
             @retry="load"
@@ -190,7 +190,7 @@
         <el-form-item label="绑定人员" prop="personId">
           <el-select
             v-model="createForm.personId"
-            placeholder="选填；选择系统中的在岗人员"
+            placeholder="选填；选择系统中的在岗自有人员"
             clearable
             filterable
             style="width: 100%"
@@ -205,7 +205,7 @@
               <span class="opt-sub">{{ person.personTypeDesc || '' }}</span>
             </el-option>
           </el-select>
-          <p class="form-hint">一个人员只能绑定一个账号；团队成员须绑定本人，否则无法操作「本人相关」任务。</p>
+          <p class="form-hint">仅列在岗自有人员（外援不建账号）；一个人员只能绑定一个账号；团队成员须绑定本人，否则无法操作「本人相关」任务。</p>
         </el-form-item>
         <el-form-item label="角色" prop="roleIds">
           <el-select v-model="createForm.roleIds" multiple placeholder="至少选择一个角色" style="width: 100%">
@@ -260,7 +260,7 @@
         <el-form-item label="绑定人员">
           <el-select
             v-model="bindForm.personId"
-            placeholder="选择在岗人员；清空表示解绑"
+            placeholder="选择在岗自有人员；清空表示解绑"
             clearable
             filterable
             style="width: 100%"
@@ -278,7 +278,7 @@
               </span>
             </el-option>
           </el-select>
-          <p class="form-hint">一个人员只能绑定一个账号；清空并保存即解除绑定。成员角色的「本人相关」数据范围按绑定人员判定。</p>
+          <p class="form-hint">仅列在岗自有人员（外援不建账号）；一个人员只能绑定一个账号；清空并保存即解除绑定。成员角色的「本人相关」数据范围按绑定人员判定。</p>
         </el-form-item>
       </el-form>
       <div slot="footer">
@@ -352,6 +352,7 @@ import {
 } from '@/api/userApi';
 import {
   CODE_SUCCESS,
+  PERSON_TYPE_SELF,
   ROLE_MANAGER,
   ROLE_TEAM_LEADER,
   ROLE_MEMBER,
@@ -515,7 +516,8 @@ export default {
     },
 
     loadPersonOptions() {
-      listPerson({ status: 1, pageNo: 1, pageSize: 100, sortBy: 'personName', sortOrder: 'asc' })
+      // 仅自有在岗人员可绑定账号；外援不建号（Q-M05-04）
+      listPerson({ status: 1, personType: PERSON_TYPE_SELF, pageNo: 1, pageSize: 100, sortBy: 'personName', sortOrder: 'asc' })
         .then(res => {
           if (res.code === CODE_SUCCESS) {
             this.personOptions = (res.data && res.data.list) || [];
@@ -804,7 +806,7 @@ export default {
     },
 
     handleBatchCreate() {
-      this.$confirm('为尚未绑定账号的在岗人员批量创建「团队成员」账号？账号名取姓名拼音（重名追加 01、02…），系统将生成随机强口令并一次性展示。', '提示', {
+      this.$confirm('为尚未绑定账号的在岗自有人员批量创建「团队成员」账号（不含外援）？账号名取姓名拼音（重名追加 01、02…），系统将生成随机强口令并一次性展示。', '提示', {
         type: 'warning'
       })
         .then(() => {
@@ -821,7 +823,7 @@ export default {
           }
           const accounts = (res.data && res.data.accounts) || [];
           if (!accounts.length) {
-            this.$message.info('所有在岗人员均已绑定账号，无需创建');
+            this.$message.info('所有在岗自有人员均已绑定账号，无需创建');
             return;
           }
           this.$message.success('已创建 ' + accounts.length + ' 个账号');

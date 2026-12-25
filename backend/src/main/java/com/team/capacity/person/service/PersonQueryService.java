@@ -69,7 +69,7 @@ public interface PersonQueryService {
     List<PersonBriefVO> listActiveBrief();
 
     /**
-     * 在岗自有人员精简列表，供 M-08 条线参评成员与负责人候选使用（不含外援）。
+     * 在岗自有人员精简列表，供 M-08 条线参评成员与负责人候选、M-05 账号建号与绑定候选使用（不含外援）。
      *
      * @return 按姓名升序的精简列表
      */

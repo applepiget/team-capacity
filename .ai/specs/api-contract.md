@@ -733,14 +733,14 @@ Content-Type: application/json
 | 接口 | 入参 | 出参 data |
 |---|---|---|
 | `POST /user/list` | `{keyword, roleId, status, pageNo, pageSize}` | `{list:[{userId, username, personId, personName, personDeleted, roles:[{roleId, roleCode, roleName}], status, mustChangePwd, lastLoginAt, createdAt}], total, pageNo, pageSize}` |
-| `POST /user/create` | `{username, password?, personId?, roleIds:[...], remark?}` | `{userId, username, initialPassword}`（password 留空时返回随机初始密码，仅此一次；指定密码时 initialPassword=null） |
+| `POST /user/create` | `{username, password?, personId?, roleIds:[...], remark?}` | `{userId, username, initialPassword}`（password 留空时返回随机初始密码，仅此一次；指定密码时 initialPassword=null；`personId` 只可绑定在岗自有人员，外援 1001） |
 | `POST /user/updateRoles` | `{userId, roleIds:[...]}` | `roles[]`（多选全量替换；允许空数组清空角色，null 报 1001；变更后仍须满足至少一个可管理账号） |
 | `POST /user/delete` | `{userId}` | null（物理删除 `team_user` 与 `team_user_role`，释放账号名与人员绑定；禁删当前登录账号 1001、不存在 1004、删后无可管理账号 1001 回滚） |
 | `POST /user/resetPassword` | `{userId}` | `{userId, tempPassword}`（一次性返回，强制改密，令牌版本 +1） |
 | `POST /user/setStatus` | `{userId, status}` | null（不能停用自己；停用时令牌版本 +1） |
-| `POST /user/batchCreate` | `{}` | `{created, accounts:[{username, personName, initialPassword}]}`（为未绑定账号的在岗人员创建 member 账号） |
+| `POST /user/batchCreate` | `{}` | `{created, accounts:[{username, personName, initialPassword}]}`（为未绑定账号的**在岗自有**人员创建 member 账号，外援不建号） |
 | `POST /user/stats` | `{}` | `{total, enabledCount, disabledCount, mustChangePwdCount}`（账号管理页概览卡片；全部账号口径，不随列表筛选变化） |
-| `POST /user/bindPerson` | `{userId, personId?}` | null（修改账号绑定人员；`personId` 留空表示解绑；只能绑定在岗且未被其他账号绑定的人员，人员不存在/离岗 1001、已被其他账号绑定 1004；绑定关系未变化时幂等返回 200；关联人员信息随下一次请求的快照即时生效，不改令牌版本） |
+| `POST /user/bindPerson` | `{userId, personId?}` | null（修改账号绑定人员；`personId` 留空表示解绑；只能绑定**在岗自有**且未被其他账号绑定的人员，人员不存在/离岗/外援 1001「外援人员不能绑定账号，请选择自有在岗人员」、已被其他账号绑定 1004；绑定关系未变化时幂等返回 200；关联人员信息随下一次请求的快照即时生效，不改令牌版本） |
 
 #### 角色权限（`/udp-aplt/team/role`）
 
@@ -855,6 +855,7 @@ Content-Type: application/json
 | v0.15 | 2026-12-21 | **重构登录与权限（M-05）**：`auth/login` 改为账号密码并返回 `roles[]/permissions[]/dataScope/mustChangePwd`；新增 `auth/me`、`auth/changePassword`、`auth/logout`；新增账号管理 `user/*` 6 条、角色权限 `role/*` 8 条（§3.21）；错误码新增 `1010`；`@RequireRole` 改为 `@RequirePermission` 权限点校验，白名单仅 `auth/login`（`person/list` 移出）；迁移 `20261222100000_create_team_auth.sql` 建 4 表与内置角色权限 | AI 辅助生成 |
 | v0.16 | 2026-12-21 | **账号管理优化**：新增 `POST /user/stats`（账号管理页概览卡片：总数/启用/停用/待改密）；新增 `POST /user/bindPerson`（已建账号改绑/解绑人员，仅可绑在岗且未被其他账号绑定的人员）。纯增量，不改既有接口 | AI 辅助生成 |
 | v0.21 | 2026-12-23 | **综合排名支持周期**：`POST /line/comprehensiveRanking` 入参增加 `periodType/periodNo`，出参增加 `periodType/periodNo/periodLabel`，按周期过滤有效加减分与主观评价（规则仍按年度配置） | AI 辅助生成 |
+| v0.31 | 2026-12-25 | **外援不建账号**：`POST /user/batchCreate` 取数口径收紧为「未绑定账号的在岗自有人员（`person_type=1`）」；`POST /user/create`、`POST /user/bindPerson` 绑定人员校验增加自有类型限制，外援返回 `1001`「外援人员不能绑定账号，请选择自有在岗人员」；前端账号页人员下拉与文案同步收紧。无接口形态变更、无表结构变更；存量外援账号清理脚本 `database/team_user_20261225_remove_outsource_accounts.sql` | AI 辅助生成 |
 | v0.30 | 2026-12-25 | **账号删除与角色清空**：新增 `POST /user/delete` 物理删除账号并同事务清理 `team_user_role`，释放账号名与人员绑定，保护当前登录账号与最后一个可管理账号（1001 回滚）、不存在 1004；`POST /user/updateRoles` 允许 `roleIds: []` 清空角色（null 仍 1001），空角色账号维持 1010 禁止登录，新建账号仍要求至少 1 个角色；前端账号列表新增「删除」确认弹窗与空角色警示。无数据库迁移 | AI 辅助生成 |
 | v0.29 | 2026-12-25 | **账号管理强口令与批量建号姓名拼音**：密码策略升级为 8~32 位 ASCII 且必须同时包含大写字母、小写字母、数字和特殊字符（系统生成的初始/临时密码统一 16 位随机强口令）；`POST /user/batchCreate` 生成的账号名改为姓名小写全拼、重名追加 `01`/`02`…，多音姓氏按内置姓氏字典优先、不可转时回退 `u+personId`；内置静态拼音码表实现，无新增第三方依赖 | AI 辅助生成 |
 | v0.28 | 2026-12-24 | **条线管理仅自有人员参与**：参评成员口径收紧为「自有（`person_type=1`）∩ 在岗 ∩ 非团队负责人」，外援不进入排名、评价/加减分候选与条线负责人候选；`line/lineCreate`、`line/lineUpdate` 的负责人入参拒绝外援（1001「外援人员不能担任条线负责人」）；`/line/overview` 的 `participants` 与 `/line/evaluationOverview` 的 `members` 均按新口径返回 | AI 辅助生成 |

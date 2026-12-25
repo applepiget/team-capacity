@@ -227,6 +227,7 @@ class UserAccountServiceImplTest {
         PersonVO active = new PersonVO();
         active.setPersonId("p1");
         active.setPersonName("张三");
+        active.setPersonType(1);
         active.setStatus(1);
         when(personQueryService.getById("p1")).thenReturn(active);
 
@@ -238,6 +239,7 @@ class UserAccountServiceImplTest {
         when(userAccountMapper.selectList(any())).thenReturn(Collections.emptyList());
         PersonVO left = new PersonVO();
         left.setPersonId("p2");
+        left.setPersonType(1);
         left.setStatus(2);
         when(personQueryService.getById("p2")).thenReturn(left);
         BizException inactive = assertThrows(BizException.class,
@@ -378,7 +380,7 @@ class UserAccountServiceImplTest {
     @Test
     @DisplayName("批量创建：仅为未绑定账号的在岗人员创建 member 账号，返回一次性初始密码")
     void shouldBatchCreateForUnboundActivePersons() {
-        when(personQueryService.listActiveBrief()).thenReturn(Arrays.asList(
+        when(personQueryService.listActiveSelfBrief()).thenReturn(Arrays.asList(
                 new PersonBriefVO("p1", "张三", 1), new PersonBriefVO("p2", "李四", 1)));
         UserAccountEntity bound = account("u1", "uzhangsan", "p1", 1);
         when(userAccountMapper.selectList(any())).thenReturn(Collections.singletonList(bound));
@@ -404,7 +406,7 @@ class UserAccountServiceImplTest {
     @Test
     @DisplayName("批量创建：同名人员按姓名拼音 + 01 序号生成唯一账号名")
     void shouldBatchCreateWithPinyinAndSequence() {
-        when(personQueryService.listActiveBrief()).thenReturn(Arrays.asList(
+        when(personQueryService.listActiveSelfBrief()).thenReturn(Arrays.asList(
                 new PersonBriefVO("p1", "王二", 1), new PersonBriefVO("p2", "王二", 1)));
         when(userAccountMapper.selectList(any())).thenReturn(Collections.emptyList());
         when(roleMapper.selectOne(any())).thenReturn(role("role_member", "member", 1));
@@ -428,6 +430,7 @@ class UserAccountServiceImplTest {
         PersonVO active = new PersonVO();
         active.setPersonId("p1");
         active.setPersonName("张三");
+        active.setPersonType(1);
         active.setStatus(1);
         when(personQueryService.getById("p1")).thenReturn(active);
         when(userAccountMapper.selectList(any())).thenReturn(Collections.emptyList());
@@ -448,6 +451,7 @@ class UserAccountServiceImplTest {
         // 离场人员：1001
         PersonVO left = new PersonVO();
         left.setPersonId("p2");
+        left.setPersonType(1);
         left.setStatus(2);
         when(personQueryService.getById("p2")).thenReturn(left);
         UserBindPersonDTO bindLeft = new UserBindPersonDTO();
@@ -498,5 +502,65 @@ class UserAccountServiceImplTest {
 
         when(userAccountMapper.selectStats()).thenReturn(null);
         assertEquals(Long.valueOf(0L), service.stats().getTotal());
+    }
+
+    @Test
+    @DisplayName("批量创建：只取在岗自有人员，外援不建号（Q-M05-04）")
+    void shouldBatchCreateOnlyFromActiveSelfPersons() {
+        when(personQueryService.listActiveSelfBrief()).thenReturn(Collections.singletonList(
+                new PersonBriefVO("p1", "王二", 1)));
+        when(userAccountMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(roleMapper.selectOne(any())).thenReturn(role("role_member", "member", 1));
+
+        BatchCreateResultVO result = service.batchCreate();
+
+        assertEquals(Integer.valueOf(1), result.getCreated());
+        assertEquals("王二", result.getAccounts().get(0).getPersonName());
+        assertEquals("wanger", result.getAccounts().get(0).getUsername());
+        verify(personQueryService).listActiveSelfBrief();
+        verify(personQueryService, never()).listActiveBrief();
+    }
+
+    @Test
+    @DisplayName("新建账号：绑定外援人员 1001，不落库")
+    void shouldRejectOutsourcePersonOnCreate() {
+        when(userAccountMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(roleMapper.selectList(any())).thenReturn(Collections.singletonList(role("role_member", "member", 1)));
+        PersonVO outsource = new PersonVO();
+        outsource.setPersonId("p-out");
+        outsource.setPersonName("刘洋");
+        outsource.setPersonType(2);
+        outsource.setStatus(1);
+        when(personQueryService.getById("p-out")).thenReturn(outsource);
+
+        BizException ex = assertThrows(BizException.class,
+                () -> service.create(createDto("liuyang", null, "p-out", "role_member")));
+
+        assertEquals(ErrorCode.PARAM_INVALID.getCode(), ex.getCode());
+        assertTrue(ex.getMessage().contains("外援人员不能绑定账号"));
+        verify(userAccountMapper, never()).insert(any(UserAccountEntity.class));
+    }
+
+    @Test
+    @DisplayName("修改绑定人员：绑定外援人员 1001，原绑定关系不变")
+    void shouldRejectOutsourcePersonOnUpdatePerson() {
+        UserAccountEntity account = account("u1", "leader01", "p1", 1);
+        when(userAccountMapper.selectById("u1")).thenReturn(account);
+        PersonVO outsource = new PersonVO();
+        outsource.setPersonId("p-out");
+        outsource.setPersonName("周杰");
+        outsource.setPersonType(2);
+        outsource.setStatus(1);
+        when(personQueryService.getById("p-out")).thenReturn(outsource);
+
+        UserBindPersonDTO bind = new UserBindPersonDTO();
+        bind.setUserId("u1");
+        bind.setPersonId("p-out");
+
+        BizException ex = assertThrows(BizException.class, () -> service.updatePerson(bind));
+
+        assertEquals(ErrorCode.PARAM_INVALID.getCode(), ex.getCode());
+        assertTrue(ex.getMessage().contains("外援人员不能绑定账号"));
+        verify(userAccountMapper, never()).update(isNull(), any());
     }
 }

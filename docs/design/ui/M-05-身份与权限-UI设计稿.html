@@ -2,13 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>M-05 身份与权限 UI 设计稿 v1.1</title>
+<title>M-05 身份与权限 UI 设计稿 v1.2</title>
 <!--
-  模块：M-05 身份与权限（登录子集 + 账号管理删除与角色清空）
+  模块：M-05 身份与权限（登录子集 + 账号管理删除与角色清空 + 外援不建账号）
   用途：S4 界面化的静态交付物，编码前评审基线；同时作为前端实现的视觉对照。
   v1.1（2026-12-25）：新增第 8 节「账号管理 · 删除账号与角色清空」，关联方案
                      docs/design/M-05-账号删除与角色清空-变更设计方案.md（v0.1），
                      实现对照 views/account/AccountList.vue、api/userApi.js。
+  v1.2（2026-12-25）：新增第 9 节「账号管理 · 外援不建账号」，关联方案
+                     docs/design/M-05-外援不建账号-变更设计方案.md（v0.2），
+                     人员下拉仅显示在岗自有，批量创建与文案同步收紧。
   约束：
     1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
     2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
@@ -891,10 +894,77 @@
     </div>
   </section>
 
-  <!-- ============ 9. 验收勾选 ============ -->
+  <!-- ============ 9. 账号管理：外援不建账号（v1.2 新增） ============ -->
   <section class="block">
     <div class="block-head">
-      <h2>9. 验收勾选（ui.md §16 自查）</h2>
+      <h2>9. 账号管理 · 外援不建账号</h2>
+      <span class="hint">v1.2 变更基线 · 关联方案 M-05-外援不建账号-变更设计方案.md v0.1</span>
+    </div>
+
+    <h3 class="section-title">9.1 绑定人员下拉 · 仅列在岗自有人员（默认 / 空 / 加载 / 错误）<span class="anno">el-select filterable clearable</span></h3>
+    <div class="states">
+      <div class="card"><div class="card-body">
+        <strong>默认态</strong><span class="anno">person/list {status:1, personType:1}</span>
+        <div class="form-row">
+          <span class="rlabel">绑定人员</span>
+          <span class="rcontrol"><span class="select" style="display:inline-block;width:100%">选填；选择系统中的在岗自有人员</span></span>
+        </div>
+        <div class="card" style="margin-top:var(--space-3)">
+          <div class="card-body" style="padding:var(--space-2) var(--space-3)">
+            <div>张伟 <span class="hint">自有</span></div>
+            <div>李娜 <span class="hint">自有</span></div>
+            <div>王芳 <span class="hint">自有</span></div>
+            <p class="hint" style="margin-top:var(--space-2)">外援（如刘洋、周杰）不出现在候选中，不可选；一个人员只能绑定一个账号。</p>
+          </div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <strong>空态 / 加载态 / 错误态</strong><span class="anno">四态齐备，不新增提示样式</span>
+        <div class="state-box"><div class="icon">◌</div><strong>空态</strong><div>暂无在岗自有人员，可在人员管理中新增后再绑定</div><span class="anno">仍允许不绑定人员建号</span></div>
+        <div class="state-box"><div class="icon">↻</div><strong>加载态</strong><div>下拉候选加载中，不清空已选值</div><span class="anno">el-select loading</span></div>
+        <div class="state-box"><div class="icon">!</div><strong>错误态</strong><div>候选加载失败显示「人员选项加载失败，请重试」，可重新展开触发</div><span class="anno">文案 = 原因 + 下一步</span></div>
+      </div></div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:var(--space-6)">9.2 批量创建账号 · 二次确认与异步三态<span class="anno">el-dialog + el-button</span></h3>
+    <div class="states">
+      <div class="card"><div class="card-body">
+        <strong>确认态</strong><span class="anno">范围写作「在岗自有人员（不含外援）」</span>
+        <p class="hint" style="margin-top:var(--space-3)">为尚未绑定账号的在岗自有人员批量创建「团队成员」账号（不含外援）？账号名取姓名拼音（重名追加 01、02…），系统将生成随机强口令并一次性展示。</p>
+        <div style="margin-top:var(--space-4)"><button class="btn">取消</button> <button class="btn btn-primary">确定</button></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <strong>进行中 / 成功 / 无新增 / 失败</strong><span class="anno">异步三态</span>
+        <p class="hint" style="margin-top:var(--space-3)">进行中：按钮 loading，不重复提交。</p>
+        <p class="hint">成功：「已创建 N 个账号」并弹出一次性密码卡片；结果仅含自有人员。</p>
+        <p class="hint">无新增：「所有在岗自有人员均已绑定账号，无需创建」。</p>
+        <p class="err">失败：展示服务端 <code>msg</code>（如「内置角色『团队成员』不存在或已停用，无法批量创建」）。</p>
+      </div></div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:var(--space-6)">9.3 字段落点与文案映射</h3>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead><tr><th style="width:180px">字段 / 控件</th><th style="width:150px">落点</th><th style="width:130px">口径</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>personId</code></td><td>新建账号弹窗 · 可编辑</td><td><code>personType=1</code></td><td>仅列在岗自有人员；留空即不绑定，允许管理员类账号不绑人员</td></tr>
+            <tr><td><code>personId</code></td><td>改绑定弹窗 · 可编辑</td><td><code>personType=1</code></td><td>与新建共用 <code>personOptions</code>；清空即解绑；外援不可选，后端亦拒绝（1001）</td></tr>
+            <tr><td><code>accounts</code></td><td>批量创建结果 · 一次性密码</td><td>在岗自有</td><td>只含未绑定账号的在岗自有人员；姓名拼音规则沿用 Q-M05-02</td></tr>
+            <tr><td>列表空态</td><td><code>table-empty</code></td><td>文案同步</td><td>「可为在岗自有人员批量创建账号，或手工新建账号」</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:var(--space-3)">
+          状态不单靠颜色表达：空态、加载态、错误态均叠加图标与文案；失败时红框 + 文案，按钮禁用不改变操作列布局。存量外援账号的物理删除属数据清理，不改变页面结构。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>10. 验收勾选（ui.md §16 自查）</h2>
       <span class="hint">勾选后作为评审依据</span>
     </div>
     <div class="card">
@@ -902,9 +972,9 @@
         <table>
           <thead><tr><th style="width:44px">✓</th><th>自查项</th><th style="width:220px">本稿结论</th></tr></thead>
           <tbody>
-            <tr><td>☑</td><td>页面四态齐备（空 / 错误 / 加载 / 无权限）</td><td>第 3、6、8.4 节覆盖</td></tr>
-            <tr><td>☑</td><td>未出现 ui.md 之外的取值</td><td>全部走 :root token（含第 8 节）</td></tr>
-            <tr><td>☑</td><td>异步动作三态（进行中 / 成功 / 失败）与二次确认</td><td>第 8.2、8.3 节覆盖</td></tr>
+            <tr><td>☑</td><td>页面四态齐备（空 / 错误 / 加载 / 无权限）</td><td>第 3、6、8.4、9.1、9.3 节覆盖</td></tr>
+            <tr><td>☑</td><td>未出现 ui.md 之外的取值</td><td>全部走 :root token（含第 8、9 节）</td></tr>
+            <tr><td>☑</td><td>异步动作三态（进行中 / 成功 / 失败）与二次确认</td><td>第 8.2、8.3、9.2 节覆盖</td></tr>
             <tr><td>☑</td><td>正文对比度 ≥ 4.5:1，边框控件 ≥ 3:1</td><td>输入框边框用 <code>neutral-400</code>，非 200</td></tr>
             <tr><td>☑</td><td>焦点可见、仅键盘可完成登录</td><td>Tab → 单选 → 下拉 → 回车提交</td></tr>
             <tr><td>☑</td><td>不依赖颜色单编码</td><td>错误为红框 + 文案；角色为文字标签</td></tr>

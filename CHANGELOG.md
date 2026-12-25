@@ -15,6 +15,8 @@
 
 ### 变更
 
+- **外援不建账号（Q-M05-04）**：账号体系统一收紧为「仅自有在岗人员可绑定账号」——`POST /user/batchCreate` 改调 `PersonQueryService.listActiveSelfBrief()`，仅为未绑定账号的在岗自有人员建号；`POST /user/create` 与 `POST /user/bindPerson` 的绑定校验增加 `person_type=1`，外援返回 `1001`「外援人员不能绑定账号，请选择自有在岗人员」。前端 `AccountList.vue` 人员下拉增加 `personType: 1` 并同步 4 处文案；外援人员档案与任务/产能口径不变。存量外援账号按 `database/team_user_20261225_remove_outsource_accounts.sql` 物理删除（幂等单表脚本，内网按本库 ID 执行）；无表结构变更。变更设计方案 v0.2、UI 设计稿 v1.2 第 9 节、api-contract v0.31、决策 Q-M05-04 同步。
+
 - **修改角色允许清空**：`POST /udp-aplt/team/user/updateRoles` 的 `roleIds` 允许空数组（null 仍 1001）；空角色账号维持 1010 禁止登录，新建账号仍要求至少 1 个角色；前端改角色弹窗允许清空并展示警示「清空角色后该账号将无法登录，需重新分配角色或删除账号」，列表空角色显示「— 无角色」。`POST /user/bindPerson` 契约不变（清空 `personId` 即直接解绑，无需换绑或绑定其他角色）。变更设计方案 v0.2、UI 设计稿 v1.1 第 8 节、api-contract v0.30、M-05 设计/技术方案与决策 Q-M05-03 同步；全量后端单测 386 条全绿、前端构建通过。
 
 - **账号管理强口令策略**：`PasswordHasher.validate` 升级为 8~32 位 ASCII 可见字符且必须同时包含大写字母、小写字母、数字与特殊字符；`randomPassword` 生成 16 位四类必含随机强口令（覆盖手工新建留空、批量创建、管理员重置与 `TEAM_ADMIN_PASSWORD` 初始管理员）。前端 `AccountList.vue`、`ChangePassword.vue` 同步提示与校验文案；部署脚本 `deploy/lib/common.sh`、`deploy/install.sh` 同步生成与校验 16 位强口令，避免内网升级后启动 fail-fast。

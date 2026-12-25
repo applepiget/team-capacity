@@ -32,6 +32,7 @@ import com.team.capacity.common.api.PageResult;
 import com.team.capacity.common.exception.BizException;
 import com.team.capacity.common.exception.ErrorCode;
 import com.team.capacity.common.id.IdGenerator;
+import com.team.capacity.person.enums.PersonTypeEnum;
 import com.team.capacity.person.service.PersonQueryService;
 import com.team.capacity.person.vo.PersonBriefVO;
 import com.team.capacity.person.vo.PersonVO;
@@ -276,7 +277,8 @@ public class UserAccountServiceImpl implements UserAccountService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public BatchCreateResultVO batchCreate() {
-        List<PersonBriefVO> activePersons = personQueryService.listActiveBrief();
+        // 仅自有在岗人员持有系统账号；外援不建号（Q-M05-04）
+        List<PersonBriefVO> activePersons = personQueryService.listActiveSelfBrief();
         BatchCreateResultVO result = new BatchCreateResultVO();
         result.setCreated(0);
         if (activePersons == null || activePersons.isEmpty()) {
@@ -472,6 +474,9 @@ public class UserAccountServiceImpl implements UserAccountService {
         }
         if (!Integer.valueOf(1).equals(person.getStatus())) {
             throw new BizException(ErrorCode.PARAM_INVALID, "只能绑定在岗人员");
+        }
+        if (!PersonTypeEnum.SELF.getCode().equals(person.getPersonType())) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "外援人员不能绑定账号，请选择自有在岗人员");
         }
         List<UserAccountEntity> bound = userAccountMapper.selectList(Wrappers.<UserAccountEntity>lambdaQuery()
                 .eq(UserAccountEntity::getPersonId, personId));
