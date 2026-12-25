@@ -25,6 +25,14 @@ export const updateUserRoles = params =>
   request.post('/udp-aplt/team/user/updateRoles', params);
 
 /**
+ * 物理删除账号（同时清理角色关联，释放账号名与人员绑定）
+ * @param {Object} params { userId }
+ * @returns {Promise} { code, msg, data: null }
+ */
+export const deleteUser = params =>
+  request.post('/udp-aplt/team/user/delete', params);
+
+/**
  * 重置密码（返回一次性临时密码）
  * @param {Object} params { userId }
  * @returns {Promise} { code, msg, data: { userId, tempPassword } }

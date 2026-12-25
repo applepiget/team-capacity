@@ -33,6 +33,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -51,6 +52,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -274,6 +277,64 @@ class UserAccountServiceImplTest {
         dto.setUserId("u1");
         assertEquals(ErrorCode.PARAM_INVALID.getCode(),
                 assertThrows(BizException.class, () -> service.updateRoles(dto)).getCode());
+    }
+
+    @Test
+    @DisplayName("修改角色：允许空数组清空角色；null 仍报 1001")
+    void shouldClearRoles() {
+        when(userAccountMapper.selectById("u1")).thenReturn(account("u1", "lisi", null, 1));
+        UserUpdateRolesDTO dto = new UserUpdateRolesDTO();
+        dto.setUserId("u1");
+        dto.setRoleIds(Collections.emptyList());
+
+        assertTrue(service.updateRoles(dto).isEmpty());
+        verify(userRoleMapper).delete(any());
+        verify(userRoleMapper, never()).insert(any(UserRoleEntity.class));
+        verify(guard).assertManageableExists();
+
+        dto.setRoleIds(null);
+        assertEquals(ErrorCode.PARAM_INVALID.getCode(),
+                assertThrows(BizException.class, () -> service.updateRoles(dto)).getCode());
+    }
+
+    @Test
+    @DisplayName("删除账号：先清理角色关联再删除账号并触发管理能力保护")
+    void shouldDeleteAccount() {
+        when(userAccountMapper.selectById("u1")).thenReturn(account("u1", "wanger", "p1", 1));
+
+        service.delete("u1");
+
+        InOrder order = inOrder(userRoleMapper, userAccountMapper, guard);
+        order.verify(userRoleMapper).delete(any());
+        order.verify(userAccountMapper).deleteById("u1");
+        order.verify(guard).assertManageableExists();
+    }
+
+    @Test
+    @DisplayName("删除账号：禁删当前登录账号 1001、不存在 1005")
+    void shouldRejectInvalidDelete() {
+        when(userAccountMapper.selectById("uid-admin")).thenReturn(account("uid-admin", "admin", null, 1));
+        BizException self = assertThrows(BizException.class, () -> service.delete("uid-admin"));
+        assertEquals(ErrorCode.PARAM_INVALID.getCode(), self.getCode());
+        assertTrue(self.getMessage().contains("不能删除当前登录账号"));
+        verify(userAccountMapper, never()).deleteById("uid-admin");
+
+        when(userAccountMapper.selectById("none")).thenReturn(null);
+        assertEquals(ErrorCode.NOT_FOUND.getCode(),
+                assertThrows(BizException.class, () -> service.delete("none")).getCode());
+    }
+
+    @Test
+    @DisplayName("删除账号：删除后不再存在可管理账号时抛 1001（事务回滚）")
+    void shouldRejectDeleteLastManageableAccount() {
+        when(userAccountMapper.selectById("u1")).thenReturn(account("u1", "admin2", null, 1));
+        doThrow(new BizException(ErrorCode.PARAM_INVALID, "至少保留一个同时拥有账号管理与角色权限管理权限的启用账号"))
+                .when(guard).assertManageableExists();
+
+        BizException ex = assertThrows(BizException.class, () -> service.delete("u1"));
+        assertEquals(ErrorCode.PARAM_INVALID.getCode(), ex.getCode());
+        verify(userRoleMapper).delete(any());
+        verify(userAccountMapper).deleteById("u1");
     }
 
     @Test

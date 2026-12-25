@@ -3,7 +3,7 @@ package com.team.capacity.auth.dto;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.List;
 
@@ -19,7 +19,7 @@ public class UserUpdateRolesDTO implements Serializable {
     @NotBlank(message = "账号 ID 不能为空")
     private String userId;
 
-    /** 新的角色 ID 列表，至少 1 个 */
-    @NotEmpty(message = "请至少选择一个角色")
+    /** 新的角色 ID 列表；允许空数组表示清空角色（null 非法） */
+    @NotNull(message = "角色列表不能为空")
     private List<String> roleIds;
 }

@@ -100,7 +100,7 @@
 
         <el-table-column label="角色" min-width="210">
           <template slot-scope="scope">
-            <span v-if="!scope.row.roles || !scope.row.roles.length" class="muted-text">—</span>
+            <span v-if="!scope.row.roles || !scope.row.roles.length" class="muted-text">— 无角色</span>
             <div v-else class="role-cell">
               <span
                 v-for="role in scope.row.roles"
@@ -129,7 +129,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="256" fixed="right">
+        <el-table-column label="操作" width="304" fixed="right">
           <template slot-scope="scope">
             <div class="op-cell">
               <el-button type="text" class="op-btn" @click="openRoles(scope.row)">改角色</el-button>
@@ -143,6 +143,14 @@
                 @click="handleToggleStatus(scope.row)"
               >
                 {{ scope.row.status === 1 ? '停用' : '启用' }}
+              </el-button>
+              <el-button
+                type="text"
+                class="op-btn danger-text"
+                :disabled="isSelf(scope.row)"
+                @click="openDelete(scope.row)"
+              >
+                删除
               </el-button>
             </div>
           </template>
@@ -225,9 +233,12 @@
           </div>
         </el-form-item>
         <el-form-item label="角色">
-          <el-select v-model="rolesForm.roleIds" multiple placeholder="至少选择一个角色" style="width: 100%">
+          <el-select v-model="rolesForm.roleIds" multiple placeholder="请选择角色（可清空）" style="width: 100%">
             <el-option v-for="role in roleOptions" :key="role.roleId" :label="role.roleName" :value="role.roleId" />
           </el-select>
+          <p v-if="!rolesForm.roleIds.length" class="form-hint form-hint--warn">
+            清空角色后该账号将无法登录，需重新分配角色或删除账号
+          </p>
           <p class="form-hint">权限为所选角色权限并集；数据范围取最宽（任一角色为「全部数据」即全部数据）。保存后相关用户下一次操作生效。</p>
         </el-form-item>
       </el-form>
@@ -273,6 +284,16 @@
       <div slot="footer">
         <el-button size="small" @click="bindVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="bindSaving" @click="submitBind">确定</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 删除账号二次确认 -->
+    <el-dialog title="删除账号" :visible.sync="deleteVisible" width="480px" :close-on-click-modal="false">
+      <p class="delete-confirm-text">确认删除账号「{{ deleteForm.username }}」？删除后该账号与角色关联将被永久移除，账号名与绑定人员「{{ deleteForm.personName || '无' }}」释放，可用于重新建号。此操作不可恢复。</p>
+      <p v-if="deleteError" class="delete-error">{{ deleteError }}</p>
+      <div slot="footer">
+        <el-button size="small" @click="closeDelete">取消</el-button>
+        <el-button size="small" type="danger" :loading="deleteSaving" @click="submitDelete">确认删除</el-button>
       </div>
     </el-dialog>
 
@@ -322,6 +343,7 @@ import {
   batchCreateUser,
   bindUserPerson,
   createUser,
+  deleteUser,
   getUserStats,
   listUser,
   resetUserPassword,
@@ -337,7 +359,7 @@ import {
 } from '@/constants';
 
 /**
- * 账号管理页：账号列表（多角色标签）、新建、改角色（多选）、改绑定人员、重置密码、启停用、批量创建。
+ * 账号管理页：账号列表（多角色标签）、新建、改角色（多选，可清空）、改绑定人员、重置密码、启停用、删除、批量创建。
  * 一次性密码只在接口响应中出现一次，通过结果弹窗展示，不写入本地存储。
  */
 export default {
@@ -410,6 +432,15 @@ export default {
         currentLabel: '',
         personId: ''
       },
+      // 删除账号
+      deleteVisible: false,
+      deleteSaving: false,
+      deleteForm: {
+        userId: '',
+        username: '',
+        personName: ''
+      },
+      deleteError: '',
       // 一次性密码结果
       secretVisible: false,
       secretItems: []
@@ -643,15 +674,14 @@ export default {
     },
 
     submitRoles() {
-      if (!this.rolesForm.roleIds.length) {
-        this.$message.warning('请至少选择一个角色');
-        return;
-      }
       this.rolesSaving = true;
+      const cleared = !this.rolesForm.roleIds.length;
       updateUserRoles({ userId: this.rolesForm.userId, roleIds: this.rolesForm.roleIds })
         .then(res => {
           if (res.code === CODE_SUCCESS) {
-            this.$message.success('角色已更新，相关用户下一次操作生效');
+            this.$message.success(cleared
+              ? '角色已清空，该账号将无法登录；重新分配角色后恢复'
+              : '角色已更新，相关用户下一次操作生效');
             this.rolesVisible = false;
             this.reloadAll();
           } else {
@@ -735,6 +765,42 @@ export default {
           }
         })
         .catch(() => {});
+    },
+
+    openDelete(row) {
+      this.deleteForm = {
+        userId: row.userId,
+        username: row.username,
+        personName: row.personName || ''
+      };
+      this.deleteError = '';
+      this.deleteVisible = true;
+    },
+
+    closeDelete() {
+      this.deleteVisible = false;
+      this.deleteError = '';
+    },
+
+    submitDelete() {
+      this.deleteSaving = true;
+      this.deleteError = '';
+      deleteUser({ userId: this.deleteForm.userId })
+        .then(res => {
+          if (res && res.code === CODE_SUCCESS) {
+            this.closeDelete();
+            this.$message.success('账号已删除');
+            this.reloadAll();
+          } else {
+            this.deleteError = (res && res.msg) || '删除失败，请重试';
+          }
+        })
+        .catch(err => {
+          this.deleteError = (err && err.message) || '删除失败，请重试';
+        })
+        .then(() => {
+          this.deleteSaving = false;
+        });
     },
 
     handleBatchCreate() {
@@ -1140,6 +1206,24 @@ export default {
   font-size: var(--text-caption);
   line-height: var(--lh-caption);
   color: var(--color-neutral-500);
+}
+
+.form-hint--warn {
+  color: var(--color-warning);
+}
+
+.delete-confirm-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--color-neutral-800);
+}
+
+.delete-error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--color-danger);
 }
 
 .opt-name {

@@ -9,7 +9,13 @@
 
 ## [2026-12-25]
 
+### 新增
+
+- **账号物理删除**：新增 `POST /udp-aplt/team/user/delete {userId}`，同事务先删 `team_user_role` 再删 `team_user`，释放账号名与人员绑定；禁删当前登录账号（1001）、不存在 1004、删后须仍保留可管理账号（1001 回滚）；启用/停用账号均可直接删。前端账号列表操作列新增「删除」及二次确认弹窗（确认按钮 loading、失败保留弹窗展示原因），当前账号按钮置灰。无数据库迁移。
+
 ### 变更
+
+- **修改角色允许清空**：`POST /udp-aplt/team/user/updateRoles` 的 `roleIds` 允许空数组（null 仍 1001）；空角色账号维持 1010 禁止登录，新建账号仍要求至少 1 个角色；前端改角色弹窗允许清空并展示警示「清空角色后该账号将无法登录，需重新分配角色或删除账号」，列表空角色显示「— 无角色」。`POST /user/bindPerson` 契约不变（清空 `personId` 即直接解绑，无需换绑或绑定其他角色）。变更设计方案 v0.2、UI 设计稿 v1.1 第 8 节、api-contract v0.30、M-05 设计/技术方案与决策 Q-M05-03 同步；全量后端单测 386 条全绿、前端构建通过。
 
 - **账号管理强口令策略**：`PasswordHasher.validate` 升级为 8~32 位 ASCII 可见字符且必须同时包含大写字母、小写字母、数字与特殊字符；`randomPassword` 生成 16 位四类必含随机强口令（覆盖手工新建留空、批量创建、管理员重置与 `TEAM_ADMIN_PASSWORD` 初始管理员）。前端 `AccountList.vue`、`ChangePassword.vue` 同步提示与校验文案；部署脚本 `deploy/lib/common.sh`、`deploy/install.sh` 同步生成与校验 16 位强口令，避免内网升级后启动 fail-fast。
 - **批量创建账号按姓名拼音命名**：新增内置静态拼音码表 `backend/src/main/resources/pinyin/char_pinyin.txt`（MIT 开源 `mozillazg/pinyin-data` v0.16.2 压缩，零新增 jar 依赖）与 `PinyinUsernameGenerator`；账号名为姓名小写全拼（王二 → `wanger`），重名依次追加 `01`、`02`…，多音单姓/复姓优先字典（曾→zeng、单→shan、欧阳→ouyang 等），生僻字与不足 3 位的单字姓名回退 `u+personId`；存量账号不自动改名。无数据库迁移、无接口入参变更；api-contract v0.29、M-05 设计/技术方案、部署说明书与决策 Q-M05-02 同步。

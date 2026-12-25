@@ -132,7 +132,7 @@ public class UserAccountServiceImpl implements UserAccountService {
         String username = normalizeUsername(dto.getUsername());
         validateUsername(username);
         ensureUsernameFree(username);
-        List<RoleEntity> roles = validateRoleIds(dto.getRoleIds());
+        List<RoleEntity> roles = validateRoleIds(dto.getRoleIds(), false);
         String personId = StrUtil.trimToNull(dto.getPersonId());
         if (personId != null) {
             validatePersonForBinding(personId, null);
@@ -188,7 +188,7 @@ public class UserAccountServiceImpl implements UserAccountService {
         if (account == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "账号不存在，请刷新");
         }
-        List<RoleEntity> roles = validateRoleIds(dto.getRoleIds());
+        List<RoleEntity> roles = validateRoleIds(dto.getRoleIds(), true);
         LocalDateTime now = LocalDateTime.now();
         String operator = AuthContext.currentUserId();
         userRoleMapper.delete(Wrappers.<UserRoleEntity>lambdaQuery().eq(UserRoleEntity::getUserId, account.getId()));
@@ -197,6 +197,24 @@ public class UserAccountServiceImpl implements UserAccountService {
         log.info("修改账号角色 userId={} username={} roles={} operator={}",
                 account.getId(), account.getUsername(), roles.size(), operator);
         return toBriefs(roles);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(String userId) {
+        UserAccountEntity account = userAccountMapper.selectById(userId);
+        if (account == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "账号不存在，请刷新");
+        }
+        AuthUser current = AuthContext.get();
+        String operator = AuthContext.currentUserId();
+        if (current != null && userId.equals(current.getUserId())) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "不能删除当前登录账号");
+        }
+        userRoleMapper.delete(Wrappers.<UserRoleEntity>lambdaQuery().eq(UserRoleEntity::getUserId, account.getId()));
+        userAccountMapper.deleteById(account.getId());
+        manageableAccountGuard.assertManageableExists();
+        log.info("删除账号 userId={} username={} operator={}", account.getId(), account.getUsername(), operator);
     }
 
     @Override
@@ -465,8 +483,21 @@ public class UserAccountServiceImpl implements UserAccountService {
         return person;
     }
 
-    private List<RoleEntity> validateRoleIds(List<String> roleIds) {
-        if (roleIds == null || roleIds.isEmpty()) {
+    /**
+     * 校验角色 ID 列表；仅修改角色场景允许空数组清空角色，新建场景仍要求至少一个。
+     *
+     * @param roleIds    角色 ID 列表
+     * @param allowEmpty 是否允许空数组（null 始终非法）
+     * @return 有效且启用、已排序的角色列表
+     */
+    private List<RoleEntity> validateRoleIds(List<String> roleIds, boolean allowEmpty) {
+        if (roleIds == null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "角色列表不能为空");
+        }
+        if (roleIds.isEmpty()) {
+            if (allowEmpty) {
+                return Collections.emptyList();
+            }
             throw new BizException(ErrorCode.PARAM_INVALID, "请至少选择一个角色");
         }
         Set<String> distinct = new LinkedHashSet<>();

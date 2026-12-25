@@ -36,12 +36,19 @@ public interface UserAccountService {
     UserCreateResultVO create(UserCreateDTO dto);
 
     /**
-     * 修改账号角色（多选全量替换，至少 1 个）。
+     * 修改账号角色（多选全量替换，允许空数组清空角色）。
      *
      * @param dto 入参
      * @return 修改后的角色列表
      */
     List<RoleBriefVO> updateRoles(UserUpdateRolesDTO dto);
+
+    /**
+     * 物理删除账号：级联清理角色关联，释放账号名与人员绑定；禁删当前登录账号与最后可管理账号。
+     *
+     * @param userId 账号 ID
+     */
+    void delete(String userId);
 
     /**
      * 重置密码：生成随机临时密码一次性返回，强制改密，令牌版本 +1。

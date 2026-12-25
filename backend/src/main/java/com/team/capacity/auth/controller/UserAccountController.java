@@ -26,7 +26,7 @@ import javax.validation.Valid;
 import java.util.List;
 
 /**
- * 账号管理（需 account:manage）：列表、新建、改角色（多选）、重置密码、启停用、批量建号。
+ * 账号管理（需 account:manage）：列表、新建、改角色（多选）、删除、重置密码、启停用、批量建号。
  */
 @RestController
 @RequestMapping("/udp-aplt/team/user")
@@ -62,7 +62,7 @@ public class UserAccountController {
     }
 
     /**
-     * 修改账号角色（多选）。
+     * 修改账号角色（多选，可传空数组清空角色）。
      *
      * @param dto 账号与角色列表
      * @return 修改后的角色列表
@@ -70,6 +70,18 @@ public class UserAccountController {
     @PostMapping("/updateRoles")
     public Result<List<RoleBriefVO>> updateRoles(@Valid @RequestBody UserUpdateRolesDTO dto) {
         return Result.ok(userAccountService.updateRoles(dto));
+    }
+
+    /**
+     * 物理删除账号（同时清理角色关联，释放账号名与人员绑定）。
+     *
+     * @param dto 账号 ID
+     * @return 空
+     */
+    @PostMapping("/delete")
+    public Result<Void> delete(@Valid @RequestBody UserIdDTO dto) {
+        userAccountService.delete(dto.getUserId());
+        return Result.ok();
     }
 
     /**
