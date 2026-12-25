@@ -1,0 +1,106 @@
+/*
+ * 设计 Token（唯一来源：.ai/specs/ui.md §2–§4）
+ * 规则：页面与组件只能用这里声明的变量，禁止出现规范外的色值、字号、间距、圆角。
+ * 待确认：主色存在 Q-008（ui.md §2 与 §16/§17 两套红），当前采用 §2 体系；
+ *        确认后只需改本文件的 --color-primary-* 三行。
+ */
+:root {
+  /* ---------- 主色（§2.2） ---------- */
+  --color-primary-50: #FEF3F5;
+  --color-primary-100: #FCE4E8;
+  --color-primary-200: #F8C6CF;
+  --color-primary-300: #F19AAB;
+  --color-primary-400: #E75C77;
+  --color-primary-500: #D21F3E;
+  --color-primary-600: #B01A34;
+  --color-primary-700: #8E152A;
+  --color-primary-800: #6C1020;
+  --color-primary-900: #4A0B16;
+
+  /* ---------- 中性色（§2.3） ---------- */
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-25: #FAFAFB;
+  --color-neutral-50: #F7F8FA;
+  --color-neutral-100: #F1F3F5;
+  --color-neutral-200: #E5E7EB;
+  --color-neutral-300: #D1D5DB;
+  --color-neutral-400: #9CA3AF;
+  --color-neutral-500: #6B7280;
+  --color-neutral-600: #4B5563;
+  --color-neutral-700: #374151;
+  --color-neutral-800: #1F2937;
+  --color-neutral-900: #111827;
+
+  /* ---------- 语义色（§2.4） ---------- */
+  --color-success: #15803D;
+  --color-success-bg: #F0FDF4;
+  --color-success-border: #BBF7D0;
+  --color-warning: #B45309;
+  --color-warning-bg: #FFFBEB;
+  --color-warning-border: #FDE68A;
+  --color-danger: #B42318;
+  --color-danger-hover: #912018;
+  --color-danger-active: #7A1A14;
+  --color-danger-bg: #FEF3F2;
+  --color-danger-border: #FECDCA;
+  --color-info: #1D4ED8;
+  --color-info-bg: #EFF6FF;
+  --color-info-border: #BFDBFE;
+
+  /* ---------- 字体（§3） ---------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  --font-num: "Inter", "Roboto Mono", ui-monospace, monospace;
+
+  --text-h1: 28px;   --lh-h1: 40px;
+  --text-h2: 24px;   --lh-h2: 34px;
+  --text-h3: 20px;   --lh-h3: 28px;
+  --text-h4: 16px;   --lh-h4: 24px;
+  --text-body-lg: 16px; --lh-body-lg: 26px;
+  --text-body: 14px; --lh-body: 22px;
+  --text-sm: 13px;   --lh-sm: 20px;
+  --text-caption: 12px; --lh-caption: 18px;
+
+  /* ---------- 间距 / 圆角 / 阴影（§4） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+  --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+  --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+  --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+
+  /* ---------- 组件尺寸（ui.md §7.2：单行控件高 32px，大号 40px） ---------- */
+  --control-height: 32px;
+  --control-height-lg: 40px;
+
+  /* ---------- 图标（§14.2：行内 16 / 导航 20 / 空态与强调 24） ---------- */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* ---------- 动效（§8.1 / §15.1） ---------- */
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 250ms;
+
+  /* ---------- 布局（§5.2） ---------- */
+  --header-height: 56px;   /* 紧凑档；标准 64px */
+  --aside-width: 240px;
+  --content-padding: 24px;
+}

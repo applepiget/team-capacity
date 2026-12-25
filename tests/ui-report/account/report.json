@@ -1,0 +1,107 @@
+{
+  "checks": [
+    {
+      "id": "A01",
+      "desc": "准备：测试账号状态就绪（存在则复位，不存在则待 UI 新建）",
+      "pass": true,
+      "detail": "复用已存在账号 acctest01"
+    },
+    {
+      "id": "B01",
+      "desc": "页头展示标题与说明",
+      "pass": true,
+      "detail": "{\"title\":\"账号管理\",\"desc\":\"管理登录账号、绑定人员与角色；初始密码仅在创建或重置时展示一次。\"}"
+    },
+    {
+      "id": "B02",
+      "desc": "4 张统计卡：账号总数/启用中/已停用/待改密",
+      "pass": true,
+      "detail": "账号总数,启用中,已停用,待改密"
+    },
+    {
+      "id": "B03",
+      "desc": "统计数字与 /user/stats 一致",
+      "pass": true,
+      "detail": "dom=9,6,3,2 api={\"disabledCount\":3,\"enabledCount\":6,\"mustChangePwdCount\":2,\"total\":9}"
+    },
+    {
+      "id": "B04",
+      "desc": "表格行高与全站两行文案一致（操作列不撑高）",
+      "pass": true,
+      "detail": "rows=9, rowHeight=61"
+    },
+    {
+      "id": "B05",
+      "desc": "操作列为单行 4 个操作（改角色/改绑定/重置密码/停用或启用）",
+      "pass": true,
+      "detail": "opHeight=24, text=改角色 改绑定 重置密码 启用"
+    },
+    {
+      "id": "C01",
+      "desc": "复用账号 acctest01：列表显示待改密（已由接口复位）",
+      "pass": true,
+      "detail": "A acctest01 待改密 创建于 2026-12-21 18:00:04 未绑定 只读用户 启用 从未登录 "
+    },
+    {
+      "id": "C05",
+      "desc": "重置密码弹出一次性临时密码（12 位）",
+      "pass": true,
+      "detail": "{\"clicked\":\"ok\",\"confirm\":\"ok\",\"secret\":{\"title\":\"一次性密码（请立即保存）\",\"cards\":1,\"pwd\":\"f4x5KJrwQwiV\",\"text\":\"一次性密码（请立即保存） 以下初始密码仅在本次显示，关闭后无法再次查看；请复制并转交本人，首次登录需修改密码。 A 未绑定人员 acctest01 f4x5KJrwQwiV 复制 我已保存\"}}"
+    },
+    {
+      "id": "D01",
+      "desc": "改绑定弹窗打开并提示一对一约束",
+      "pass": true,
+      "detail": "修改绑定人员 账号 acctest01 当前：未绑定 绑定人员 一个人员只能绑定一个账号；清空并保存即解除绑定。成员角色的「本人相关」数据范围按绑定人员判定。 取消 确定"
+    },
+    {
+      "id": "D02",
+      "desc": "下拉中已被其他账号绑定的人员置灰不可选",
+      "pass": true,
+      "detail": "result=disabled"
+    },
+    {
+      "id": "D03",
+      "desc": "绑定孙磊保存成功，列表显示孙磊",
+      "pass": true,
+      "detail": "{\"pick\":\"ok\",\"save\":\"ok\",\"row\":\"A acctest01 待改密 创建于 2026-12-21 18:00:04 孙磊 只读用户 启用 从未登录 \"}"
+    },
+    {
+      "id": "D04",
+      "desc": "清空绑定人员保存后解绑，列表显示未绑定",
+      "pass": true,
+      "detail": "{\"clear\":\"ok\",\"save\":\"ok\",\"row\":\"A acctest01 待改密 创建于 2026-12-21 18:00:04 未绑定 只读用户 启用 从未登录 \"}"
+    },
+    {
+      "id": "E01",
+      "desc": "改角色弹窗展示账号、绑定信息并预选当前角色",
+      "pass": true,
+      "detail": "{\"text\":\"修改角色 账号 acctest01 未绑定人员 角色 只读用户 权限为所选角色权限并集；数据范围取最宽（任一角色为「全部数据」即全部数据）。保存后相关用户下一次操作生效。 取消 确定\",\"selected\":[\"只读用户\"]}"
+    },
+    {
+      "id": "F01",
+      "desc": "按账号搜索仅显示匹配行",
+      "pass": true,
+      "detail": "{\"rows\":1,\"hasTest\":true}"
+    },
+    {
+      "id": "F02",
+      "desc": "重置清空条件并恢复全部列表",
+      "pass": true,
+      "detail": "{\"rows\":9,\"keyword\":\"\"}"
+    },
+    {
+      "id": "G01",
+      "desc": "全程控制台 0 报错",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H01",
+      "desc": "清理：测试账号解绑、改回只读角色并停用",
+      "pass": true,
+      "detail": "{\"createdAt\":\"2026-12-21 18:00:04\",\"lastLoginAt\":null,\"mustChangePwd\":true,\"personDeleted\":false,\"personId\":null,\"personName\":null,\"roles\":[{\"roleCode\":\"viewer\",\"roleId\":\"role_viewer\",\"roleName\":\"只读用户\"}],\"status\":0,\"userId\":\"2134952029443985408\",\"username\":\"acctest01\"}"
+    }
+  ],
+  "problems": []
+}

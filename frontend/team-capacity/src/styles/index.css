@@ -1,0 +1,103 @@
+/* 全局基础样式：只放跨页面复用的东西，页面私有样式留在组件内 scoped
+   取值一律来自 tokens.css（对应 .ai/specs/ui.md §2–§5），禁止硬编码色值与非刻度间距 */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-neutral-700);
+  background-color: var(--color-neutral-25);
+  /* 仅面向桌面宽屏，不做移动端适配（ui.md §6.1：< 1024px 不在支持范围） */
+  min-width: 1280px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 内容区：padding 24px（ui.md §5.2） */
+.page {
+  padding: var(--content-padding);
+}
+
+/* 页头标题：20–24px（ui.md §5.2「页头」） */
+.page-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 600;
+  color: var(--color-neutral-900);
+}
+
+/* 卡片：白底 + radius-lg + 1px neutral-200 + padding 24（ui.md §7.4） */
+.panel {
+  padding: var(--space-6);
+  background-color: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+.panel + .panel {
+  margin-top: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.pager {
+  margin-top: var(--space-4);
+  text-align: right;
+}
+
+.text-muted {
+  font-size: var(--text-caption);
+  line-height: var(--lh-caption);
+  color: var(--color-neutral-500);
+}
+
+/* 数字列：右对齐 + 等宽数字（ui.md §7.3） */
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 表格行内危险操作 */
+.danger-text {
+  color: var(--color-danger);
+}
+
+/* 统一细滚动条（ui.md §5.3：表格横向滚动条常驻、8px） */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-neutral-300);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-neutral-400);
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* 焦点可见性：键盘可达等同鼠标可达（ui.md §1.5 / §13.2） */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

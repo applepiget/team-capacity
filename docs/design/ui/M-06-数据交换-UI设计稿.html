@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-06 数据交换 UI 设计稿 v1.0</title>
+<!--
+  模块：M-06 数据交换（任务模板下载 / 批量导入 / 导出 / 全量备份）
+  用途：S4 界面化的静态交付物，**与《M-06-数据交换-设计方案.md》v0.1 同批交付**（方案 §6 的视觉基线）。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+    3) 覆盖：任务工具栏入口、导入弹窗（选文件/上传中/成功/部分跳过/校验失败）、
+             导出（无弹窗）、备份入口（配置页页脚）、四态（加载/文件级失败/无权限/超限）。
+    4) 字段名与 api-contract 一致（API-23/24/25/26），示例数据用业务真实术语。
+    5) 不做真实交互，状态用静态分区演示。
+  取值说明：主色按 Q-008 取 ui.md §2 的 #D21F3E / #B01A34 / #8E152A，与前端 tokens.css 一致。
+  实现对照（待实现）：frontend/team-capacity/src/views/task/TaskImportDialog.vue（新建）
+                      frontend/team-capacity/src/views/task/TaskList.vue（工具栏加两按钮）
+                      frontend/team-capacity/src/views/config/ConfigPage.vue（页脚备份区块）
+                      frontend/team-capacity/src/utils/download.js（新建）
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    --color-info:    #1D4ED8; --color-info-bg:    #EFF6FF; --color-info-border:    #BFDBFE;
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4); padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0; font-size: var(--text-h3); line-height: var(--lh-h3);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 真实页面外框 ---------- */
+  .screen {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: var(--color-neutral-0); padding: var(--content-padding);
+  }
+  .page-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .page-sub { margin: calc(-1 * var(--space-3)) 0 var(--space-4); font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 面板 ---------- */
+  .panel {
+    padding: var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .panel + .panel { margin-top: var(--space-4); }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: var(--space-4); margin-bottom: var(--space-5);
+  }
+  .panel-head h3 {
+    margin: 0; font-size: var(--text-h4); line-height: var(--lh-h4);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .panel-head .meta { font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: 32px; padding: 0 var(--space-4) 2px;
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0); color: var(--color-neutral-700);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-primary:active { background: var(--color-primary-700); border-color: var(--color-primary-700); }
+  .btn-ghost { border-color: var(--color-neutral-300); background: var(--color-neutral-0); }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+  .btn-link {
+    height: auto; padding: 0; border: none; background: none;
+    color: var(--color-primary-600); font-size: var(--text-sm);
+  }
+  .btn-link:hover { background: none; text-decoration: underline; }
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--space-3); padding: var(--space-3) 0 var(--space-4);
+  }
+  .toolbar .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .toolbar .actions { display: flex; align-items: center; gap: var(--space-2); }
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);
+    border-radius: var(--radius-md);
+    line-height: calc(32px - 2px);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    height: 44px; padding: 0 var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-top: 1px solid var(--color-neutral-200);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td { height: 44px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-700); vertical-align: middle; }
+  tbody tr:hover td { background: var(--color-neutral-50); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+
+  /* ---------- 标签 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); line-height: 1;
+    border-radius: var(--radius-xs); border: 1px solid var(--color-neutral-200);
+    background: var(--color-neutral-50); color: var(--color-neutral-600);
+    white-space: nowrap;
+  }
+  .tag-ok    { color: var(--color-success); background: var(--color-success-bg); border-color: var(--color-success-border); }
+  .tag-warn  { color: var(--color-warning); background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+  .tag-danger{ color: var(--color-danger);  background: var(--color-danger-bg);  border-color: var(--color-danger-border); }
+  .tag-info  { color: var(--color-info);    background: var(--color-info-bg);    border-color: var(--color-info-border); }
+
+  /* ---------- 提示条 ---------- */
+  .alert {
+    display: flex; align-items: flex-start; gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); color: var(--color-neutral-700);
+  }
+  .alert .ai { flex: none; margin-top: 1px; }
+  .alert--danger  { border-color: var(--color-danger-border);  background: var(--color-danger-bg);  color: var(--color-danger); }
+  .alert--warning { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
+  .alert--success { border-color: var(--color-success-border); background: var(--color-success-bg); color: var(--color-success); }
+  .alert--info    { border-color: var(--color-info-border);    background: var(--color-info-bg);    color: var(--color-info); }
+  .alert b { font-weight: 600; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-wrap {
+    padding: var(--space-6);
+    background: rgba(17, 24, 39, .45);
+    border-radius: var(--radius-lg);
+  }
+  .modal {
+    width: 640px; max-width: 100%; margin: 0 auto;
+    background: var(--color-neutral-0);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .modal-head h3 {
+    margin: 0; font-size: var(--text-h4); line-height: var(--lh-h4);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .modal-close { color: var(--color-neutral-400); font-size: 18px; line-height: 1; }
+  .modal-body { padding: var(--space-6); }
+  .modal-foot {
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--color-neutral-200);
+    background: var(--color-neutral-25);
+  }
+  .modal-foot .left { margin-right: auto; font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* 拖拽区（el-upload drag） */
+  .dropzone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: 160px; padding: var(--space-6);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+  }
+  .dropzone .zone-title { font-size: var(--text-body); color: var(--color-neutral-700); }
+  .dropzone .zone-title b { color: var(--color-primary-600); font-weight: 500; }
+  .dropzone .zone-hint { font-size: var(--text-caption); color: var(--color-neutral-500); }
+  .dropzone.is-over { border-color: var(--color-primary-500); background: var(--color-primary-50); }
+
+  /* 进度 */
+  .progress-row { display: flex; align-items: center; gap: var(--space-3); }
+  .progress { flex: 1 1 auto; height: 6px; border-radius: var(--radius-full); background: var(--color-neutral-100); overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--color-primary-500); }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-md);
+    background: var(--color-neutral-50); font-size: var(--text-sm); color: var(--color-neutral-700);
+  }
+  .file-chip .sz { color: var(--color-neutral-500); font-size: var(--text-caption); }
+
+  /* 结果块 */
+  .result-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .result-head .ic { flex: none; margin-top: 2px; }
+  .result-title { margin: 0; font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600; }
+  .result-title.ok { color: var(--color-success); }
+  .result-title.bad { color: var(--color-danger); }
+  .result-sub { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .stat-row { display: flex; gap: var(--space-6); margin-top: var(--space-5); }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat .v { font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-neutral-900); }
+  .stat .k { font-size: var(--text-caption); color: var(--color-neutral-500); }
+  .stat.ok .v { color: var(--color-success); }
+  .stat.warn .v { color: var(--color-warning); }
+  .stat.bad .v { color: var(--color-danger); }
+
+  /* 折叠名单 */
+  .fold { margin-top: var(--space-4); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-md); }
+  .fold-head {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm); color: var(--color-neutral-600); cursor: pointer;
+  }
+  .fold-body { padding: 0 var(--space-4) var(--space-3); font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .fold-body .name { display: inline-block; margin: 0 var(--space-2) var(--space-1) 0; }
+
+  /* 错误表格：列宽按内容固定，原因列占余 */
+  .err-table { margin-top: var(--space-4); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-md); overflow: hidden; max-height: 220px; }
+  .err-table table { font-size: var(--text-sm); }
+  .err-table thead th { height: 36px; background: var(--color-neutral-50); }
+  .err-table tbody td { height: 36px; }
+  .err-table .row-no { width: 72px; font-variant-numeric: tabular-nums; color: var(--color-neutral-600); }
+  .err-table .col-name { width: 140px; color: var(--color-neutral-600); }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 180px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+  }
+  .state-box .ic { color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-800); }
+  .state-box p { margin: 0; font-size: var(--text-sm); color: var(--color-neutral-500); max-width: 360px; }
+
+  /* 骨架屏 */
+  .sk { border-radius: var(--radius-sm); background: var(--color-neutral-100); }
+  .sk-line { height: 12px; margin: 0 auto var(--space-2); }
+  .sk-drop { height: 120px; margin: var(--space-3) 0; border-radius: var(--radius-md); background: var(--color-neutral-100); }
+
+  /* ---------- 标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2);
+    padding: 0 var(--space-2); height: 18px; line-height: 18px;
+    font-size: 11px; color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); margin-top: var(--space-2); }
+  .note code { font-family: ui-monospace, monospace; background: var(--color-neutral-100); padding: 0 3px; border-radius: var(--radius-xs); }
+  .check { list-style: none; margin: 0; padding: 0; }
+  .check li { position: relative; padding-left: 26px; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-neutral-700); }
+  .check li::before { content: "☐"; position: absolute; left: 0; top: -1px; font-size: 15px; color: var(--color-neutral-400); }
+  .mt-4 { margin-top: var(--space-4); }
+  .mt-6 { margin-top: var(--space-6); }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-06 数据交换 UI 设计稿</b>　版本 v1.0　状态：待评审　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-06-数据交换-设计方案.md v0.1（同批交付）　关联契约：API-23 / API-24 / API-25 / API-26
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 覆盖范围 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">三个入口、一个弹窗的五种状态、四态</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:200px">稿件分区</th>
+            <th style="width:150px">落点</th>
+            <th>覆盖内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-strong">1. 任务工具栏入口</td>
+            <td><code>/task</code> 工具栏右侧</td>
+            <td>「导入」「导出」两个按钮（仅系统管理员可见）；与「新建任务」同排，导入在左、导出在右</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">2. 导入弹窗 · 选文件</td>
+            <td>弹窗状态 1</td>
+            <td>拖拽区 + 下载模板链接 + 格式/大小/行数三条硬约束</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">3. 导入弹窗 · 上传中</td>
+            <td>弹窗状态 2</td>
+            <td>文件名 + 进度条 + 「请勿关闭」；关闭按钮禁用</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">4. 导入结果 · 全成功</td>
+            <td>弹窗状态 3</td>
+            <td>三个数字（总计/已导入/跳过）+ 跳过名单折叠</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">5. 导入结果 · 校验失败</td>
+            <td>弹窗状态 4</td>
+            <td>「本批未写入任何任务」+ 行级错误表格（行号/列/原因）+ 重新上传</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">6. 导出与备份</td>
+            <td><code>/task</code> 导出按钮、<code>/config</code> 页脚</td>
+            <td>导出无弹窗（直接用当前筛选）；备份是配置页底部的独立区块 + 说明「仅留档」</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">7. 四态</td>
+            <td>—</td>
+            <td>加载 / 文件级失败 / 非系统管理员 / 超限</td>
+          </tr>
+          <tr>
+            <td class="cell-strong">8-9. 字段落点 / 验收</td>
+            <td>—</td>
+            <td>契约字段 → 组件映射表；ui.md §16 逐项自查</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        本模块<strong>没有独立路由</strong>：导入导出是任务页的工具栏动作，备份是配置页的一段区块。
+        因此本稿不提供「页面级」稿，只提供「入口 + 弹窗 + 结果」三段。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 1. 任务工具栏入口 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 任务工具栏 · 导入/导出入口（系统管理员）</h2>
+      <span class="hint">三个按钮的次序与主次</span>
+    </div>
+    <div class="screen">
+      <h3 class="page-title">任务管理</h3>
+
+      <div class="toolbar">
+        <div class="filters">
+          <span class="select" style="width:200px; color:var(--color-neutral-500)">全部状态</span>
+          <span class="select" style="width:160px; color:var(--color-neutral-500)">里程碑月份</span>
+          <span class="input" style="width:200px; color:var(--color-neutral-400)">按任务名/编号搜索</span>
+          <button class="btn">查询</button>
+        </div>
+        <div class="actions">
+          <button class="btn">导入</button>
+          <button class="btn">导出</button>
+          <button class="btn btn-primary">新建任务</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:150px">任务编号</th>
+            <th>任务名称</th>
+            <th style="width:140px">参与人</th>
+            <th style="width:110px">状态</th>
+            <th style="width:110px" class="num">工作量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">RW-20261201-003</td>
+            <td class="cell-strong">登录页改版</td>
+            <td>张伟、李娜</td>
+            <td><span class="tag info">开发中</span></td>
+            <td class="num">12.0</td>
+          </tr>
+          <tr>
+            <td class="num">RW-20261201-004</td>
+            <td class="cell-strong">产能总览接口</td>
+            <td>周杰</td>
+            <td><span class="tag">待开始</span></td>
+            <td class="num">8.5</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="note">
+        <b>为什么「新建任务」仍是主按钮</b>：日常主要动作是建一条任务，导入是「一次性把存量搬进来」。
+        把导入做成主按钮会让人以为「建任务应该走导入」，而实际上为了导一条任务去下载模板、填表、上传，比直接点新建慢十倍。
+        <br>
+        <b>为什么导入在导出的左边</b>：两者都是「文件进出」，但导入有副作用（写库），导出只是读。按「有副作用在前、需要谨慎的放左侧离开主按钮更远」这条常规排法，左侧是导入、右侧是导出，主按钮最后。
+        <br>
+        <b>非系统管理员不渲染</b>：成员与只读用户看不到这两个按钮（<code>v-if="canManage"</code>）。这只是体验，不是权限——接口侧仍有 <code>@RequireRole(MANAGER)</code>，直连接口返回 <code>1003</code>。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 2. 导入弹窗 · 选文件 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 导入弹窗 · 状态 1：选文件</h2>
+      <span class="hint">三条硬约束写在选文件之前，不是报错之后</span>
+    </div>
+    <div class="modal-wrap">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>批量导入任务</h3>
+          <span class="modal-close">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="dropzone">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-neutral-400)" aria-hidden="true">
+              <path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>
+            </svg>
+            <span class="zone-title">把 <b>.xlsx</b> 文件拖到这里，或 <b>点击选择</b></span>
+            <span class="zone-hint">仅支持 .xlsx；单文件 ≤ 5MB；单次最多 500 行</span>
+          </div>
+
+          <div class="alert alert--info mt-4">
+            <span class="ai">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>
+              </svg>
+            </span>
+            <div>
+              第一次导入请先<button class="btn btn-link" style="margin:0 2px">下载导入模板</button>。
+              模板的列名与系统读取的列名逐字对应，改表头会导致「缺列」。
+            </div>
+          </div>
+
+          <p class="note">
+            导入后任务状态一律为「待开始」；与库中已有任务同名的行会被<strong>跳过</strong>，不会覆盖原有数据。
+          </p>
+        </div>
+        <div class="modal-foot">
+          <span class="left">未选择文件</span>
+          <button class="btn">取消</button>
+          <button class="btn btn-primary" disabled>开始导入</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>为什么把三条约束写在拖拽区里，而不是等上传后报错</b>：用户手上常常是「50 万行的全量导出文件」或者 `.xls` 老模板。
+      先告诉他上限，他会自己去拆分；上传完再报「最多 500 行」，他会觉得白等了一场。
+      <br>
+      <b>本地先校验一次</b>：扩展名与 5MB 在前端选文件时立即判断（<code>before-upload</code> 返回 <code>false</code> 并提示），不等服务端。
+      服务端仍要独立校验同一套规则——前端校验是体验，不是安全边界。
+    </p>
+  </section>
+
+  <!-- ============ 3. 导入弹窗 · 上传中 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 导入弹窗 · 状态 2：上传与校验中</h2>
+      <span class="hint">此状态下不允许关闭弹窗</span>
+    </div>
+    <div class="modal-wrap">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>批量导入任务</h3>
+          <span class="modal-close" style="color:var(--color-neutral-200); cursor:not-allowed">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="file-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-neutral-500)" aria-hidden="true">
+              <path d="M13 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13 3v5.5h5.5"/>
+            </svg>
+            2026Q1存量任务.xlsx
+            <span class="sz">248 KB · 200 行</span>
+          </div>
+
+          <div class="progress-row mt-4">
+            <div class="progress"><i style="width:62%"></i></div>
+            <span style="font-size:var(--text-sm); color:var(--color-neutral-600); font-variant-numeric:tabular-nums">62%</span>
+          </div>
+
+          <p class="note" style="margin-top:var(--space-3)">
+            正在校验并写入，请勿关闭窗口。全部行校验通过后才会写库，通常 2~3 秒。
+          </p>
+        </div>
+        <div class="modal-foot">
+          <span class="left">处理中，关闭将中断本次导入</span>
+          <button class="btn btn-primary" disabled>开始导入</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>为什么关闭按钮要禁用</b>：这一秒里「点 ✕」的结果是不确定的——请求可能已经到服务端并开始写入，也可能没到。
+      允许关闭会让用户面对「不知道导没导进去」的状态，而这只能靠再传一次来确认（然后得到 200 条 <code>skipped</code>）。禁用 2 秒，比让用户猜半小时便宜。
+    </p>
+  </section>
+
+  <!-- ============ 4. 导入结果 · 全成功 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 导入结果 · 状态 3：全部成功（含跳过）</h2>
+      <span class="hint">先给结论，再给细节</span>
+    </div>
+    <div class="modal-wrap">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>批量导入任务</h3>
+          <span class="modal-close">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="result-head">
+            <span class="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>
+              </svg>
+            </span>
+            <div>
+              <h4 class="result-title ok">导入完成</h4>
+              <p class="result-sub">2026Q1存量任务.xlsx · 共 200 行有效数据</p>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat">
+              <span class="v">200</span>
+              <span class="k">有效数据行</span>
+            </div>
+            <div class="stat ok">
+              <span class="v">195</span>
+              <span class="k">已导入</span>
+            </div>
+            <div class="stat warn">
+              <span class="v">5</span>
+              <span class="k">已跳过（同名）</span>
+            </div>
+            <div class="stat">
+              <span class="v">0</span>
+              <span class="k">失败</span>
+            </div>
+          </div>
+
+          <div class="fold">
+            <div class="fold-head">
+              <span style="color:var(--color-neutral-400)">▸</span>
+              查看被跳过的 5 个任务名
+              <span class="tag" style="margin-left:auto">库中已存在，未修改</span>
+            </div>
+            <div class="fold-body" style="display:none">
+              <span class="name">登录页改版</span>
+              <span class="name">产能总览接口</span>
+              <span class="name">日历例外日维护</span>
+              <span class="name">任务列表分页</span>
+              <span class="name">里程碑提醒</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="left">关闭后列表将自动刷新</span>
+          <button class="btn btn-primary">完成</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>「已跳过」必须配一句「库中已存在，未修改」</b>：光写「跳过 5 条」，用户第一反应是「系统漏了 5 条」；
+      写清「库里已经有了、原有数据没动」，他才会安心点完成。这是本弹窗里唯一必须解释清楚的文案。
+      <br>
+      <b>四个数字而不是一句话总结</b>：<code>200 / 195 / 5 / 0</code> 让用户能自己核对「195 + 5 = 200」。
+      如果只写「成功导入 195 条」，用户会怀疑另外 5 条去哪了。数字本身不解释，但四个数并排就把账说平了。
+    </p>
+  </section>
+
+  <!-- ============ 5. 导入结果 · 校验失败 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 导入结果 · 状态 4：校验失败（一行都不写）</h2>
+      <span class="hint">2004 · 必须说清「本批未写入任何任务」</span>
+    </div>
+    <div class="modal-wrap">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>批量导入任务</h3>
+          <span class="modal-close">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="result-head">
+            <span class="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/>
+              </svg>
+            </span>
+            <div>
+              <h4 class="result-title bad">有 3 行数据不合格，本批未写入任何任务</h4>
+              <p class="result-sub">2026Q1存量任务.xlsx · 共 200 行有效数据 · 修改后重新上传即可</p>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat">
+              <span class="v">200</span>
+              <span class="k">有效数据行</span>
+            </div>
+            <div class="stat">
+              <span class="v">0</span>
+              <span class="k">已导入</span>
+            </div>
+            <div class="stat bad">
+              <span class="v">3</span>
+              <span class="k">不合格行</span>
+            </div>
+          </div>
+
+          <div class="err-table">
+            <table>
+              <thead>
+                <tr>
+                  <th class="row-no">Excel 行号</th>
+                  <th class="col-name">列</th>
+                  <th>原因</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">12</td>
+                  <td>参与人</td>
+                  <td>人员不存在：张三三</td>
+                </tr>
+                <tr>
+                  <td class="num">30</td>
+                  <td>工作量（人天）</td>
+                  <td>工作量必须是 0.5 的整数倍</td>
+                </tr>
+                <tr>
+                  <td class="num">88</td>
+                  <td>负责人</td>
+                  <td>负责人「李四」不在参与人列表中</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="note" style="margin-top:var(--space-3)">
+            行号与 Excel 左侧行号一致（第 1 行是表头）。改完这 3 行再上传，其余行不用动。
+          </p>
+        </div>
+        <div class="modal-foot">
+          <span class="left">一次最多列出 100 条错误</span>
+          <button class="btn">关闭</button>
+          <button class="btn btn-primary">重新上传</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>标题里必须出现「本批未写入任何任务」</b>：这是整个导入功能最重要的一句话。用户看到「3 行错误」的本能反应是
+      「那另外 197 行应该进去了吧」。不说清整批回滚，他会直接去列表里找那 197 条，找不到再来问——而这时他手上的文件已经改过，排查成本极高。
+      <br>
+      <b>为什么给 Excel 行号而不是「第 N 条数据」</b>：用户是拿着 Excel 改的。报「第 11 条数据」他还得换算；报「第 12 行」，他直接点行号。
+      <br>
+      <b>「重新上传」是主按钮</b>：这个弹窗里用户的下一步动作必然是改完再传，把它做成主按钮省一次「关闭 → 再点导入 → 再选文件」。
+    </p>
+  </section>
+
+  <!-- ============ 6. 导出与备份 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 导出（无弹窗）与备份入口（配置页页脚）</h2>
+      <span class="hint">导出沿用列表筛选，不给二次确认</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">系统配置</h3>
+      <p class="page-sub">饱和度系数、统计口径与工作日历。此页参数即时生效。</p>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>参数</h3>
+          <span class="meta">最后修改：张伟 · 2026-12-01 10:22</span>
+        </div>
+        <table>
+          <tbody>
+            <tr>
+              <td style="width:220px; color:var(--color-neutral-600)">饱和度系数</td>
+              <td class="cell-strong">1.20</td>
+            </tr>
+            <tr>
+              <td style="color:var(--color-neutral-600)">已投产任务是否移出已排期</td>
+              <td class="cell-strong">移出（默认）</td>
+            </tr>
+            <tr>
+              <td style="color:var(--color-neutral-600)">里程碑临近天数</td>
+              <td class="cell-strong">7 天</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 备份区块：位置在页面最后，视觉上是「低频动作」 -->
+      <div class="panel mt-6">
+        <div class="panel-head">
+          <h3>数据备份</h3>
+          <span class="meta">仅系统管理员可见</span>
+        </div>
+        <p style="margin:0 0 var(--space-4); font-size:var(--text-sm); color:var(--color-neutral-600)">
+          导出一个 Excel 文件，包含人员、任务、任务参与人、系统配置与工作日历 5 个工作表，用于离线留档与核对。
+        </p>
+        <div style="display:flex; align-items:center; gap:var(--space-3)">
+          <button class="btn">导出全量备份</button>
+          <span class="note" style="margin:0">约 1~3 秒，文件名为「团队产能数据备份_日期时间.xlsx」</span>
+        </div>
+        <div class="alert alert--warning mt-4">
+          <span class="ai">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4 3 20h18z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/>
+            </svg>
+          </span>
+          <div>
+            备份文件是<strong>只读快照，不能直接导入还原</strong>。需要恢复请把对应数据重新录入或走迁移方案。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      <b>导出为什么不做二次确认</b>：导出无副作用（不写库、不改状态），多一次「确定要导出吗」纯粹是负担。
+      需要谨慎的是导入——它有二次确认（选文件本身就是确认）。
+      <br>
+      <b>备份为什么要显式写「不能还原」</b>：文件名叫「备份」，用户自然会以为能「恢复」。而本系统的备份不含主键、编号、创建时间与参与关系 ID，回灌会撞唯一键、丢时间语义。
+      与其让人在需要恢复的那天发现，不如现在就在按钮下面说清楚。
+      <br>
+      <b>备份入口为什么放在配置页最后</b>：这是月末才点一次的低频动作。放在页面顶部会让人以为它是日常操作，也让真正常改的三个参数被挤下去。
+    </p>
+  </section>
+
+  <!-- ============ 7. 四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>7. 状态稿：加载 / 文件级失败 / 非系统管理员 / 超限</h2>
+      <span class="hint">文件级失败不列行，只给一句话</span>
+    </div>
+
+    <div class="states">
+      <div class="state-box">
+        <div style="width:100%; max-width:420px">
+          <div class="sk sk-line" style="width:46%"></div>
+          <div class="sk sk-drop"></div>
+          <div class="sk sk-line" style="width:72%; margin-top:var(--space-3)"></div>
+        </div>
+        <strong>加载态（打开弹窗/下载中）</strong>
+        <p>下载类按钮点下即置 <code>loading</code> 并禁用，防连点产生两个文件。导入弹窗本身不加载数据，无骨架。</p>
+      </div>
+
+      <div class="state-box">
+        <span class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13 3v5.5h5.5"/><path d="M9 14l6 3"/><path d="M15 14l-6 3"/>
+          </svg>
+        </span>
+        <strong>文件级失败（2007）</strong>
+        <p>「文件里找不到「负责人」列，请用导入模板填写」。只有一句话，<b>不显示错误表格</b>——没有行可列。</p>
+      </div>
+
+      <div class="state-box">
+        <span class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>
+          </svg>
+        </span>
+        <strong>非系统管理员（1003）</strong>
+        <p>工具栏不渲染导入/导出按钮，配置页不渲染备份区块。直接调接口返回「当前角色无权限」。</p>
+      </div>
+
+      <div class="state-box">
+        <span class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5"/><path d="M12 8v5"/><path d="M12 16h.01"/>
+          </svg>
+        </span>
+        <strong>超限（2007 / 2004）</strong>
+        <p>文件 &gt; 5MB 或 &gt; 500 行：「文件超过 5MB 上限」；导出 &gt; 10000 行：「导出结果超过 1 万行，请缩小筛选范围」。</p>
+      </div>
+    </div>
+
+    <p class="note">
+      <b>「文件级失败」与「行级失败」的界面差一个表格</b>：前者没有行可列，给表格等于给一个空表加一行「暂无数据」，
+      用户会误以为「文件读到了但内容全空」。两者的区别在契约上就是 <code>2007</code> 与 <code>2004</code>（方案 §4.6）。
+    </p>
+  </section>
+
+  <!-- ============ 8. 字段落点与组件映射 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>8. 字段落点与组件映射</h2>
+      <span class="hint">契约字段 → 界面位置 → 组件</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:200px">字段 / 元素</th>
+            <th style="width:190px">落点</th>
+            <th style="width:190px">组件</th>
+            <th>约束</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>file</code></td><td>弹窗状态 1 拖拽区</td><td>el-upload（drag, auto-upload=false）</td><td>字段名固定 <code>file</code>；仅 .xlsx；≤5MB</td></tr>
+          <tr><td><code>fileName</code></td><td>状态 2 文件 chip / 状态 3-4 副标题</td><td>文本</td><td>后端回显，前端不自己拼</td></tr>
+          <tr><td><code>total</code></td><td>状态 3-4 第一个大数字</td><td>stat</td><td>有效数据行（不含表头与空行）</td></tr>
+          <tr><td><code>created</code></td><td>状态 3「已导入」</td><td>stat.ok</td><td>失败态恒为 0</td></tr>
+          <tr><td><code>skipped</code></td><td>状态 3「已跳过（同名）」</td><td>stat.warn</td><td>必须配「未修改」说明</td></tr>
+          <tr><td><code>skippedNames</code></td><td>状态 3 折叠区</td><td>折叠面板 + 名称标签</td><td>最多 100 条；超出只给计数</td></tr>
+          <tr><td><code>failed[].row</code></td><td>状态 4 错误表第 1 列</td><td>el-table 数字列</td><td>Excel 行号，<b>前端不做 ±1</b></td></tr>
+          <tr><td><code>failed[].column</code></td><td>错误表第 2 列</td><td>文本</td><td>列名与模板表头一致</td></tr>
+          <tr><td><code>failed[].message</code></td><td>错误表第 3 列</td><td>文本</td><td>后端中文原因，前端不翻译</td></tr>
+          <tr><td><code>code=2004</code></td><td>状态 4 标题 + 统计行</td><td>Message + 结果块</td><td>标题必含「本批未写入任何任务」</td></tr>
+          <tr><td><code>code=2007</code></td><td>状态 4 简化版（无表格）</td><td>Message.error + 单行提示</td><td>一句话说明原因</td></tr>
+          <tr><td>导出筛选条件</td><td>任务工具栏当前查询态</td><td>复用 <code>query</code> 对象</td><td>忽略 <code>pageNo/pageSize</code>，不带分页</td></tr>
+          <tr><td>下载文件名</td><td>浏览器下载框</td><td><code>Content-Disposition</code> 解析</td><td>优先 <code>filename*=UTF-8''</code>，回退兜底名</td></tr>
+          <tr><td>按钮 loading</td><td>导入/导出/备份三个按钮</td><td>el-button :loading</td><td>请求期间禁用，防连点</td></tr>
+        </tbody>
+      </table>
+      <p class="note">
+        模板的 11 列与导出的 14 列（前 11 列同序）见方案 §3.3 的 <code>ExchangeColumn</code>，本稿不重复列定义——
+        <b>列名只有一份真相</b>，稿里再抄一遍就等于多一份会过期的副本。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 9. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>9. 验收勾选（ui.md §16 逐项自查）</h2>
+      <span class="hint">与方案 §2.4 的 AC 互补：这里查「看得对不对」，那里查「算得对不对」</span>
+    </div>
+    <div class="panel">
+      <ul class="check">
+        <li>颜色只取 token：主色 <code>#D21F3E</code>、语义色 success/warning/danger/info 各一套，稿内无硬编码色值（除 <code>rgba</code> 遮罩）</li>
+        <li>状态不只靠颜色：成功有对勾图标 + 文字「导入完成」，失败有警示图标 + 文字「本批未写入任何任务」</li>
+        <li>对比度：正文 <code>neutral-700</code> on <code>neutral-0</code>；次要文案 <code>neutral-500</code>；错误文案 <code>danger</code> on <code>danger-bg</code></li>
+        <li>字号阶梯：页面标题 h3(20)、弹窗标题 h4(16)、正文 body(14)、说明 caption(12)，无游离字号</li>
+        <li>间距：所有内外边距取自 <code>--space-1..12</code>，无 <code>13px / 17px</code> 这类随手值</li>
+        <li>圆角：按钮/输入 6、面板 8、标签 2，与既有页面一致</li>
+        <li>焦点可见：按钮与链接均有 <code>:focus-visible</code> 的 <code>--shadow-focus</code> 环</li>
+        <li>空态/错误态有出路：失败态给「重新上传」，超限给「缩小筛选范围」，文件级失败给「用模板」</li>
+        <li>数字列右对齐 + <code>tabular-nums</code>（错误表行号、统计数字）</li>
+        <li>按钮主次：每屏只有一个主按钮（弹窗分别为「开始导入 / 重新上传」；配置页面的备份按钮是次要按钮）</li>
+        <li>文案无歧义：「跳过」必须解释为「库中已存在，未修改」；「备份」必须声明不可还原</li>
+        <li>不做真实交互：稿件为静态演示，拖拽、进度、折叠均为视觉状态</li>
+      </ul>
+      <p class="note">
+        本稿与 <code>M-02-任务与参与人-UI设计稿.html</code> 共用工具栏与表格样式；
+        若 M-02 稿调整了工具栏间距，本稿需要同步——两个入口出现在同一屏，行高不一致会被一眼看出来。
+      </p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

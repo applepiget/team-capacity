@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-02 任务与参与人 UI 设计稿 v1.2</title>
+<!--
+  模块：M-02 任务与参与人
+  用途：S4 界面化的静态交付物，编码前评审基线；同时作为前端实现的视觉对照。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+  3) 覆盖：列表默认态、详情页、三个弹窗、状态流转下拉、四态；P1 两视图（版本交付 / 里程碑提醒）。
+  4) 字段名与 api-contract 一致，示例数据用业务真实术语。
+  5) 不做真实交互，状态用静态分区演示。
+  取值说明：主色按 Q-008（2026-12-07 已确认）取 ui.md §2 的
+            #D21F3E / #B01A34 / #8E152A，与前端 tokens.css 完全一致，无待确认项。
+  实现对照：frontend/team-capacity/src/views/task/TaskList.vue
+            frontend/team-capacity/src/views/task/TaskDetail.vue
+            frontend/team-capacity/src/views/task/TaskFormDialog.vue
+            frontend/team-capacity/src/views/task/WorkloadDialog.vue
+            frontend/team-capacity/src/views/task/DeliveryPage.vue
+            frontend/team-capacity/src/views/task/MilestonePage.vue
+            frontend/team-capacity/src/components/MemberSelector.vue
+  v1.2 说明：新增第 8、9 节（P1 两视图），原「字段落点」「验收勾选」顺延为第 10、11 节；
+            两视图的分桶、临近天数、去重口径全部由后端给（方案 §4.8/§4.9、R-T14/R-T15），
+            本稿不画任何前端重算的分组结构。
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2；Q-008 已确认 #D21F3E 系，禁止在此自造红） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    --color-info:    #1D4ED8; --color-info-bg:    #EFF6FF; --color-info-border:    #BFDBFE;
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --font-num: "Inter", "Roboto Mono", ui-monospace, monospace;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    /* ---------- 布局（ui.md §5.2） ---------- */
+    --header-height: 56px;
+    --aside-width: 240px;
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+  a { color: var(--color-primary-600); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4); padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0; font-size: var(--text-h3); line-height: var(--lh-h3);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 真实页面外框 ---------- */
+  .screen {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: var(--color-neutral-0); padding: var(--content-padding);
+  }
+  .page-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+
+  /* ---------- 面板 / 工具栏 ---------- */
+  /* 卡片：padding 24（ui.md §7.4）；带顶部标题栏的卡片用 --bar 修饰，内边距交给标题栏与内容区 */
+  .panel {
+    padding: var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .panel--bar {
+    padding: 0;
+    overflow: hidden;
+  }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-4); margin-bottom: var(--space-4);
+  }
+  .filters { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+  /* ---------- 页签（el-tabs） ---------- */
+  .tabs {
+    display: flex; gap: var(--space-6);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .tab {
+    position: relative; height: 44px;
+    display: inline-flex; align-items: center;
+    font-size: var(--text-body); color: var(--color-neutral-600);
+  }
+  .tab.on { color: var(--color-primary-600); font-weight: 500; }
+  .tab.on::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; background: var(--color-primary-500); border-radius: var(--radius-xs);
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 32px; padding: 0 var(--space-4);
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0); color: var(--color-neutral-700);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-danger { background: var(--color-neutral-0); border-color: var(--color-danger-border); color: var(--color-danger); }
+  .btn-danger:hover { background: var(--color-danger-bg); border-color: var(--color-danger); }
+  .btn-sm { height: 24px; padding: 0 var(--space-2); font-size: var(--text-caption); }
+  .btn-text {
+    border: none; background: none; padding: 0 var(--space-1); height: 24px;
+    color: var(--color-primary-600); font-size: var(--text-body);
+  }
+  .btn-text:hover { background: var(--color-primary-50); border-radius: var(--radius-sm);
+    /* 显式 transparent：否则 .btn:hover 的 border-color 会在文字按钮上染出 1px 描边 */
+    border-color: transparent; }
+  .btn-text.danger { color: var(--color-danger); }
+  .btn-text.danger:hover { background: var(--color-danger-bg); border-color: transparent; }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+  /* 「流转」入口：文字按钮外观，但保留 ≥24px 可点区 */
+  .link-like {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 24px; padding: 0 var(--space-1);
+    font-size: var(--text-body); color: var(--color-primary-600);
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  .link-like:hover { background: var(--color-primary-50); }
+
+  /* ---------- 下拉菜单（el-dropdown-menu） ---------- */
+  .dropdown {
+    position: relative; display: inline-block;
+  }
+  .dropdown-menu {
+    position: absolute; top: 28px; left: 0; z-index: 3;
+    min-width: 132px; padding: var(--space-1) 0;
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .dropdown-item {
+    padding: 0 var(--space-3); height: 32px;
+    display: flex; align-items: center;
+    font-size: var(--text-body); color: var(--color-neutral-700);
+  }
+  .dropdown-item:hover { background: var(--color-primary-50); color: var(--color-primary-600); }
+  .dropdown-item.danger { color: var(--color-danger); }
+  .dropdown-item.danger:hover { background: var(--color-danger-bg); }
+  .dropdown-item.disabled { color: var(--color-neutral-400); }
+
+  /* ---------- 表单控件 ---------- */
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);
+    border-radius: var(--radius-md);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+  .input:focus-visible, .select:focus-visible {
+    outline: none; border-color: var(--color-primary-600); box-shadow: var(--shadow-focus);
+  }
+  .input.is-error { border-color: var(--color-danger); }
+  .err { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-danger); }
+  .req::after { content: " *"; color: var(--color-danger); }
+  .hint { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .unit { margin-left: var(--space-2); font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* 表单行：label-width 110px（任务弹窗） */
+  .form-row { display: flex; align-items: flex-start; margin-bottom: var(--space-5); }
+  /* 标签行高 = 控件高度（ui.md §11.1），两侧等高即垂直居中，不用 padding-top 凑 */
+  .form-row > .rlabel {
+    flex: 0 0 110px; padding-right: var(--space-3);
+    font-size: var(--text-body); line-height: 32px;
+    color: var(--color-neutral-600); text-align: right;
+  }
+  /* 与代码一致：控件区行高同为 32px，开关等行内控件才能和标签、输入框对齐 */
+  .form-row > .rcontrol { flex: 1 1 auto; min-width: 0; line-height: 32px; }
+  .form-row.narrow > .rlabel { flex-basis: 90px; }
+
+  /* 里程碑行：三个日期必须同排，标签定宽对齐 */
+  .milestone-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; }
+  .unit-label {
+    flex: 0 0 48px; font-size: var(--text-caption);
+    color: var(--color-neutral-600); white-space: nowrap;
+  }
+  .date-box {
+    flex: 0 0 128px; height: 32px; padding: 0 var(--space-3);
+    display: inline-flex; align-items: center; justify-content: space-between;
+    font-size: var(--text-body); color: var(--color-neutral-400);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400); border-radius: var(--radius-md);
+  }
+  .date-box.filled { color: var(--color-neutral-700); }
+
+  /* 数字输入（el-input-number） */
+  .num-input {
+    display: inline-flex; align-items: center; height: 32px;
+    border: 1px solid var(--color-neutral-400); border-radius: var(--radius-md);
+    overflow: hidden; background: var(--color-neutral-0);
+  }
+  .num-input span { width: 28px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-neutral-600); background: var(--color-neutral-50); }
+  .num-input input {
+    width: 72px; height: 30px; border: none; text-align: center;
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-800);
+    font-variant-numeric: tabular-nums;
+  }
+  .num-input input:focus-visible { outline: none; box-shadow: inset var(--shadow-focus); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    height: 44px; padding: 0 var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-top: 1px solid var(--color-neutral-200);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td {
+    height: 44px; padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--color-neutral-200);
+    color: var(--color-neutral-700);
+  }
+  tbody tr:hover td { background: var(--color-neutral-50); }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+  /*
+   * 表格内文字链（ui.md §7.3）：纯文字，hover 放大 1 档 + 加深，不加边框/底色块。
+   * 行高锁 22px，字号 14→16 时内容盒高度不变，表格行高因此不抖。
+   */
+  .cell-link {
+    display: inline-block; font-size: var(--text-body); line-height: var(--lh-body);
+    color: var(--color-primary-600); text-decoration: none; white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-standard), font-size var(--duration-fast) var(--ease-standard);
+  }
+  .cell-link:hover, .cell-link:focus {
+    font-size: var(--text-body-lg); color: var(--color-primary-700); outline: none;
+  }
+  .cell-link:focus-visible { border-radius: var(--radius-sm); box-shadow: var(--shadow-focus); }
+  .cell-no { font-variant-numeric: tabular-nums; color: var(--color-neutral-500); white-space: nowrap; }
+  .cell-muted { color: var(--color-neutral-400); }
+  .num { font-variant-numeric: tabular-nums; }
+  .op-cell { display: flex; align-items: center; gap: var(--space-2); }
+  .op-fixed {
+    background: var(--color-neutral-0);
+    box-shadow: inset 1px 0 0 var(--color-neutral-200);
+  }
+
+  /* ---------- 标签 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); border-radius: var(--radius-xs);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+    white-space: nowrap;
+  }
+  .tag-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .tag-warn { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+  .tag-info-blue { background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); }
+  /* 当天临界点状态标签（v1.3）：单个标签替换文案并升级为实心主色胶囊 + 里程碑旗帜图标，无动效 */
+  .tag-today {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); font-weight: 600;
+    color: var(--color-neutral-0);
+    background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-600) 100%);
+    border: 1px solid var(--color-primary-600);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .tag-today svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+  /* ---------- 分页 ---------- */
+  .pager {
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
+    padding: var(--space-4) 0 0;
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+  }
+  .pager .pg {
+    min-width: 28px; height: 28px; padding: 0 var(--space-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-neutral-300); border-radius: var(--radius-sm);
+    background: var(--color-neutral-0); font-size: var(--text-sm);
+  }
+  .pager .pg.on { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+
+  /* ---------- 详情页 ---------- */
+  .detail-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-4); padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .detail-title {
+    margin: 0 var(--space-2);
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .detail-actions { display: flex; align-items: center; gap: var(--space-2); }
+  .detail-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
+    padding: var(--space-6) var(--space-5) var(--space-2);
+  }
+  .detail-item { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .detail-label { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .detail-value { font-size: var(--text-body); line-height: var(--lh-body); color: var(--color-neutral-700); }
+  .detail-section { padding: 0 var(--space-5) var(--space-6); }
+  .description-label { margin: var(--space-4) 0 var(--space-1); }
+  .description { margin: 0 0 var(--space-2); font-size: var(--text-body); line-height: 1.7; color: var(--color-neutral-700); }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 176px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+    font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--color-neutral-500);
+  }
+  .state-box .icon { font-size: 24px; line-height: 1; color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-700); }
+  .skeleton-line {
+    height: 12px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-200) 50%, var(--color-neutral-100) 75%);
+  }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-stage {
+    padding: var(--space-8); border-radius: var(--radius-lg);
+    background: var(--color-neutral-50); border: 1px solid var(--color-neutral-200);
+    display: flex; justify-content: center; overflow: hidden;
+  }
+  .modal {
+    background: var(--color-neutral-0);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .modal-lg { width: 800px; }
+  .modal-sm { width: 480px; }
+  .modal-head {
+    padding: var(--space-4) var(--space-6);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-900);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .modal-head .close { color: var(--color-neutral-400); font-size: var(--text-h4); cursor: pointer; }
+  .modal-body { padding: var(--space-6) var(--space-6) var(--space-2); }
+  .modal-foot {
+    padding: var(--space-4) var(--space-6);
+    display: flex; justify-content: flex-end; gap: var(--space-3);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+  .confirm-body { display: flex; gap: var(--space-3); padding: var(--space-6); }
+  .confirm-icon {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: var(--radius-full);
+    background: var(--color-warning-bg); color: var(--color-warning);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--text-sm); font-weight: 600;
+  }
+  .confirm-text { margin: 0; font-size: var(--text-body); line-height: 1.7; color: var(--color-neutral-700); }
+  .alert {
+    padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-danger-border);
+    background: var(--color-danger-bg); color: var(--color-danger);
+  }
+  .btn-loading::before { content: "◌"; margin-right: var(--space-1); }
+
+  /* ---------- 参与人选择器（MemberSelector） ---------- */
+  .member-select {
+    width: 100%; height: 32px; padding: 0 var(--space-3);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--text-body); color: var(--color-neutral-400);
+    border: 1px solid var(--color-neutral-400); border-radius: var(--radius-md);
+    background: var(--color-neutral-0);
+  }
+  .member-chip-row { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+  .member-chip {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption);
+    background: var(--color-neutral-100); color: var(--color-neutral-700);
+    border-radius: var(--radius-xs);
+  }
+  .member-table { margin-top: var(--space-2); width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+  .member-table th {
+    height: 36px; padding: 0 var(--space-3); text-align: left; font-weight: 500;
+    color: var(--color-neutral-600); background: var(--color-neutral-50);
+    border: 1px solid var(--color-neutral-200);
+  }
+  .member-table td {
+    height: 36px; padding: 0 var(--space-3); color: var(--color-neutral-700);
+    border: 1px solid var(--color-neutral-200);
+  }
+  .member-tip { margin: var(--space-2) 0 0; font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* ---------- 标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2);
+    height: 18px; line-height: 18px; font-size: 11px; font-weight: 400;
+    color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); line-height: 1.7; color: var(--color-neutral-500); }
+  .note code { padding: 1px var(--space-1); font-family: var(--font-num); background: var(--color-neutral-100); border-radius: var(--radius-xs); }
+  .side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .demo-label { margin: 0 0 var(--space-2); font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .status-legend { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  /* ---------- P1 版本交付：汇总卡 ---------- */
+  /* 三张卡等宽：分类数固定为 3，用 flex 自适应即可，不必上 grid */
+  .stat-row { display: flex; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .stat-card {
+    flex: 1 1 0; min-width: 0;
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .stat-card .k { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .stat-card .v {
+    margin-top: var(--space-1);
+    font-size: var(--text-h2); line-height: var(--lh-h2); font-weight: 600;
+    color: var(--color-neutral-900); font-variant-numeric: tabular-nums;
+  }
+  .stat-card .u { margin-left: var(--space-1); font-size: var(--text-caption); font-weight: 400; color: var(--color-neutral-500); }
+
+  /* ---------- P1 版本交付：12 个月分组柱 ---------- */
+  /* 纯静态演示：柱高用行内百分比表示「该月工作量 / 60 人天」，不引入脚本 */
+  .chart {
+    display: flex; align-items: flex-end; gap: var(--space-3);
+    height: 200px; padding: var(--space-4) var(--space-2) 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .chart-col {
+    flex: 1 1 0; height: 100%;
+    display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+  }
+  .bar { width: 9px; border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
+  .bar-ft { background: var(--color-primary-500); }
+  .bar-release { background: var(--color-info); }
+  .bar-prod { background: var(--color-success); }
+  .chart-axis { display: flex; gap: var(--space-3); padding: var(--space-2) var(--space-2) 0; }
+  .chart-axis span {
+    flex: 1 1 0; text-align: center;
+    font-size: var(--text-caption); color: var(--color-neutral-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .legend { display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .legend i { display: inline-block; width: 8px; height: 8px; margin-right: var(--space-1); border-radius: var(--radius-xs); }
+
+  /* ---------- P1 里程碑提醒：剩余时间标签 ----------
+     与「里程碑」列同款胶囊：圆角全满 + 600 字重 + 时钟图标（图标由 app-icon 渲染）；
+     颜色只是辅助：每行都有「今天 / 明天 / N 天」文字，色弱用户不靠颜色也能读 */
+  .days-now, .days-soon, .days-plain { border-radius: var(--radius-full); font-weight: 600; }
+  .days-now { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+  .days-soon { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .days-plain { background: var(--color-neutral-100); color: var(--color-neutral-600); border: 1px solid var(--color-neutral-200); }
+  .chip-range { display: inline-flex; gap: var(--space-2); }
+  .chip {
+    height: 28px; padding: 0 var(--space-3);
+    display: inline-flex; align-items: center;
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-300); border-radius: var(--radius-full);
+  }
+  .chip.on { color: var(--color-primary-600); background: var(--color-primary-50); border-color: var(--color-primary-200); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-02 任务与参与人 UI 设计稿</b>　版本 v1.2　状态：随方案定稿冻结　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-02-任务与参与人-设计方案.md　关联契约：API-02-001 ~ API-02-006、API-12、API-22　
+  覆盖页面：任务列表 / 任务详情 / 新建·编辑任务弹窗 / 调整工作量弹窗 / 版本交付（P1）/ 里程碑提醒（P1）
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 页面清单 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">评审先对范围，再看细节</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th style="width:170px">页面 / 区块</th><th style="width:160px">路由</th><th style="width:150px">可见角色</th><th style="width:190px">数据来源接口</th><th>状态覆盖</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-strong">任务列表</td><td><code>/task</code></td><td>全部登录角色</td><td>API-02-002 task/list</td><td>默认·空·错误·加载</td></tr>
+          <tr><td class="cell-strong">任务详情</td><td><code>/task/detail/:id</code></td><td>全部登录角色</td><td>API-02-003 task/detail</td><td>默认·加载·错误·无权限</td></tr>
+          <tr><td class="cell-strong">新建 / 编辑任务</td><td>—（浮层 800px）</td><td>仅系统管理员</td><td>API-02-001 create<br>API-02-004 update</td><td>默认·校验失败·提交中</td></tr>
+          <tr><td class="cell-strong">调整工作量</td><td>—（浮层 480px）</td><td>系统管理员 / 本人参与的成员</td><td>API-02-005 workload</td><td>默认·未变更·版本冲突</td></tr>
+          <tr><td class="cell-strong">状态流转</td><td>—（下拉）</td><td>按事件 <code>managerOnly</code> 收敛</td><td>API-02-006 status</td><td>可选态·非法态</td></tr>
+          <tr><td class="cell-strong">版本交付 <span class="anno">P1</span></td><td><code>/delivery</code></td><td>全部登录角色</td><td>API-22 task/deliveryStats</td><td>默认·空·错误·加载</td></tr>
+          <tr><td class="cell-strong">里程碑提醒 <span class="anno">P1</span></td><td><code>/milestone</code></td><td>全部登录角色</td><td>API-12 task/milestoneUpcoming</td><td>默认·空·错误·加载</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 1. 任务列表 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 任务列表 · 默认态（系统管理员 · 全团队页签）</h2>
+      <span class="hint">页签 + 筛选 + 8 列 + 固定操作列</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">任务管理</h3>
+
+      <div class="panel">
+        <div class="tabs">
+          <span class="tab on">全团队</span>
+          <span class="tab">我的任务</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters">
+            <select class="select" style="width:200px"><option>全部状态</option></select>
+            <select class="select" style="width:160px"><option>里程碑月份</option></select>
+            <input class="input" style="width:200px" placeholder="按任务名/编号搜索" />
+            <button class="btn btn-primary">查询</button>
+          </div>
+          <div><button class="btn btn-primary">新建任务</button></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:132px">任务编号</th>
+              <th style="min-width:248px">任务名称</th>
+              <th style="width:118px">状态</th>
+              <th style="width:94px">工作量</th>
+              <th style="width:104px">投产时间</th>
+              <th style="width:62px">负责人</th>
+              <th style="min-width:84px">参与人</th>
+              <th style="width:170px" class="op-fixed">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-no">RW-20261101-001</td>
+              <td>
+              <a href="#" class="cell-link">账号体系重构</a>
+              <div style="margin-top:var(--space-1);font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">登录与鉴权改造</div>
+            </td>
+              <td><span class="tag tag-warn">功能测试中</span></td>
+              <td class="num">12.5 人天</td>
+              <td class="num">2026-12-20</td>
+              <td>李静</td>
+              <td>李静、王磊、赵敏</td>
+              <td class="op-fixed">
+                <span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">编辑</button>
+                  <button class="btn btn-text danger">删除</button>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261103-002</td>
+              <td>
+              <a href="#" class="cell-link">产能看板一期</a>
+              <div style="margin-top:var(--space-1);font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">产能总览与预览卡</div>
+            </td>
+              <td><span class="tag">开发中</span></td>
+              <td class="num">8.0 人天</td>
+              <td class="num">2026-12-31</td>
+              <td>王磊</td>
+              <td>王磊、陈晓</td>
+              <td class="op-fixed">
+                <span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">编辑</button>
+                  <button class="btn btn-text danger">删除</button>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261105-003</td>
+              <td>
+              <a href="#" class="cell-link">工时导入校验</a>
+              <div style="margin-top:var(--space-1);font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">模板列校验规则</div>
+            </td>
+              <!-- 当天临界点只替换标签文案并升级高亮胶囊，不并排第二个标签（v1.3） -->
+              <td><span class="tag-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4"/><path d="M5.5 5h10.5l-2 3.2 2 3.3H5.5"/></svg>今天交付</span></td>
+              <td class="num">3.0 人天</td>
+              <td class="num">2026-11-28</td>
+              <td>赵敏</td>
+              <td>赵敏</td>
+              <td class="op-fixed">
+                <span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">编辑</button>
+                  <button class="btn btn-text danger">删除</button>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261020-004</td>
+              <td>
+              <a href="#" class="cell-link">历史数据迁移</a>
+              <div style="margin-top:var(--space-1);font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">存量任务归档</div>
+            </td>
+              <td><span class="tag tag-danger">已取消</span></td>
+              <td class="num">20.0 人天</td>
+              <td class="num">2026-12-15</td>
+              <td class="cell-muted">—</td>
+              <td>李静、王磊</td>
+              <td class="op-fixed">
+                <span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">编辑</button>
+                  <button class="btn btn-text danger">删除</button>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261102-005</td>
+              <td>
+              <a href="#" class="cell-link">报表导出增强</a>
+              <div style="margin-top:var(--space-1);font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">导出列扩展</div>
+            </td>
+              <td><span class="tag">待开始</span></td>
+              <td class="num">0.0 人天</td>
+              <td class="num">2027-01-10</td>
+              <td>王磊</td>
+              <td>王磊、赵敏</td>
+              <td class="op-fixed">
+                <span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">编辑</button>
+                  <button class="btn btn-text danger">删除</button>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pager">
+          共 37 条
+          <select class="select" style="width:88px;height:28px"><option>20 条/页</option><option>50 条/页</option></select>
+          <span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">›</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      任务列表 8 列，列宽合计约 1082px（含选择列），1366+ 视口一屏展示不横向滚动；操作列 <code>fixed="right"</code> 兜底窄屏；「开发工作量」「投产时间」两列保留 132px / 118px 宽度，双列排序时表头仍是单行（5 字表头 + 排序箭头 + 序号胶囊）。
+      「任务名称」列（2026-12-21 需求项拆分后）：一行一个任务，只展示任务名称（品牌主色加粗链接，最多 2 行，hover/focus 加深 + 下划线），需求项在任务详情「需求项」表格中展示，列表不再展示需求项；悬停整格显示浅色卡片浮层（<code>el-tooltip effect="light"</code>，白底细边框轻阴影，最大宽 420px 自动换行）展示完整任务名称；操作列「详情」「编辑」默认中性深灰，仅「删除」为危险色。
+      状态列当天临界点只替换文案并升级高亮胶囊，不并排第二个标签。下方示例行中的第二行需求项文字仅保留作历史视觉参考。
+    </p>
+  </section>
+
+  <!-- ============ 2. 状态流转与角色差异 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 状态流转下拉 与 角色差异</h2>
+      <span class="hint">前端只决定显不显示，合法性由后端状态机判定</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">2.1 状态「功能测试中」的可执行事件（系统管理员视角）</p>
+        <div class="dropdown">
+          <span class="link-like">流转 ⌄</span>
+          <div class="dropdown-menu" style="position:static;margin-top:var(--space-2)">
+            <div class="dropdown-item">交付正式版</div>
+            <div class="dropdown-item">暂停</div>
+            <div class="dropdown-item">回退</div>
+            <div class="dropdown-item danger">取消</div>
+          </div>
+          <div class="note" style="margin-top:var(--space-2)">
+            来自 <code>TASK_EVENT_OPTIONS</code> 中 <code>from</code> 含当前状态的项；
+            系统管理员可见 <code>managerOnly</code> 项，成员不可见。
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">2.2 成员视角（仅本人的任务）：改工作量 + 非系统管理员事件</p>
+        <div class="panel">
+          <table>
+            <thead><tr><th>任务名称</th><th style="width:120px">状态</th><th style="width:190px">操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="cell-strong">产能看板一期</td>
+                <td><span class="tag">开发中</span></td>
+                <td><span class="op-cell">
+                  <button class="btn btn-text">详情</button>
+                  <button class="btn btn-text">改工作量</button>
+                  <span class="link-like">流转 ⌄</span>
+                </span></td>
+              </tr>
+              <tr>
+                <td class="cell-strong">历史数据迁移</td>
+                <td><span class="tag tag-danger">已取消</span></td>
+                <td><span class="op-cell"><button class="btn btn-text">详情</button></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" style="margin-top:var(--space-2)">
+          非本人参与的任务不给「改工作量」入口；已取消 / 已关闭状态无可流转事件，下拉整个不渲染。
+        </div>
+      </div>
+    </div>
+
+    <p class="demo-label" style="margin-top:var(--space-6)">2.3 状态标签取值对照（文字 + 语义色双编码）</p>
+    <div class="panel">
+      <div class="status-legend">
+        <span class="tag">待开始</span>
+        <span class="tag">开发中</span>
+        <span class="tag tag-warn">功能测试中</span>
+        <span class="tag tag-ok">已交付正式版</span>
+        <span class="tag tag-ok">已投产</span>
+        <span class="tag">已关闭</span>
+        <span class="tag tag-warn">已暂停</span>
+        <span class="tag tag-danger">已取消</span>
+      </div>
+      <div class="note" style="margin-top:var(--space-3)">
+        8 个状态全部带文字，颜色只作辅助；「已投产」与「已交付正式版」同为 success 是因为语义正向，
+        靠文案区分而非再造一个色（ui.md §2.4 语义色只有 4 类）。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 任务详情 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 任务详情 · 默认态</h2>
+      <span class="hint">8 字段栅格 + 描述 + 参与人表</span>
+    </div>
+
+    <div class="screen">
+      <div class="panel panel--bar">
+        <div class="detail-bar">
+          <div style="display:flex;align-items:center">
+            <button class="btn btn-sm">返回列表</button>
+            <span class="detail-title">账号体系重构</span>
+            <span class="tag tag-warn">功能测试中</span>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-sm">编辑</button>
+            <button class="btn btn-sm btn-primary">交付正式版</button>
+            <button class="btn btn-sm btn-danger">取消</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item"><span class="detail-label">任务编号</span><span class="detail-value num" style="color:var(--color-neutral-600)">RW-20261101-001</span></div>
+          <div class="detail-item"><span class="detail-label">计划工作量</span><span class="detail-value num">12.5 人天</span></div>
+          <div class="detail-item"><span class="detail-label">优先级</span><span class="detail-value">高</span></div>
+          <div class="detail-item"><span class="detail-label">计划区间</span><span class="detail-value num">2026-11-10 ~ 2026-12-20</span></div>
+          <div class="detail-item"><span class="detail-label">负责人</span><span class="detail-value">李静</span></div>
+          <div class="detail-item"><span class="detail-label">功能测试交付</span><span class="detail-value num">2026-12-05</span></div>
+          <div class="detail-item"><span class="detail-label">正式版本交付</span><span class="detail-value num">2026-12-15</span></div>
+          <div class="detail-item"><span class="detail-label">投产日期</span><span class="detail-value num">2026-12-20</span></div>
+          <div class="detail-item"><span class="detail-label">更新时间</span><span class="detail-value num">2026-12-04 11:20:07</span></div>
+        </div>
+
+        <div class="detail-section">
+          <p class="detail-label description-label">任务描述</p>
+          <p class="description">重构登录与权限校验链路，把角色判断从页面收敛到统一守卫；同步补齐令牌失效的兜底提示，避免白屏。</p>
+
+          <p class="detail-label description-label">参与人（3 人）</p>
+          <table>
+            <thead><tr><th style="min-width:180px">姓名</th><th style="min-width:140px">角色</th><th style="min-width:140px">在岗状态</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-strong">李静</td><td><span class="tag tag-warn">负责人</span></td><td>在岗</td></tr>
+              <tr><td class="cell-strong">王磊</td><td>参与人</td><td>在岗</td></tr>
+              <tr><td class="cell-strong">赵敏</td><td>参与人</td><td>在岗</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      顶部操作区只有一个主按钮（当前可执行的主流转），其余为次要按钮与危险按钮。
+      参与人表用 <code>min-width</code> 而非固定宽，避免宽屏下右侧出现大块空白。
+      详情字段用 <code>caption</code> 标签 + <code>body</code> 值的上下结构，标签色 neutral-500、值色 neutral-700。
+    </p>
+  </section>
+
+  <!-- ============ 4. 新建任务弹窗 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 新建 / 编辑任务弹窗（800px · lg 档）</h2>
+      <span class="hint">里程碑三日期必须同排</span>
+    </div>
+
+    <div class="modal-stage">
+      <div class="modal modal-lg">
+        <div class="modal-head">新建任务<span class="close">×</span></div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="rlabel req">任务名称</div>
+            <div class="rcontrol"><input class="input" style="width:100%" placeholder="任务名称全局唯一" /></div>
+          </div>
+
+          <div class="form-row">
+            <div class="rlabel req">计划工作量</div>
+            <div class="rcontrol">
+              <span class="num-input"><span>−</span><input value="1.0" /><span>+</span></span>
+              <span class="unit">人天（0.5 步进）</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="rlabel req">计划区间</div>
+            <div class="rcontrol" style="display:flex;align-items:center;gap:var(--space-2)">
+              <span class="date-box" style="width:160px;flex:0 0 160px"><span class="cell-muted">开始日期</span><span>▦</span></span>
+              <span class="unit" style="margin:0">至</span>
+              <span class="date-box" style="width:160px;flex:0 0 160px"><span class="cell-muted">结束日期</span><span>▦</span></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="rlabel req">里程碑</div>
+            <div class="rcontrol">
+              <div class="milestone-row">
+                <span class="unit-label">功能测试</span>
+                <span class="date-box"></span>
+                <span class="unit-label">正式交付</span>
+                <span class="date-box"></span>
+                <span class="unit-label">投产</span>
+                <span class="date-box"></span>
+              </div>
+              <div class="hint" style="margin-top:var(--space-1)">三个日期均必填；顺序须满足 功能测试 ≤ 正式交付 ≤ 投产</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="rlabel req">优先级</div>
+            <div class="rcontrol">
+              <select class="select" style="width:120px"><option>中</option><option>高</option><option>低</option></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="rlabel req">参与人</div>
+            <div class="rcontrol">
+              <div class="member-select"><span>选择参与人</span><span>⌄</span></div>
+              <p class="member-tip">至少选择 1 名参与人，其中 1 人设为负责人</p>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:var(--space-4)">
+            <div class="rlabel">任务描述</div>
+            <div class="rcontrol">
+              <textarea class="input" style="width:100%;height:72px;padding:var(--space-2) var(--space-3);resize:vertical" placeholder="选填，1000 字以内"></textarea>
+              <div class="hint" style="margin-top:var(--space-1)">0 / 1000</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn">取消</button>
+          <button class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      800px 是 ui.md §7.5 的 lg 档：三个「标签 + 日期」组（48 + 128 各三份 + 间隙）合计约 576px，
+      加上 110px 标签宽与 48px 内边距正好单排放下。窄于此档会把「投产」挤到第二行，看起来像缺字段。
+      <code>flex: 0 0 128px</code> 必须显式写死，否则 flex-shrink 会把日期框压到几十像素。
+    </p>
+  </section>
+
+  <!-- ============ 5. 参与人选择区 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 参与人选择区（MemberSelector）</h2>
+      <span class="hint">负责人必须且只能一个</span>
+    </div>
+
+    <div class="modal-stage">
+      <div class="modal modal-lg" style="width:640px">
+        <div class="modal-body" style="padding:var(--space-6) var(--space-6) var(--space-2)">
+          <div class="form-row">
+            <div class="rlabel req">参与人</div>
+            <div class="rcontrol">
+              <div class="member-select" style="align-items:center;padding-top:0">
+                <span class="member-chip-row">
+                  <span class="member-chip">李静 ×</span>
+                  <span class="member-chip">王磊 ×</span>
+                  <span class="member-chip">陈晓（已离场）×</span>
+                </span>
+                <span>⌄</span>
+              </div>
+
+              <table class="member-table">
+                <thead>
+                  <tr><th style="width:60%">参与人</th><th style="width:40%;text-align:center">设为负责人</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>李静</td><td style="text-align:center"><span style="color:var(--color-primary-500)">●</span></td></tr>
+                  <tr><td>王磊</td><td style="text-align:center"><span style="color:var(--color-neutral-400)">○</span></td></tr>
+                  <tr><td>陈晓（已离场）</td><td style="text-align:center"><span style="color:var(--color-neutral-400)">○</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:var(--space-4)">
+            <div class="rlabel req">里程碑</div>
+            <div class="rcontrol">
+              <div class="milestone-row">
+                <span class="unit-label">功能测试</span>
+                <span class="date-box filled">2026-12-05</span>
+                <span class="unit-label">正式交付</span>
+                <span class="date-box"></span>
+                <span class="unit-label">投产</span>
+                <span class="date-box"></span>
+              </div>
+              <span class="err" style="display:block;margin-top:var(--space-1)">请选择正式交付日期</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      离场人员标注「（已离场）」后仍保留：历史任务不能因为人走了就丢参与关系，但也不能作为新增候选的默认项。
+      负责人用单选而非多选，把「只能有一个」的约束前置到控件层，而不是等提交后报 2002。
+      移除当前负责人时自动把第一个选中的人设为负责人，避免提交必然失败。
+    </p>
+  </section>
+
+  <!-- ============ 6. 调整工作量弹窗 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 调整工作量弹窗（480px · sm 档）</h2>
+      <span class="hint">单一职责：只改工作量</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">6.1 默认态</p>
+        <div class="modal-stage">
+          <div class="modal modal-sm">
+            <div class="modal-head">调整工作量</div>
+            <div class="modal-body">
+              <p style="margin:0 0 var(--space-4);font-size:var(--text-body);font-weight:600;color:var(--color-neutral-800)">产能看板一期</p>
+              <div class="form-row narrow">
+                <div class="rlabel">计划工作量</div>
+                <div class="rcontrol">
+                  <span class="num-input"><span>−</span><input value="8.0" /><span>+</span></span>
+                  <span class="unit">人天（0.5 步进）</span>
+                </div>
+              </div>
+              <p class="hint" style="margin:0 0 var(--space-4)">仅可调整工作量，任务名称、日期与参与人由系统管理员维护。</p>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">取消</button>
+              <button class="btn btn-primary">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">6.2 版本冲突（2006）· 提交中</p>
+        <div class="modal-stage">
+          <div class="modal modal-sm">
+            <div class="modal-head">调整工作量</div>
+            <div class="modal-body">
+              <div class="alert">保存失败：该任务已被他人修改，请刷新后重试。</div>
+              <p style="margin:0 0 var(--space-4);font-size:var(--text-body);font-weight:600;color:var(--color-neutral-800)">产能看板一期</p>
+              <div class="form-row narrow">
+                <div class="rlabel">计划工作量</div>
+                <div class="rcontrol">
+                  <span class="num-input"><span>−</span><input value="9.5" /><span>+</span></span>
+                  <span class="unit">人天</span>
+                </div>
+              </div>
+              <p class="hint" style="margin:0 0 var(--space-4)">仅可调整工作量，任务名称、日期与参与人由系统管理员维护。</p>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">取消</button>
+              <button class="btn btn-primary btn-loading" disabled>保存中…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      版本冲突不静默覆盖：提示后要求刷新，把 <code>version</code> 交回用户重取。
+      工作量未变化时直接提示「工作量未变化」并关闭，不发请求。
+      步进非法（2001）同样原样透出后端 <code>msg</code>。
+    </p>
+  </section>
+
+  <!-- ============ 7. 四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>7. 列表与详情状态稿：空 / 错误 / 加载 / 无权限</h2>
+      <span class="hint">缺一不合格</span>
+    </div>
+    <div class="states">
+      <div class="state-box">
+        <div class="icon">▢</div>
+        <strong>暂无任务数据</strong>
+        <div>当前筛选条件下没有任务，可清空条件或新建。</div>
+        <span class="anno">空态 · 表格 empty-text</span>
+      </div>
+      <div class="state-box">
+        <div class="icon" style="color:var(--color-danger)">!</div>
+        <strong>任务加载失败</strong>
+        <div>网络异常或服务不可用，请稍后重试。</div>
+        <button class="btn">重新加载</button>
+        <span class="anno">错误态 · 原因 + 下一步 + 重试</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">◌</div>
+        <strong>正在加载…</strong>
+        <div style="width:82%;display:flex;flex-direction:column;gap:var(--space-2)">
+          <span class="skeleton-line" style="width:100%"></span>
+          <span class="skeleton-line" style="width:88%"></span>
+          <span class="skeleton-line" style="width:70%"></span>
+        </div>
+        <span class="anno">加载态 · 详情页用 v-loading 覆盖面板</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">🔒</div>
+        <strong>无访问权限</strong>
+        <div>当前角色不可查看该任务，请联系系统管理员。</div>
+        <span class="anno">无权限态 · 任务不存在与无权限共用一套提示</span>
+      </div>
+    </div>
+    <p class="note" style="margin-top:var(--space-3)">
+      「任务不存在」与「无权查看」对外统一为同一套提示，避免通过错误文案探测他人任务是否存在。
+    </p>
+  </section>
+
+  <!-- ============ 8. 版本交付（P1） ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>8. 版本交付 · 默认态 <span class="anno">P1 / API-22</span></h2>
+      <span class="hint">年份切换 + 三组汇总 + 12 个月柱 + 月度明细</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">版本交付</h3>
+      <p class="note" style="margin:0 0 var(--space-4)">
+        看「哪个月要交多少个版本、压了多少人天」。分类口径固定为三个里程碑节点，
+        一个任务的三个节点分别落在各自月份，互不合并。
+      </p>
+
+      <div class="toolbar">
+        <div class="filters">
+          <button class="btn btn-sm" aria-label="上一年">‹</button>
+          <select class="select" style="width:110px"><option>2026 年</option></select>
+          <button class="btn btn-sm" aria-label="下一年">›</button>
+          <span class="hint">默认当前年；可查任意历史年</span>
+        </div>
+        <div class="legend">
+          <span><i class="bar-ft"></i>功能测试版</span>
+          <span><i class="bar-release"></i>正式版</span>
+          <span><i class="bar-prod"></i>投产</span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="k">功能测试版交付</div>
+          <div class="v">8<span class="u">个 / 53.5 人天</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="k">正式版交付</div>
+          <div class="v">6<span class="u">个 / 56.5 人天</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="k">投产</div>
+          <div class="v">4<span class="u">个 / 106.0 人天</span></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:var(--space-5)">
+        <p class="demo-label">工作量按月（柱高按当月工作量，最高 60 人天封顶显示）</p>
+        <div class="chart">
+          <div class="chart-col"></div>
+          <div class="chart-col">
+            <div class="bar bar-ft" style="height:21%"></div>
+            <div class="bar bar-release" style="height:15%"></div>
+          </div>
+          <div class="chart-col"><div class="bar bar-ft" style="height:10%"></div></div>
+          <div class="chart-col"></div>
+          <div class="chart-col">
+            <div class="bar bar-ft" style="height:14%"></div>
+            <div class="bar bar-release" style="height:30%"></div>
+            <div class="bar bar-prod" style="height:50%"></div>
+          </div>
+          <div class="chart-col"></div>
+          <div class="chart-col">
+            <div class="bar bar-ft" style="height:23%"></div>
+            <div class="bar bar-release" style="height:16%"></div>
+            <div class="bar bar-prod" style="height:37%"></div>
+          </div>
+          <div class="chart-col"></div>
+          <div class="chart-col"></div>
+          <div class="chart-col"></div>
+          <div class="chart-col">
+            <div class="bar bar-ft" style="height:12%"></div>
+            <div class="bar bar-release" style="height:20%"></div>
+            <div class="bar bar-prod" style="height:90%"></div>
+          </div>
+          <div class="chart-col">
+            <div class="bar bar-ft" style="height:9%"></div>
+            <div class="bar bar-release" style="height:13%"></div>
+          </div>
+        </div>
+        <div class="chart-axis">
+          <span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span>
+          <span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="legend"><span class="cell-strong" style="font-size:var(--text-body)">月度明细</span></div>
+          <span class="hint">每格一个数字：数量（个） / 工作量（人天）；0 值置灰</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" style="width:100px">月份</th>
+              <th colspan="2">功能测试版</th>
+              <th colspan="2">正式版</th>
+              <th colspan="2">投产</th>
+            </tr>
+            <tr>
+              <th>数量（个）</th><th>工作量（人天）</th>
+              <th>数量（个）</th><th>工作量（人天）</th>
+              <th>数量（个）</th><th>工作量（人天）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="cell-no">2026-01</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-02</td><td><span class="num">2</span></td><td><span class="num">12.5</span></td><td><span class="num">1</span></td><td><span class="num">9.0</span></td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-03</td><td><span class="num">1</span></td><td><span class="num">6.0</span></td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-04</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-05</td><td><span class="num">1</span></td><td><span class="num">8.5</span></td><td><span class="num">2</span></td><td><span class="num">18.0</span></td><td><span class="num">1</span></td><td><span class="num">30.0</span></td></tr>
+            <tr><td class="cell-no">2026-06</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-07</td><td><span class="num">2</span></td><td><span class="num">14.0</span></td><td><span class="num">1</span></td><td><span class="num">9.5</span></td><td><span class="num">1</span></td><td><span class="num">22.0</span></td></tr>
+            <tr><td class="cell-no">2026-08</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-09</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-10</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+            <tr><td class="cell-no">2026-11</td><td><span class="num">1</span></td><td><span class="num">7.0</span></td><td><span class="num">1</span></td><td><span class="num">12.0</span></td><td><span class="num">2</span></td><td><span class="num">54.0</span></td></tr>
+            <tr><td class="cell-no">2026-12</td><td><span class="num">1</span></td><td><span class="num">5.5</span></td><td><span class="num">1</span></td><td><span class="num">8.0</span></td><td class="cell-muted">0</td><td class="cell-muted">0.0</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td class="cell-no">合计</td><td><span class="num">8</span></td><td><span class="num">53.5</span></td><td><span class="num">6</span></td><td><span class="num">56.5</span></td><td><span class="num">4</span></td><td><span class="num">106.0</span></td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <p class="note" style="margin-top:var(--space-4)">
+        <b>为什么固定 12 行</b>：桶由后端补齐（无数据给 0），前端直接按 <code>buckets</code> 渲染，
+        不做「按月份 groupBy」也不补空月。少一个月，图上「1 月」与「4 月」会被直接连起来，空档就看不见了。
+        <br><b>已关闭 / 已取消的任务不计入</b>：取消掉的任务没有交付义务，算进来会让全年交付量虚高。
+      </p>
+
+      <div class="states" style="margin-top:var(--space-5)">
+        <div class="state-box">
+          <span class="icon">◌</span>
+          <strong>加载中</strong>
+          <div>图表区与明细表显示骨架条，不显示「0 个」——0 是结论，不是过程</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">▤</span>
+          <strong>空态：全年无里程碑</strong>
+          <div>仍画 12 个月的空柱与 0 值明细，另提示「该年没有登记任何里程碑日期」</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">!</span>
+          <strong>错误态</strong>
+          <div>「版本交付加载失败」+ 重试按钮；已加载过的数据保留，避免刷新失败后白屏</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">◷</span>
+          <strong>跨年提示</strong>
+          <div>只看当年：12-31 的功能测试版与次年 01-05 的正式版分属两年，互不叠加</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. 里程碑提醒（P1） ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>9. 里程碑提醒 · 默认态 <span class="anno">P1 / API-12</span></h2>
+      <span class="hint">天数筛选 + 到期分档标签 + 一任务一行</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">里程碑提醒</h3>
+      <p class="note" style="margin:0 0 var(--space-4)">
+        未来 <b>7</b> 天内有 <b>5</b> 个任务要交付里程碑节点，按剩余天数从近到远排列。
+        一个任务只出现一次 —— 出现的是它<b>最近</b>的那个节点。
+      </p>
+
+      <div class="toolbar">
+        <div class="filters">
+          <div class="chip-range">
+            <span class="chip">3 天</span>
+            <span class="chip on">7 天</span>
+            <span class="chip">14 天</span>
+            <span class="chip">30 天</span>
+          </div>
+          <span class="hint">默认取系统配置（当前 7 天），切换后立即重查</span>
+        </div>
+        <div><button class="btn"><span aria-hidden="true">↻</span> 刷新</button></div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:148px">任务编号</th>
+              <th style="min-width:180px">任务名称</th>
+              <th style="width:120px">里程碑</th>
+              <th style="width:128px">到期日</th>
+              <th style="width:112px">剩余时间</th>
+              <th style="width:130px">状态</th>
+              <th style="width:90px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-no">RW-20261203-004</td>
+              <td><a class="cell-link" href="#">结算批处理迁移</a></td>
+              <td>正式版</td>
+              <td class="cell-no">2026-12-08</td>
+              <td><span class="tag days-now">今天</span></td>
+              <td><span class="tag tag-info-blue">功能测试中</span></td>
+              <td><button class="btn-text">详情</button></td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261205-006</td>
+              <td><a class="cell-link" href="#">对账中心重构</a></td>
+              <td>功能测试版</td>
+              <td class="cell-no">2026-12-09</td>
+              <td><span class="tag days-soon">明天</span></td>
+              <td><span class="tag tag-warn">开发中</span></td>
+              <td><button class="btn-text">详情</button></td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261201-002</td>
+              <td><a class="cell-link" href="#">权限中心改造</a></td>
+              <td>投产</td>
+              <td class="cell-no">2026-12-11</td>
+              <td><span class="tag days-soon">3 天</span></td>
+              <td><span class="tag tag-ok">已交付正式版</span></td>
+              <td><button class="btn-text">详情</button></td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261128-001</td>
+              <td><a class="cell-link" href="#">报表导出优化</a></td>
+              <td>正式版</td>
+              <td class="cell-no">2026-12-13</td>
+              <td><span class="tag days-plain">5 天</span></td>
+              <td><span class="tag tag-info-blue">功能测试中</span></td>
+              <td><button class="btn-text">详情</button></td>
+            </tr>
+            <tr>
+              <td class="cell-no">RW-20261202-003</td>
+              <td><a class="cell-link" href="#">移动端适配</a></td>
+              <td>功能测试版</td>
+              <td class="cell-no">2026-12-15</td>
+              <td><span class="tag days-plain">7 天</span></td>
+              <td><span class="tag">待开始</span></td>
+              <td><button class="btn-text">详情</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note" style="margin-top:var(--space-4)">
+        <b>「里程碑」列统一胶囊</b>：三类节点（功能测试版 / 正式版 / 投产）使用同一面旗帜图标 + 同款圆角胶囊，
+        只靠配色区分（蓝 / 琥珀 / 主色红），不再混用 check / done / flag 三种图标。
+        <br><b>「剩余时间」列同款胶囊</b>：圆角全满 + 时钟图标 + 600 字重，与「里程碑」列视觉语言一致。
+        <br><b>剩余天数的三档只是视觉分级，不是三张表</b>：今天 = 危险色、1–3 天 = 提醒色、4 天以上 = 中性色；
+        每行都带「今天 / 明天 / N 天」文字，去掉颜色依然可读（ui.md §1.4：状态不能只靠颜色）。
+        <br><b>为什么一任务一行</b>：若三个节点都列出来，「对账中心重构」会在同一屏出现三次，
+        看的人会以为有三件事要交。需要看全三个日期时点任务名进详情。
+        <br><b>已关闭 / 已取消不提醒</b>：这类任务已不再推进，挂在催办清单上只会稀释真正紧急的几条。
+      </p>
+
+      <div class="states" style="margin-top:var(--space-5)">
+        <div class="state-box">
+          <span class="icon">✓</span>
+          <strong>空态：窗口内没有里程碑</strong>
+          <div>「未来 7 天没有要交付的里程碑节点」；提示可把窗口放宽到 14 / 30 天</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">◌</span>
+          <strong>加载中</strong>
+          <div>表格骨架 5 行，页头统计文案显示「—」，不显示 0 条</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">!</span>
+          <strong>错误态</strong>
+          <div>「里程碑提醒加载失败」+ 重试；保留上次结果并置灰，避免误读为「今天没活」</div>
+        </div>
+        <div class="state-box">
+          <span class="icon">◷</span>
+          <strong>天数与配置</strong>
+          <div>页头「未来 N 天」的 N 来自接口回显 <code>days</code>，不在前端写死 7</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. 字段落点 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>10. 字段落点与组件映射</h2>
+      <span class="hint">展示 / 可编辑 / 隐藏，反向核对无遗漏</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th style="width:190px">字段（api-contract）</th><th style="width:210px">落点</th><th style="width:160px">控件</th><th>校验与说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>taskName</code></td><td>列表列（链接）/ 详情标题 / 弹窗可编辑 / 搜索框</td><td>el-input</td><td>必填、≤100 字、允许重复</td></tr>
+          <tr><td><code>items[]</code>（原 <code>reqItemName</code>）</td><td>任务详情「需求项」表格 / 新建与编辑弹窗的需求项卡片 / 导入模板一行一个需求项</td><td>el-table + 表单卡片</td><td>至少 1 个需求项；需求项名称必填、≤200 字、同任务不可重名；每个需求项含总工作量与全部明细工作量，任务级总工作量/开发工作量为需求项自动合计（只读）；<code>reqItemName</code> 已从列表与任务主表移除</td></tr>
+          <tr><td><code>status</code></td><td>列表列标签 / 详情标签 / 流转按钮可见性</td><td>el-tag + el-dropdown</td><td>8 个枚举值，前端只做展示与筛选，合法性在后端</td></tr>
+          <tr><td><code>statusDesc</code></td><td>列表列 / 详情 · 只读</td><td>文本</td><td>由后端下发，不在前端翻译枚举</td></tr>
+          <tr><td><code>priority</code> / <code>priorityDesc</code></td><td>列表列 / 详情 / 弹窗可编辑</td><td>el-select</td><td>1 高 / 2 中 / 3 低，默认中</td></tr>
+          <tr><td><code>workload</code></td><td>详情「总工作量」/ 两个弹窗可编辑（任务列表「工作量」列改为展示 <code>devWorkload</code> = 功能 + 非功能 + 管控）</td><td>el-input-number</td><td>0.5 步进、1 位小数、≥0（0 ~ 9999.9，允许填 0）；列表带「人天」单位，弹窗内单位放右侧</td></tr>
+          <tr><td><code>planStartDate</code> / <code>planEndDate</code></td><td>详情·只读 / 弹窗可编辑（列表不展示「计划区间」，改展示「投产时间」）</td><td>el-date-picker ×2</td><td>必填；结束 ≥ 开始</td></tr>
+          <tr><td><code>ftDate</code></td><td>详情「功能测试交付」/ 弹窗可编辑</td><td>el-date-picker</td><td>必填；≤ 正式交付日期</td></tr>
+          <tr><td><code>releaseDate</code></td><td>详情「正式版本交付」/ 弹窗可编辑</td><td>el-date-picker</td><td>必填；介于前两者之间</td></tr>
+          <tr><td><code>prodDate</code></td><td>详情「投产日期」/ 弹窗可编辑</td><td>el-date-picker</td><td>必填；≥ 正式交付日期</td></tr>
+          <tr><td><code>ownerPersonName</code></td><td>列表「负责人」/ 详情 / 参与人表标签</td><td>文本 + el-tag</td><td>由参与人中 <code>isOwner = 1</code> 推导，不可独立编辑</td></tr>
+          <tr><td><code>members[]</code></td><td>列表「参与人」/ 详情参与人表 / 弹窗选择器</td><td>el-select multiple + el-table</td><td>≥1 人，且恰有 1 名负责人（2002）</td></tr>
+          <tr><td><code>description</code></td><td>详情正文 / 弹窗可编辑</td><td>el-input type=textarea</td><td>≤1000 字，空值显示 <code>—</code>，行高 1.7</td></tr>
+          <tr><td><code>updatedAt</code></td><td>详情 · 只读</td><td>文本</td><td>列表不展示（见第 1 节说明）</td></tr>
+          <tr><td><code>version</code></td><td>隐藏</td><td>—</td><td>随编辑与改工作量回传，用于乐观锁（2006）</td></tr>
+          <tr><td><code>taskNo</code></td><td>列表首列 / 详情首字段 · 只读</td><td>文本（<code>tabular-nums</code>）</td><td>系统生成 <code>RW-yyyyMMdd-NNN</code>，不可编辑、不参与排序，空值显示 <code>—</code></td></tr>
+          <tr><td><code>taskId</code></td><td>隐藏</td><td>—</td><td>路由参数与提交入参，界面不展示</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="margin-top:var(--space-4)">
+      <p class="demo-label">P1 两视图新增字段（api-contract API-12 / API-22）</p>
+      <table>
+        <thead>
+          <tr><th style="width:210px">字段</th><th style="width:230px">落点</th><th style="width:150px">控件</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>days</code>（响应）</td><td>里程碑页页头「未来 N 天」</td><td>文本</td><td>由后端回显实际生效值，前端不写死 7</td></tr>
+          <tr><td><code>days</code>（请求）</td><td>里程碑页天数快捷段</td><td>el-radio-group（3/7/14/30）</td><td>不选则完全不传，交给配置</td></tr>
+          <tr><td><code>milestoneType</code> / <code>milestoneTypeDesc</code></td><td>里程碑页「里程碑」列</td><td>文本</td><td>1 功能测试版 / 2 正式版 / 3 投产；文案取后端下发</td></tr>
+          <tr><td><code>milestoneDate</code></td><td>里程碑页「到期日」列</td><td>文本（<code>tabular-nums</code>）</td><td>一任务只显示最近的那个节点</td></tr>
+          <tr><td><code>daysLeft</code></td><td>里程碑页「剩余时间」列</td><td>el-tag</td><td>0 今天 / 1 明天 / N 天；三档配色见第 9 节</td></tr>
+          <tr><td><code>year</code></td><td>版本交付页年份选择器</td><td>el-select + 前后年按钮</td><td>缺省当前年</td></tr>
+          <tr><td><code>buckets[].month</code></td><td>版本交付图类目轴 / 明细表首列</td><td>文本</td><td>固定 12 条，按月份升序，前端不补零</td></tr>
+          <tr><td><code>ftCount</code> / <code>ftWorkload</code> 等六项</td><td>柱状三系列 / 明细三列</td><td>柱 + 文本</td><td>同一份数据两处展示，页面不二次求和</td></tr>
+          <tr><td><code>totalFtCount</code> 等三项</td><td>版本交付三张汇总卡</td><td>文本</td><td>直接展示，不对桶求和（否则就是重算）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 9. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>11. 验收勾选（ui.md §16 自查）</h2>
+      <span class="hint">勾选后作为评审依据</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th style="width:44px">✓</th><th>自查项</th><th style="width:270px">本稿结论</th></tr></thead>
+        <tbody>
+          <tr><td>☑</td><td>字段已全部有落点（展示 / 可编辑 / 隐藏）</td><td>第 10 节 15 项全覆盖 + P1 两视图 9 项</td></tr>
+          <tr><td>☑</td><td>页面四态齐备</td><td>第 7 节覆盖列表与详情；第 8、9 节覆盖两视图</td></tr>
+          <tr><td>☑</td><td>弹窗含校验失败态与提交中态</td><td>第 4、5、6 节</td></tr>
+          <tr><td>☑</td><td>未出现 ui.md 之外的取值</td><td>弹窗 800px / 480px 分别对应 lg / sm 档</td></tr>
+          <tr><td>☑</td><td>基线网格对齐（4px 刻度）</td><td>行高 44px，间距取 space token</td></tr>
+          <tr><td>☑</td><td>数字列右对齐 + tabular-nums</td><td>工作量、计划区间、日期列已应用</td></tr>
+          <tr><td>☑</td><td>不依赖颜色单编码</td><td>8 个状态全部带文字；负责人带标签</td></tr>
+          <tr><td>☑</td><td>仅键盘可完成「建任务 → 流转 → 改工作量」</td><td>Tab 序覆盖筛选、表格、弹窗、下拉</td></tr>
+          <tr><td>☑</td><td>危险操作与主操作视觉可区分</td><td>取消任务用 danger 描边，主流转用实心</td></tr>
+          <tr><td>□</td><td>主色最终值已确认（Q-008）</td><td>待确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

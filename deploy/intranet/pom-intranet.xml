@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  内网迁移构建版 POM（不改动 backend/pom.xml，本地开发与打包保持原样）
+
+  依据：.ai/specs/内网迁移规范/pom.xml（aplt-process）
+    - parent：com.tencent.tsf:spring-cloud-tsf-dependencies:1.46.20-SpringCloud2021-RELEASE
+      （实测内网平台运行 Spring Boot 2.7.18，与本项目本地版本一致）
+    - BOM：com.bocsoft.dbsp:central-level-dependencies:3.7.7.6-RELEASE
+    - 依赖版本与内网项目逐项对齐（mysql-connector-java 8.0.33 / druid 1.2.28 / mybatis 3.5.6 强制）
+
+  构建（需能访问内网 Maven 私服，见 README.md）：
+    mvn -f deploy/intranet/pom-intranet.xml clean package
+
+  与内网项目的差异（有意不引）：
+    - gbase / hive / hadoop / aws-s3 / tcecloud / curator / itextpdf / jsch / keyManager /
+      BocLib / bi-util / dynamic-datasource / dbsp-base-msg-app / dbsp-transaction-forward-core
+      均为平台自身业务依赖，本项目不使用，不引入
+    - dbsp-base-log4j2：本项目使用 logback（logback-spring.xml），未引入 log4j2，避免双实现冲突；
+      若内网强制 log4j2，参见 README「待确认」第 7 条
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.tencent.tsf</groupId>
+        <artifactId>spring-cloud-tsf-dependencies</artifactId>
+        <version>1.46.20-SpringCloud2021-RELEASE</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.team</groupId>
+    <artifactId>team-capacity</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+    <name>team-capacity</name>
+    <description>团队开发任务与产能管理系统 - 后端（内网迁移构建版）</description>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- 以下版本号与 aplt-process/pom.xml 保持一致 -->
+        <dbsp.version>3.7.7.6-RELEASE</dbsp.version>
+        <berc-registry-sofa-tsf-support>3.7.5.4-RELEASE</berc-registry-sofa-tsf-support>
+        <mybatis-plus.version>3.4.1</mybatis-plus.version>
+        <druid.version>1.2.28</druid.version>
+        <java-jwt.version>3.8.3</java-jwt.version>
+        <hutool.version>5.8.22</hutool.version>
+        <fastjson.version>1.2.83</fastjson.version>
+        <easyexcel.version>3.0.5</easyexcel.version>
+        <!-- 内网 Maven 私服地址：默认占位，构建前必须替换（或改用 settings-intranet.xml 的 mirror 覆盖） -->
+        <intranet.repo.url>http://CHANGE-ME/nexus/content/groups/public</intranet.repo.url>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- DBSP 平台 BOM（与内网一致：排除 redis 自动装配，避免与内网其他组件冲突） -->
+            <dependency>
+                <groupId>com.bocsoft.dbsp</groupId>
+                <artifactId>central-level-dependencies</artifactId>
+                <version>${dbsp.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.bocsoft.dbsp</groupId>
+                        <artifactId>dbsp-data-redis-autoconfigure</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>com.bocsoft.dbsp</groupId>
+                        <artifactId>dbsp-data-redis-starter</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <!-- 与内网一致：强制 MyBatis 核心 3.5.6 -->
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>3.5.6</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- ==================== 本项目自身依赖（版本对齐内网） ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid</artifactId>
+            <version>${druid.version}</version>
+        </dependency>
+        <!-- 内网坐标：mysql:mysql-connector-java 8.0.33（本项目本地用 com.mysql:mysql-connector-j，同一驱动） -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+        <dependency>
+            <groupId>com.auth0</groupId>
+            <artifactId>java-jwt</artifactId>
+            <version>${java-jwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+            <version>${hutool.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+            <version>${fastjson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+            <version>${easyexcel.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.commons</groupId>
+                    <artifactId>commons-compress</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ==================== 内网必需组件 ==================== -->
+        <!-- DBSP 属性解密（口令写成 BENC(...) 时由 HSM 解密；不写密文则不生效） -->
+        <dependency>
+            <groupId>com.bocsoft.dbsp</groupId>
+            <artifactId>dbsp-property-decipher-starter</artifactId>
+        </dependency>
+        <!-- SOFA/TSF 注册中心适配（内网 T-BERC 信创 SDK） -->
+        <dependency>
+            <groupId>com.bocsoft.berc</groupId>
+            <artifactId>berc-registry-sofa-tsf-support</artifactId>
+            <version>${berc-registry-sofa-tsf-support}</version>
+        </dependency>
+
+        <!-- ==================== 测试 ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!--
+      内网 Maven 私服仓库（com.tencent.tsf / com.bocsoft.dbsp / com.bes 等私有坐标的来源）
+      优先用 deploy/intranet/settings-intranet.xml 的 mirror 提供地址与账号（推荐，账号不落 pom）；
+      也可直接把上面的 intranet.repo.url 改成实际地址（账号仍建议放 settings.xml）。
+    -->
+    <repositories>
+        <repository>
+            <id>intranet-repo</id>
+            <name>Intranet Nexus</name>
+            <url>${intranet.repo.url}</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>intranet-repo</id>
+            <name>Intranet Nexus</name>
+            <url>${intranet.repo.url}</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <build>
+        <finalName>team-capacity</finalName>
+        <!-- 源码与资源仍指向 backend/，本目录只放内网构建专属文件 -->
+        <sourceDirectory>${project.basedir}/../../backend/src/main/java</sourceDirectory>
+        <testSourceDirectory>${project.basedir}/../../backend/src/test/java</testSourceDirectory>
+        <directory>${project.basedir}/../../backend/target-intranet</directory>
+        <resources>
+            <resource>
+                <directory>${project.basedir}/../../backend/src/main/resources</directory>
+            </resource>
+            <!-- 内网 profile 配置随包打入 classpath 根 -->
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>application-intranet.yml</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <includeSystemScope>true</includeSystemScope>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>8</source>
+                    <target>8</target>
+                    <compilerArgs>
+                        <arg>-Xlint:unchecked</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0-M5</version>
+                <configuration>
+                    <skipTests>false</skipTests>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

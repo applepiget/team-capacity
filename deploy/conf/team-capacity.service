@@ -1,0 +1,50 @@
+[Unit]
+# 由 deploy/install.sh 安装；占位符 @APP_HOME@ / @APP_USER@ / @JAVA_BIN@ / @APP_PORT@ / @JVM_OPTS@ 会在安装时替换
+Description=Team Capacity Backend (team-capacity)
+Documentation=file:@APP_HOME@/部署说明书.md
+# MySQL 改用 network-online 依赖：不同发行版的 unit 名不一致（mysqld / mysql / mariadb）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# 【强制】专用账号运行，禁止 root
+User=@APP_USER@
+Group=@APP_USER@
+
+# 【强制】固定工作目录：避免日志、临时文件、相对路径落错位置
+WorkingDirectory=@APP_HOME@
+
+# 【强制】密钥与口令只在此注入（权限 640，属主 root:@APP_USER@）
+# 这样 `ps -ef` 看不到密钥，也不会出现在 systemctl show 的输出里
+EnvironmentFile=@APP_HOME@/team-capacity.env
+
+# JVM 参数与 lib/common.sh 的 JVM_OPTS 同源（install 时替换），保证 systemd 与
+# 无 systemd 的 nohup 分支行为一致：
+#   -Dfile.encoding=UTF-8 / -Duser.timezone=GMT+8  字符集与时区（deploy.md §6.1/§6.3）
+#   -Djava.io.tmpdir                               >1MB 上传落盘目录
+#   HeapDumpOnOutOfMemoryError                      OOM 时留堆转储便于排障
+ExecStart=@JAVA_BIN@ @JVM_OPTS@ -jar @APP_HOME@/app/team-capacity.jar
+
+# 收到 SIGTERM 时 Java 以 143 退出，属正常停机，不算失败
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+# 停机宽限 30 秒：Excel 导入可能正在写库，硬杀会留下半批数据
+TimeoutStopSec=30
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=team-capacity
+
+# ---- 最小权限加固 ----------------------------------------------------------
+NoNewPrivileges=true
+# /usr /boot /etc 只读；业务目录在 /opt，不受影响
+ProtectSystem=full
+ProtectHome=true
+# 注意：不要开 PrivateTmp=true。本服务显式指定了 -Djava.io.tmpdir，
+# 开私有 /tmp 只会让排障时「日志里的路径与实际路径不是一个」，没有收益。
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,50 @@
+server:
+  port: 8081
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: team-capacity
+  # M-06 导入：Spring 默认单文件 1MB，不改这里，5MB 的模板文件会在进 Controller 前就被拒
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 1MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/team_capacity?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: root
+    password: 123456
+    # 连接池参数不在此配置：本项目用原生 druid（未引 starter），
+    # 实际生效值在 common/datasource/DataSourceConfig 里，避免出现「改了 yml 却不生效」
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+team:
+  auth:
+    # 密钥只允许来自环境变量，缺失或少于 32 位时应用启动失败
+    secret: ${TEAM_JWT_SECRET:}
+    # 令牌有效期（小时），默认 12
+    expire-hours: ${TEAM_AUTH_EXPIRE_HOURS:12}
+    # 连续登录失败上限与锁定时长（分钟）
+    max-failed: 5
+    lock-minutes: 15
+    # 初始管理员（仅 team_user 为空时创建一次；口令必须通过环境变量提供，首次登录强制改密）
+    admin-username: ${TEAM_ADMIN_USERNAME:admin}
+    admin-password: ${TEAM_ADMIN_PASSWORD:}
+  # M-08 条线证明图片目录（相对路径按应用工作目录解析；部署需对运行账号可写）
+  line:
+    proof-dir: ${TEAM_LINE_PROOF_DIR:./uploads/line-proof}
+
+logging:
+  level:
+    com.team.capacity: info

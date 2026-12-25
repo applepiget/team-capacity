@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-01 人员档案 UI 设计稿 v1.0</title>
+<!--
+  模块：M-01 人员档案
+  用途：S4 界面化的静态交付物，编码前评审基线；同时作为前端实现的视觉对照。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+    3) 覆盖：默认态、空态、错误态、加载态、无权限态，以及新增/编辑弹窗的校验失败与提交中。
+    4) 字段名与 api-contract 一致，示例数据用业务真实术语。
+    5) 不做真实交互，状态用静态分区演示。
+  取值说明：主色按 Q-008（2026-12-07 已确认）取 ui.md §2 的
+            #D21F3E / #B01A34 / #8E152A，与前端 tokens.css 完全一致，无待确认项。
+  实现对照：frontend/team-capacity/src/views/person/PersonList.vue
+            frontend/team-capacity/src/views/person/PersonFormDialog.vue
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2；Q-008 已确认 #D21F3E 系，禁止在此自造红） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --font-num: "Inter", "Roboto Mono", ui-monospace, monospace;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    /* ---------- 布局（ui.md §5.2） ---------- */
+    --header-height: 56px;
+    --aside-width: 240px;
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+  a { color: var(--color-primary-600); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4); padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0; font-size: var(--text-h3); line-height: var(--lh-h3);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 真实页面外框（模拟内容区） ---------- */
+  .screen {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: var(--color-neutral-0); padding: var(--content-padding);
+  }
+  .page-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+
+  /* ---------- 统计卡片（ui.md §7.4） ---------- */
+  /* 三卡等分整行：flex 1 1 0，左右边界与下方面板严格对齐 */
+  .stat-row { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .stat-item {
+    display: flex; flex: 1 1 0; align-items: center; gap: var(--space-4); min-width: 0;
+    padding: var(--space-5) var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  /* 图标底：40×40 浅主色方块 + 主色描边图标（icons.json 的 person / people / capacity） */
+  .stat-icon {
+    display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    color: var(--color-primary-600); background: var(--color-primary-50);
+    border-radius: var(--radius-md);
+  }
+  .stat-icon svg { display: block; width: 20px; height: 20px; }
+  .stat-value {
+    font-size: var(--text-h2); line-height: var(--lh-h2); font-weight: 600;
+    color: var(--color-primary-600); font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--color-neutral-500);
+  }
+
+  /* ---------- 面板与工具栏 ---------- */
+  /* 卡片：padding 24（ui.md §7.4）——工具栏与分页不再各自加内边距 */
+  .panel {
+    padding: var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-4); margin-bottom: var(--space-4);
+  }
+  .filters { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+  /* ---------- 按钮（el-button 映射） ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 32px; padding: 0 var(--space-4);
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0); color: var(--color-neutral-700);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-primary:active { background: var(--color-primary-700); border-color: var(--color-primary-700); }
+  .btn-block { width: 100%; }
+  .btn-text {
+    border: none; background: none; padding: 0 var(--space-1);
+    height: 24px; color: var(--color-primary-600); font-size: var(--text-body);
+  }
+  .btn-text:hover { background: var(--color-primary-50); border-radius: var(--radius-sm);
+    /* 显式 transparent：否则 .btn:hover 的 border-color 会在文字按钮上染出 1px 描边 */
+    border-color: transparent; }
+  .btn-text.danger { color: var(--color-danger); }
+  .btn-text.danger:hover { background: var(--color-danger-bg); border-color: transparent; }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+  /* ---------- 表单控件 ---------- */
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);   /* ≥3:1 */
+    border-radius: var(--radius-md);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+  .input:focus-visible, .select:focus-visible {
+    outline: none; border-color: var(--color-primary-600); box-shadow: var(--shadow-focus);
+  }
+  .input.is-error { border-color: var(--color-danger); }
+  .err { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-danger); }
+  .req::after { content: " *"; color: var(--color-danger); }
+  .hint { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+
+  /* 表单行（el-form label-width="90px"） */
+  .form-row { display: flex; align-items: flex-start; margin-bottom: var(--space-5); }
+  /* 标签行高 = 控件高度（ui.md §11.1），两侧等高即垂直居中，不用 padding-top 凑 */
+  .form-row > .rlabel {
+    flex: 0 0 90px; padding-right: var(--space-3);
+    font-size: var(--text-body); line-height: 32px;
+    color: var(--color-neutral-600); text-align: right;
+  }
+  /* 与代码一致：控件区行高同为 32px，开关等行内控件才能和标签、输入框对齐 */
+  .form-row > .rcontrol { flex: 1 1 auto; min-width: 0; line-height: 32px; }
+
+  .radio-group { display: flex; align-items: center; gap: var(--space-4); height: 32px; }
+  .radio { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-body); color: var(--color-neutral-700); }
+  .radio i {
+    width: 14px; height: 14px; border-radius: var(--radius-full);
+    border: 1px solid var(--color-neutral-400); background: var(--color-neutral-0);
+    display: inline-block; position: relative;
+  }
+  .radio.on i { border-color: var(--color-primary-500); }
+  .radio.on i::after { content: ""; position: absolute; inset: 3px; border-radius: var(--radius-full); background: var(--color-primary-500); }
+  .radio.on { color: var(--color-neutral-900); }
+
+  /* 开关（el-switch） */
+  .switch {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    width: 40px; height: 20px; padding: 2px; border-radius: var(--radius-full);
+    background: var(--color-primary-500); vertical-align: middle;
+  }
+  .switch::after {
+    content: ""; width: 16px; height: 16px; margin-left: auto;
+    background: var(--color-neutral-0); border-radius: var(--radius-full);
+  }
+  .switch.off { background: var(--color-neutral-300); }
+  .switch.off::after { margin-left: 0; margin-right: auto; }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    height: 44px; padding: 0 var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+    border-top: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td {
+    height: 44px; padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--color-neutral-200);
+    color: var(--color-neutral-700);
+  }
+  tbody tr:hover td { background: var(--color-neutral-50); }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+  .cell-muted { color: var(--color-neutral-400); }
+  .num { font-variant-numeric: tabular-nums; }
+  .op-cell { display: flex; gap: var(--space-2); }
+
+  /* ---------- 标签 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); border-radius: var(--radius-xs);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+  }
+  .tag-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .tag-warn { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+
+  /* ---------- 分页 ---------- */
+  .pager {
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
+    padding: var(--space-4) 0 0;
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+  }
+  .pager .pg {
+    min-width: 28px; height: 28px; padding: 0 var(--space-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-neutral-300); border-radius: var(--radius-sm);
+    background: var(--color-neutral-0); font-size: var(--text-sm);
+  }
+  .pager .pg.on { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 176px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+    font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--color-neutral-500);
+  }
+  .state-box .icon { font-size: 24px; line-height: 1; color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-700); }
+  .skeleton-line {
+    height: 12px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-200) 50%, var(--color-neutral-100) 75%);
+  }
+  .skeleton-row { display: flex; gap: var(--space-3); width: 100%; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-stage {
+    padding: var(--space-8); border-radius: var(--radius-lg);
+    background: var(--color-neutral-50); border: 1px solid var(--color-neutral-200);
+    display: flex; justify-content: center;
+  }
+  .modal {
+    width: 480px; background: var(--color-neutral-0);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .modal.modal-sm { width: 480px; }
+  .modal-head {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-900);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .modal-body { padding: var(--space-6) var(--space-6) var(--space-2); }
+  .modal-foot {
+    padding: var(--space-4) var(--space-6);
+    display: flex; justify-content: flex-end; gap: var(--space-3);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+  .confirm-body { display: flex; gap: var(--space-3); padding: var(--space-6); }
+  .confirm-icon {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: var(--radius-full);
+    background: var(--color-warning-bg); color: var(--color-warning);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--text-sm); font-weight: 600;
+  }
+  .confirm-text { margin: 0; font-size: var(--text-body); line-height: 1.7; color: var(--color-neutral-700); }
+
+  /* 加载中的提交按钮 */
+  .btn-loading { position: relative; color: var(--color-neutral-0); }
+  .btn-loading::before {
+    content: "◌"; margin-right: var(--space-1); display: inline-block;
+  }
+
+  /* ---------- 标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2);
+    height: 18px; line-height: 18px; font-size: 11px; font-weight: 400;
+    color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); line-height: 1.7; color: var(--color-neutral-500); }
+  .note code { padding: 1px var(--space-1); font-family: var(--font-num); background: var(--color-neutral-100); border-radius: var(--radius-xs); }
+  .side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .demo-label { margin: 0 0 var(--space-2); font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .alert {
+    padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-danger-border);
+    background: var(--color-danger-bg); color: var(--color-danger);
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-01 人员档案 UI 设计稿</b>　版本 v1.0　状态：随方案定稿冻结　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-01-人员档案-设计方案.md（v0.2）　关联契约：API-01-001 ~ API-01-005　
+  覆盖页面：人员管理列表 / 新增·编辑弹窗 / 删除确认 / 引用受限引导
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 页面清单 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">评审先对范围，再看细节</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th style="width:170px">页面 / 区块</th><th style="width:140px">路由</th><th style="width:150px">可见角色</th><th style="width:200px">数据来源接口</th><th>状态覆盖</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-strong">人员管理列表</td><td><code>/person</code></td><td>系统管理员 / 团队成员 / 只读</td><td>API-01-002 person/list<br>API-01-005 person/stats</td><td>默认·空·错误·加载</td></tr>
+          <tr><td class="cell-strong">新增 / 编辑弹窗</td><td>—（浮层）</td><td>仅系统管理员</td><td>API-01-001 create<br>API-01-003 update</td><td>默认·校验失败·提交中</td></tr>
+          <tr><td class="cell-strong">删除确认</td><td>—（浮层）</td><td>仅系统管理员</td><td>API-01-004 delete</td><td>确认态</td></tr>
+          <tr><td class="cell-strong">引用受限引导</td><td>—（浮层）</td><td>仅系统管理员</td><td>1006 错误码分支</td><td>受限态</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 1. 列表默认态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 人员管理 · 默认态（系统管理员）</h2>
+      <span class="hint">统计条 + 筛选栏 + 表格 + 分页</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">人员管理</h3>
+
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-3.7 3.3-6 7.5-6s7.5 2.3 7.5 6"/></svg></span>
+          <div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">在岗自有</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3"/><path d="M3.5 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3"/><path d="M16 5.2a3 3 0 0 1 0 5.7"/><path d="M17.5 14.3c2 .5 3.2 2.3 3.2 4.6"/></svg></span>
+          <div>
+            <div class="stat-value">4</div>
+            <div class="stat-label">在岗外援</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="6" y="13.5" width="3" height="7" rx="1"/><rect x="10.5" y="9" width="3" height="11.5" rx="1"/><rect x="15" y="4.5" width="3" height="16" rx="1"/></svg></span>
+          <div>
+            <div class="stat-value">15</div>
+            <div class="stat-label">计产能人数</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <select class="select" style="width:120px"><option>全部类型</option><option>自有</option><option>外援</option></select>
+            <select class="select" style="width:120px"><option>全部状态</option><option>在岗</option><option>离场</option></select>
+            <input class="input" style="width:200px" placeholder="按姓名搜索" />
+            <button class="btn btn-primary">查询</button>
+          </div>
+          <div><button class="btn btn-primary">新增人员</button></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px">姓名</th>
+              <th style="width:90px">类型</th>
+              <th style="width:90px">状态</th>
+              <th style="width:90px">计产能</th>
+              <th>备注</th>
+              <th style="width:170px">更新时间</th>
+              <th style="width:150px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">李静</td>
+              <td>自有</td>
+              <td><span class="tag tag-ok">在岗</span></td>
+              <td>是</td>
+              <td>后端组，兼需求评审</td>
+              <td class="num">2026-12-04 10:22:31</td>
+              <td><span class="op-cell"><button class="btn btn-text">编辑</button><button class="btn btn-text danger">删除</button></span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">王磊</td>
+              <td>自有</td>
+              <td><span class="tag tag-ok">在岗</span></td>
+              <td>是</td>
+              <td>前端组</td>
+              <td class="num">2026-12-04 09:15:08</td>
+              <td><span class="op-cell"><button class="btn btn-text">编辑</button><button class="btn btn-text danger">删除</button></span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">陈晓</td>
+              <td>外援</td>
+              <td><span class="tag">离场</span></td>
+              <td>否</td>
+              <td class="cell-muted">—</td>
+              <td class="num">2026-11-28 16:40:12</td>
+              <td><span class="op-cell"><button class="btn btn-text">编辑</button><button class="btn btn-text danger">删除</button></span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">赵敏</td>
+              <td>自有</td>
+              <td><span class="tag tag-ok">在岗</span></td>
+              <td>是</td>
+              <td>测试组，负责功能测试</td>
+              <td class="num">2026-11-27 11:03:44</td>
+              <td><span class="op-cell"><button class="btn btn-text">编辑</button><button class="btn btn-text danger">删除</button></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pager">
+          共 19 条
+          <select class="select" style="width:88px;height:28px"><option>20 条/页</option><option>50 条/页</option></select>
+          <span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">›</span>
+          <span class="anno">el-pagination</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      统计条三个数字全部取自 <code>API-01-005</code>，前端不重算口径（避免与后端对不上）。
+      数字用 <code>--text-h2</code> + <code>primary-600</code> + tabular-nums：主色只在这种「单一关键数据」上出现，
+      表格正文一律中性色（ui.md §1.1 主色使用位置约束）。
+      三卡等分整行（<code>flex: 1 1 0</code>），左右边界与下方面板严格对齐；图标取自图标库
+      <code>person / people / capacity</code>，20px 主色描边画在 40×40 浅主色方块内——颜色不承载语义，
+      区分职责由图形本身承担（§1.4 不依赖颜色单一编码）。
+    </p>
+  </section>
+
+  <!-- ============ 2. 只读角色 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 同一页面的角色差异</h2>
+      <span class="hint">按钮级隐藏而非置灰</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">2.1 系统管理员：有「新增人员」与操作列</p>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="filters">
+              <input class="input" style="width:160px" placeholder="按姓名搜索" />
+              <button class="btn btn-primary">查询</button>
+            </div>
+            <div><button class="btn btn-primary">新增人员</button></div>
+          </div>
+          <table>
+            <thead><tr><th>姓名</th><th style="width:80px">状态</th><th style="width:120px">操作</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-strong">李静</td><td><span class="tag tag-ok">在岗</span></td>
+                <td><span class="op-cell"><button class="btn btn-text">编辑</button><button class="btn btn-text danger">删除</button></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">2.2 团队成员 / 只读：无新增、无操作列（整列不渲染）</p>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="filters">
+              <input class="input" style="width:160px" placeholder="按姓名搜索" />
+              <button class="btn btn-primary">查询</button>
+            </div>
+            <div></div>
+          </div>
+          <table>
+            <thead><tr><th>姓名</th><th style="width:80px">状态</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-strong">李静</td><td><span class="tag tag-ok">在岗</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      选「整列不渲染」而不是「置灰」：置灰会让非系统管理员困惑「为什么我不能点」，而该页面本就没有他们的写权限；
+      服务端仍会二次校验，前端隐藏只是减少无效操作（ADR-009）。
+    </p>
+  </section>
+
+  <!-- ============ 3. 表单弹窗 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 新增 / 编辑弹窗（480px · sm 档）</h2>
+      <span class="hint">ui.md §7.5 弹窗档位</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">3.1 新增态（默认值：自有 / 在岗 / 计产能开）</p>
+        <div class="modal-stage">
+          <div class="modal">
+            <div class="modal-head">新增人员</div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="rlabel req">姓名</div>
+                <div class="rcontrol"><input class="input" style="width:100%" placeholder="请输入姓名" value="" /><div class="hint" style="margin-top:var(--space-1)">0 / 50</div></div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel req">类型</div>
+                <div class="rcontrol">
+                  <div class="radio-group"><span class="radio on"><i></i>自有</span><span class="radio"><i></i>外援</span></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel req">状态</div>
+                <div class="rcontrol">
+                  <div class="radio-group"><span class="radio on"><i></i>在岗</span><span class="radio"><i></i>离场</span></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel">计产能</div>
+                <div class="rcontrol">
+                  <span class="switch"></span>
+                  <span class="hint" style="margin-left:var(--space-3)">关闭后该人员不计入产能，但仍保留任务关联</span>
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom:var(--space-4)">
+                <div class="rlabel">备注</div>
+                <div class="rcontrol">
+                  <textarea class="input" style="width:100%;height:72px;padding:var(--space-2) var(--space-3);resize:vertical" placeholder="选填，200 字以内"></textarea>
+                  <div class="hint" style="margin-top:var(--space-1)">0 / 200</div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">取消</button>
+              <button class="btn btn-primary">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">3.2 校验失败 + 姓名重复（1004）</p>
+        <div class="modal-stage">
+          <div class="modal">
+            <div class="modal-head">新增人员</div>
+            <div class="modal-body">
+              <div class="alert">保存失败：姓名「李静」已存在，请修改后重试。</div>
+              <div class="form-row">
+                <div class="rlabel req">姓名</div>
+                <div class="rcontrol">
+                  <input class="input is-error" style="width:100%" value="李静" />
+                  <span class="err" style="display:block;margin-top:var(--space-1)">该姓名已存在，请更换</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel req">类型</div>
+                <div class="rcontrol"><div class="radio-group"><span class="radio"><i></i>自有</span><span class="radio on"><i></i>外援</span></div></div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel req">状态</div>
+                <div class="rcontrol"><div class="radio-group"><span class="radio on"><i></i>在岗</span><span class="radio"><i></i>离场</span></div></div>
+              </div>
+              <div class="form-row">
+                <div class="rlabel">计产能</div>
+                <div class="rcontrol"><span class="switch off"></span></div>
+              </div>
+              <div class="form-row" style="margin-bottom:var(--space-4)">
+                <div class="rlabel">备注</div>
+                <div class="rcontrol"><textarea class="input" style="width:100%;height:72px;padding:var(--space-2) var(--space-3)">外部顾问，按人天结算</textarea></div>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">取消</button>
+              <button class="btn btn-primary btn-loading" disabled>保存中…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      顶部 <code>alert</code> 承接服务端 <code>msg</code> 原文（不猜、不改写），字段级红框 + 文案双编码。
+      提交中按钮改为 loading + 禁用，防止重复提交；取消仍可退出。
+    </p>
+  </section>
+
+  <!-- ============ 4. 删除与引用受限 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 删除确认 与 引用受限引导</h2>
+      <span class="hint">1006 分支：改「离场」而非硬删</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">4.1 删除确认（el-message-box，warning 型）</p>
+        <div class="modal-stage">
+          <div class="modal modal-sm" style="width:420px">
+            <div class="confirm-body">
+              <span class="confirm-icon">!</span>
+              <p class="confirm-text">确认删除人员「陈晓」？删除后不可恢复。</p>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">取消</button>
+              <button class="btn btn-primary">确认删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">4.2 引用受限 → 引导置为离场（1006）</p>
+        <div class="modal-stage">
+          <div class="modal modal-sm" style="width:420px">
+            <div class="confirm-body">
+              <span class="confirm-icon">!</span>
+              <p class="confirm-text">该人员已有任务关联，不能删除。是否改为「离场」？离场后不计入产能，历史任务仍可追溯。</p>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">暂不处理</button>
+              <button class="btn btn-primary">置为离场</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      危险操作的主按钮不改成红色实心（红色实心留给「已确认的破坏性动作」而非「建议动作」）；
+      这里推荐路径是「离场」这一非破坏动作，因此主按钮维持 <code>primary</code>。
+      文案写清后果与替代方案，而不是只问「确定吗」。
+    </p>
+  </section>
+
+  <!-- ============ 5. 四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 列表状态稿：空 / 错误 / 加载 / 无权限</h2>
+      <span class="hint">缺一不合格</span>
+    </div>
+    <div class="states">
+      <div class="state-box">
+        <div class="icon">▢</div>
+        <strong>暂无人员数据</strong>
+        <div>当前筛选条件下没有人员，可清空条件或新增。</div>
+        <span class="anno">空态 · 表格 empty-text</span>
+      </div>
+      <div class="state-box">
+        <div class="icon" style="color:var(--color-danger)">!</div>
+        <strong>人员列表加载失败</strong>
+        <div>网络异常或服务不可用，请稍后重试。</div>
+        <button class="btn">重新加载</button>
+        <span class="anno">错误态 · 原因 + 下一步 + 重试</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">◌</div>
+        <strong>正在加载…</strong>
+        <div style="width:82%;display:flex;flex-direction:column;gap:var(--space-2)">
+          <span class="skeleton-line" style="width:100%"></span>
+          <span class="skeleton-line" style="width:92%"></span>
+          <span class="skeleton-line" style="width:76%"></span>
+        </div>
+        <span class="anno">加载态 · v-loading 遮罩 &gt; 300ms 才出现</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">🔒</div>
+        <strong>无访问权限</strong>
+        <div>当前角色不可查看人员档案，请联系系统管理员。</div>
+        <span class="anno">无权限态 · 路由级拦截</span>
+      </div>
+    </div>
+    <p class="note" style="margin-top:var(--space-3)">
+      空态与错误态必须可区分：空态不出现「重试」按钮，错误态必须有重试入口。
+      &lt; 300ms 的请求不显示 loading，避免闪烁（ui.md §6.2 反馈规则）。
+    </p>
+  </section>
+
+  <!-- ============ 6. 字段落点 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 字段落点与组件映射</h2>
+      <span class="hint">展示 / 可编辑 / 隐藏，反向核对无遗漏</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th style="width:190px">字段（api-contract）</th><th style="width:170px">落点</th><th style="width:170px">控件</th><th>校验与说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>personName</code></td><td>列表列 / 弹窗可编辑 / 搜索框</td><td>el-input</td><td>必填、≤50 字、全局唯一（1004 分支提示）</td></tr>
+          <tr><td><code>personType</code></td><td>弹窗可编辑</td><td>el-radio-group</td><td>1 自有 / 2 外援，必填，默认自有</td></tr>
+          <tr><td><code>personTypeDesc</code></td><td>列表列 · 只读</td><td>文本</td><td>由后端下发，前端不做枚举翻译</td></tr>
+          <tr><td><code>status</code></td><td>弹窗可编辑 / 筛选</td><td>el-radio-group / el-select</td><td>1 在岗 / 2 离场，默认在岗</td></tr>
+          <tr><td><code>statusDesc</code></td><td>列表列 · 标签</td><td>el-tag（success / info）</td><td>在岗=success，离场=info，文案不省略</td></tr>
+          <tr><td><code>capacityFlag</code></td><td>弹窗可编辑 / 列表列</td><td>el-switch / 文本</td><td>1 是 / 0 否；关闭时列表显示「否」</td></tr>
+          <tr><td><code>remark</code></td><td>弹窗可编辑 / 列表列</td><td>el-input type=textarea</td><td>≤200 字，空值列表显示 <code>—</code></td></tr>
+          <tr><td><code>updatedAt</code></td><td>列表列 · 只读</td><td>文本</td><td>yyyy-MM-dd HH:mm:ss，tabnums 对齐</td></tr>
+          <tr><td><code>personId</code></td><td>隐藏</td><td>—</td><td>仅作为编辑与删除的入参，界面不展示</td></tr>
+          <tr><td><code>createdAt</code></td><td>隐藏</td><td>—</td><td>列表默认按它倒序，不单独成列</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 7. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>7. 验收勾选（ui.md §16 自查）</h2>
+      <span class="hint">勾选后作为评审依据</span>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th style="width:44px">✓</th><th>自查项</th><th style="width:250px">本稿结论</th></tr></thead>
+        <tbody>
+          <tr><td>☑</td><td>字段已全部有落点（展示 / 可编辑 / 隐藏）</td><td>第 6 节 10 个字段全覆盖</td></tr>
+          <tr><td>☑</td><td>页面四态齐备</td><td>第 5 节覆盖</td></tr>
+          <tr><td>☑</td><td>弹窗含校验失败态与提交中态</td><td>第 3.2 节</td></tr>
+          <tr><td>☑</td><td>未出现 ui.md 之外的取值</td><td>全部走 token；弹窗 480px 为 sm 档</td></tr>
+          <tr><td>☑</td><td>正文对比度 ≥ 4.5:1；表格表头 4.5:1</td><td>正文 neutral-700，表头 neutral-600</td></tr>
+          <tr><td>☑</td><td>仅键盘可完成「查询 → 编辑 → 保存」</td><td>Tab 序 筛选 → 表格 → 操作 → 弹窗</td></tr>
+          <tr><td>☑</td><td>不依赖颜色单编码</td><td>状态标签带文字；错误带文案</td></tr>
+          <tr><td>☑</td><td>数字列右对齐 + tabular-nums</td><td>更新时间列已应用</td></tr>
+          <tr><td>□</td><td>主色最终值已确认（Q-008）</td><td>待确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-03 产能管理 UI 设计稿 v1.1</title>
+<!--
+  模块：M-03 产能核算
+  用途：S4 界面化的静态交付物，**与《M-03-产能核算-设计方案.md》同批交付**（方案 §6 的视觉基线）。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+  3) 覆盖：产能总览（预警态）、三种预警级别 + 无产能人员、人员负载、月度趋势、四态。
+  4) 字段名与 api-contract 一致（API-13/14/15），示例数据取方案 §2.4 的 AC 基准，数字可直接对账。
+  5) 不做真实交互，状态用静态分区演示。对比条与趋势柱都用 CSS 尺寸实现，不引入图表库。
+  取值说明：主色按 Q-008（2026-12-07 已确认）取 ui.md §2 的
+            #D21F3E / #B01A34 / #8E152A；图第二条系列取 §2.5 的 series-2 #2563EB。
+  实现对照：frontend/team-capacity/src/views/capacity/CapacityPage.vue
+            frontend/team-capacity/src/views/capacity/CapacityCompareBar.vue
+            frontend/team-capacity/src/views/capacity/CapacityRangeBar.vue
+            frontend/team-capacity/src/views/capacity/PersonLoadPage.vue
+            frontend/team-capacity/src/views/capacity/TrendPage.vue
+  v1.1 说明：第 4 节由「P2 占位」替换为**可实现的月度趋势设计**（期限段 + 截止月 + 双柱 + 逐月明细 + 月份分布）。
+            形态定为「12 个月分组柱」而非折线：柱可精确读出每月两个量，折线在 6~12 点密度下坡缓处会让人误判趋势强度；
+            级别（正常/提醒/预警）不由柱色承载，交给明细列与分布标签 —— 柱承载量，标签承载判断。
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    --color-info:    #1D4ED8; --color-info-bg:    #EFF6FF; --color-info-border:    #BFDBFE;
+    /* ---------- 图表色板（ui.md §2.5：前 3 位必含主色） ---------- */
+    --series-1: #D21F3E;   /* 已排期工作量（最重要系列） */
+    --series-2: #2563EB;   /* 理论产能 */
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    /* ---------- 布局（ui.md §5.2） ---------- */
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4); padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0; font-size: var(--text-h3); line-height: var(--lh-h3);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 真实页面外框 ---------- */
+  .screen {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: var(--color-neutral-0); padding: var(--content-padding);
+  }
+  .page-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .page-sub { margin: calc(-1 * var(--space-3)) 0 var(--space-4); font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 面板 ---------- */
+  .panel {
+    padding: var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .panel + .panel { margin-top: var(--space-4); }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: var(--space-4); margin-bottom: var(--space-5);
+  }
+  .panel-head h3 {
+    margin: 0; font-size: var(--text-h4); line-height: var(--lh-h4);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: 32px; padding: 0 var(--space-4) 2px;
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0); color: var(--color-neutral-700);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+  /* 区间快捷（el-radio-group button 形态） */
+  .seg { display: inline-flex; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); overflow: hidden; }
+  .seg .item {
+    height: 30px; padding: 0 var(--space-3);
+    display: inline-flex; align-items: center;
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+    background: var(--color-neutral-0); border-left: 1px solid var(--color-neutral-300);
+  }
+  .seg .item:first-child { border-left: none; }
+  .seg .item.on { background: var(--color-primary-50); color: var(--color-primary-600); font-weight: 500; }
+
+  /* 工具条：趋势页的「期限段 + 截止月 + 刷新」同排 */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); }
+
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);
+    border-radius: var(--radius-md); line-height: calc(32px - 2px);
+  }
+  .range-box {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    height: 32px; padding: 0 var(--space-3);
+    font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400); border-radius: var(--radius-md);
+    font-variant-numeric: tabular-nums;
+  }
+  .range-box .sep { color: var(--color-neutral-400); }
+
+  /* ---------- 数字卡（ui.md §7.4 数据卡片：四卡等分整行） ---------- */
+  .stat-row { display: flex; gap: var(--space-4); margin: var(--space-4) 0; }
+  .stat-item {
+    display: flex; flex: 1 1 0; align-items: center; gap: var(--space-4); min-width: 0;
+    padding: var(--space-5) var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .stat-icon {
+    display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    color: var(--color-primary-600); background: var(--color-primary-50);
+    border-radius: var(--radius-md);
+  }
+  .stat-icon svg { display: block; width: 20px; height: 20px; }
+  .stat-value {
+    font-size: var(--text-h2); line-height: var(--lh-h2); font-weight: 600;
+    color: var(--color-primary-600); font-variant-numeric: tabular-nums;
+  }
+  .stat-value .u { margin-left: var(--space-1); font-size: var(--text-sm); font-weight: 400; color: var(--color-neutral-500); }
+  .stat-value.is-danger { color: var(--color-danger); }
+  .stat-value.is-success { color: var(--color-success); }
+  .stat-label { margin-top: var(--space-1); font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 提示条 ---------- */
+  .alert {
+    display: flex; align-items: flex-start; gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); color: var(--color-neutral-700);
+  }
+  .alert .ai { flex: none; margin-top: 1px; }
+  .alert--danger  { border-color: var(--color-danger-border);  background: var(--color-danger-bg);  color: var(--color-danger); }
+  .alert--warning { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
+  .alert--success { border-color: var(--color-success-border); background: var(--color-success-bg); color: var(--color-success); }
+  .alert--info    { border-color: var(--color-info-border);    background: var(--color-info-bg);    color: var(--color-info); }
+  .alert b { font-weight: 600; }
+
+  /* ---------- 对比条（CSS 宽度，无图表库） ---------- */
+  .cmp { display: grid; gap: var(--space-3); }
+  .cmp-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 110px; align-items: center; gap: var(--space-3); }
+  .cmp-name { font-size: var(--text-sm); color: var(--color-neutral-600); white-space: nowrap; }
+  .cmp-track { height: 22px; background: var(--color-neutral-100); border-radius: var(--radius-sm); overflow: hidden; }
+  .cmp-fill { height: 100%; border-radius: var(--radius-sm); min-width: 2px; }
+  .cmp-fill--workload { background: var(--series-1); }
+  .cmp-fill--capacity { background: var(--series-2); }
+  .cmp-val { font-size: var(--text-body); color: var(--color-neutral-800); font-variant-numeric: tabular-nums; text-align: right; }
+  .cmp-val b { font-weight: 600; }
+  .legend { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+  .legend .item { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .legend .dot { width: 10px; height: 10px; border-radius: var(--radius-xs); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    height: 44px; padding: 0 var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-top: 1px solid var(--color-neutral-200);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td { height: 44px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-700); }
+  tbody tr:hover td { background: var(--color-neutral-50); }
+  tfoot td {
+    height: 44px; padding: 0 var(--space-4);
+    background: var(--color-neutral-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+  .cell-link { font-size: var(--text-body); line-height: var(--lh-body); color: var(--color-primary-600); }
+
+  /* 行内负载条 */
+  .lbar { display: flex; align-items: center; gap: var(--space-2); }
+  .lbar .track { width: 88px; height: 8px; border-radius: var(--radius-full); background: var(--color-neutral-100); overflow: hidden; }
+  .lbar .fill { height: 100%; border-radius: var(--radius-full); background: var(--color-primary-500); min-width: 2px; }
+  .lbar .fill.warn { background: var(--color-warning); }
+  .lbar .fill.ok { background: var(--color-success); }
+
+  /* ---------- 状态标记 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); border-radius: var(--radius-xs);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+    white-space: nowrap;
+  }
+  .tag-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .tag-warn { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+  .tag svg { display: block; }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 190px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+  }
+  .state-box .ic { color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-800); }
+  .state-box p { margin: 0; font-size: var(--text-sm); color: var(--color-neutral-500); max-width: 360px; }
+  .sk { border-radius: var(--radius-sm); background: var(--color-neutral-100); }
+  .sk-line { height: 12px; margin: 0 auto var(--space-2); }
+  .sk-bar { height: 22px; margin: 0 auto var(--space-2); }
+
+  /* ---------- 月度趋势（v1.1 新增）：12 个月分组柱 ---------- */
+  /* 柱高按「窗口内最大值」缩放，两条系列共用同一基准，否则月份之间不可比 */
+  .trend {
+    display: flex; align-items: flex-end; gap: var(--space-3);
+    height: 220px; padding: var(--space-4) var(--space-2) 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .trend-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+  .tbar { width: 12px; border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
+  .tbar--workload { background: var(--series-1); }
+  .tbar--capacity { background: var(--series-2); }
+  .trend-axis { display: flex; gap: var(--space-3); padding: var(--space-2) var(--space-2) 0; }
+  .trend-axis span {
+    flex: 1 1 0; min-width: 0; text-align: center;
+    font-size: var(--text-caption); color: var(--color-neutral-500);
+    font-variant-numeric: tabular-nums;
+  }
+  /* 月份分布：按月计数，不是合计 */
+  .dist { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+  .dist .unit { font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* ---------- 标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2);
+    padding: 0 var(--space-2); height: 18px; line-height: 18px;
+    font-size: 11px; color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); margin-top: var(--space-2); }
+  .note code { font-family: ui-monospace, monospace; background: var(--color-neutral-100); padding: 0 3px; border-radius: var(--radius-xs); }
+  .check { list-style: none; margin: 0; padding: 0; }
+  .check li { position: relative; padding-left: 26px; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-neutral-700); }
+  .check li::before { content: "☐"; position: absolute; left: 0; top: -1px; font-size: 15px; color: var(--color-neutral-400); }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-03 产能管理 UI 设计稿</b>　版本 v1.1（v1.1：第 4 节趋势由占位改为可实现设计）　状态：待评审　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-03-产能核算-设计方案.md（同批交付）　关联契约：API-13 / API-14 / API-15
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 覆盖范围 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">3 个路由 · 3 条接口 · 四态齐备</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:170px">页面 / 区块</th><th style="width:150px">路由</th><th style="width:110px">可见角色</th><th style="width:250px">数据来源接口</th><th>状态覆盖</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-strong">产能总览</td>
+          <td><code>/capacity</code></td>
+          <td>三角色</td>
+          <td>API-13 capacity/summary</td>
+          <td>预警 · 提醒 · 正常 · 无产能人员 · 加载 · 空 · 错误</td>
+        </tr>
+        <tr>
+          <td class="cell-strong">人员负载</td>
+          <td><code>/capacity/load</code></td>
+          <td>系统管理员</td>
+          <td>API-15 capacity/personLoad</td>
+          <td>有数据 · 加载 · 错误 · 无权限</td>
+        </tr>
+        <tr>
+          <td class="cell-strong">月度趋势</td>
+          <td><code>/capacity/trend</code></td>
+          <td>系统管理员</td>
+          <td>API-14 capacity/trend</td>
+          <td>有数据 · 全月为零 · 加载 · 错误 · 无权限</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      示例数据即方案 §2.4 的 AC 基准：区间 <b>2026-03-01 ~ 2026-03-31</b>、计产能 5 人、系数 1.20、工作日 22 天，
+      三个任务工作量 40.0 / 20.0 / 100.0。因此稿上每个数字都能被单测与接口实跑对上账（150.3 / 132.0 / 18.3 / 13.9）。
+    </p>
+  </section>
+
+  <!-- ============ 1. 产能总览（预警态） ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 产能总览 · 预警态（红色，超出 13.9%）</h2>
+      <span class="hint">区间 → 四个数 → 预警 → 对比与明细</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">产能管理</h3>
+      <p class="page-sub">已排期工作量 vs 理论产能，按选定区间实时核算；产能为推导数据，不落库。</p>
+
+      <!-- 产能预览：本月 / 本季度完整周期 -->
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); margin:var(--space-4) 0 var(--space-3);">
+        <h4 style="margin:0; font-size:var(--text-h4); line-height:var(--lh-h4); color:var(--color-neutral-900);">产能预览</h4>
+        <span style="font-size:var(--text-caption); color:var(--color-neutral-500);">点击卡片可切换查看对应区间明细</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-4);">
+        <div style="padding:var(--space-4) var(--space-5); background:var(--color-neutral-0); border:1px solid var(--color-primary-400); border-radius:var(--radius-lg);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-3);">
+            <div>
+              <div style="font-size:var(--text-body); font-weight:600; color:var(--color-neutral-900);">本月产能</div>
+              <div style="font-size:var(--text-caption); color:var(--color-neutral-500); margin-top:var(--space-1);">2026年3月 · 03/01 ~ 03/31</div>
+            </div>
+            <span style="display:inline-flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2); font-size:var(--text-caption); color:var(--color-success); background:var(--color-success-bg); border:1px solid var(--color-success-border); border-radius:var(--radius-full);">正常</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--space-3); margin-top:var(--space-4);">
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">已排期工作量</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-neutral-900);">150.3<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">理论产能</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-neutral-900);">132.0<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">产能差额</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-danger);">+18.3<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">差额率</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-danger);">13.9%</div></div>
+          </div>
+        </div>
+        <div style="padding:var(--space-4) var(--space-5); background:var(--color-neutral-0); border:1px solid var(--color-neutral-200); border-radius:var(--radius-lg);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-3);">
+            <div>
+              <div style="font-size:var(--text-body); font-weight:600; color:var(--color-neutral-900);">本季度产能</div>
+              <div style="font-size:var(--text-caption); color:var(--color-neutral-500); margin-top:var(--space-1);">2026年 Q1 · 01/01 ~ 03/31</div>
+            </div>
+            <span style="display:inline-flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2); font-size:var(--text-caption); color:var(--color-success); background:var(--color-success-bg); border:1px solid var(--color-success-border); border-radius:var(--radius-full);">正常</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--space-3); margin-top:var(--space-4);">
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">已排期工作量</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-neutral-900);">390.0<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">理论产能</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-neutral-900);">396.0<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">产能差额</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-success);">−6.0<span style="margin-left:var(--space-1); font-size:var(--text-caption); font-weight:400; color:var(--color-neutral-500);">人天</span></div></div>
+            <div><div style="font-size:var(--text-caption); color:var(--color-neutral-500);">差额率</div><div style="font-size:var(--text-h4); font-weight:600; color:var(--color-success);">−1.5%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 区间条：单行布局，快捷按钮不再分组、不再重复「本月 / 本季度」 -->
+      <div class="panel" style="padding:var(--space-4) var(--space-6); margin-top:var(--space-4);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-3);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3);">
+            <div class="seg"><span class="item on">未来 3 个月</span><span class="item">本月剩余</span><span class="item">下月</span><span class="item">本季度剩余</span><span class="item">下季度</span></div>
+            <span class="range-box">2026-03-01 <span class="sep">→</span> 2026-05-31</span>
+          </div>
+          <button class="btn">重新核算</button>
+        </div>
+      </div>
+      <p class="note" style="margin-top:var(--space-2)">
+        上方两张卡片预览本月 / 本季度完整周期产能，点击可切换区间，因此快捷按钮不再重复「本月 / 本季度」；快捷项单行排布、无分组小字（默认「未来 3 个月」）；日期用 el-date-picker type=daterange，换算后回填，不另调接口。
+      </p>
+
+      <!-- 四个数字卡 -->
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 11h7"/><path d="M8.5 15h4.5"/></svg></span>
+          <div>
+            <div class="stat-value">150.3<span class="u">人天</span></div>
+            <div class="stat-label">已排期工作量</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="6" y="13.5" width="3" height="7" rx="1"/><rect x="10.5" y="9" width="3" height="11.5" rx="1"/><rect x="15" y="4.5" width="3" height="16" rx="1"/></svg></span>
+          <div>
+            <div class="stat-value">132.0<span class="u">人天</span></div>
+            <div class="stat-label">理论产能</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L21 19.5H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg></span>
+          <div>
+            <div class="stat-value is-danger">+18.3<span class="u">人天</span></div>
+            <div class="stat-label">产能差额</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+          <div>
+            <div class="stat-value is-danger">13.9%</div>
+            <div class="stat-label">差额率</div>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:0">
+        四个数全部取接口返回值，前端只做格式化（1 位小数、单位、正负号）。产能差额为正 → 危险色，为负 → 成功色；颜色只是辅助，
+        「+18.3」的正号与预警条文案才是主编码（ui.md §1.4）。
+      </p>
+
+      <!-- 预警条 -->
+      <div class="alert alert--danger">
+        <span class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L21 19.5H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg></span>
+        <div>
+          <b>预警：已排期超出理论产能 13.9%（18.3 人天）。</b>
+          建议把部分任务计划区间后移，或在区间内增加计产能人员；下一个里程碑集中的月份会继续放大产能差额。
+        </div>
+      </div>
+
+      <!-- 对比与明细 -->
+      <div class="panel" style="margin-top:var(--space-4)">
+        <div class="panel-head">
+          <h3>工作量对比</h3>
+          <span class="note" style="margin:0">单位：人天　<span class="anno">role="img" aria-label="已排期 150.3 人天，理论产能 132.0 人天"</span></span>
+        </div>
+
+        <div class="cmp">
+          <div class="cmp-row">
+            <span class="cmp-name">已排期工作量</span>
+            <div class="cmp-track"><div class="cmp-fill cmp-fill--workload" style="width:100%"></div></div>
+            <span class="cmp-val"><b>150.3</b></span>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-name">理论产能</span>
+            <div class="cmp-track"><div class="cmp-fill cmp-fill--capacity" style="width:87.8%"></div></div>
+            <span class="cmp-val"><b>132.0</b></span>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="item"><span class="dot" style="background:var(--series-1)"></span>已排期工作量</span>
+          <span class="item"><span class="dot" style="background:var(--series-2)"></span>理论产能</span>
+          <span class="item" style="color:var(--color-neutral-500)">条长按 max(已排期, 理论产能) 归一，两个值直接标在右侧</span>
+        </div>
+
+        <h3 style="margin: var(--space-6) 0 var(--space-3); font-size: var(--text-h4); line-height: var(--lh-h4); font-weight:600; color: var(--color-neutral-900)">
+          核算明细<span class="anno">breakdown[]，合计行 = 汇总 workload，可直接对账</span>
+        </h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:170px">任务编号</th>
+              <th>任务名称</th>
+              <th style="width:110px">状态</th>
+              <th style="width:100px" class="num">工作量</th>
+              <th style="width:180px">计划区间</th>
+              <th style="width:90px" class="num">重叠天数</th>
+              <th style="width:110px" class="num">归属人天</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">RW-20260301-001</td>
+              <td><a class="cell-link" href="#">核心交易链路改造</a></td>
+              <td><span class="tag">开发中</span></td>
+              <td class="num">40.0</td>
+              <td>03-01 ~ 03-31（31 天）</td>
+              <td class="num">31</td>
+              <td class="num"><b>40.0</b></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">RW-20260302-002</td>
+              <td><a class="cell-link" href="#">柜面终端渠道适配</a></td>
+              <td><span class="tag">待开始</span></td>
+              <td class="num">20.0</td>
+              <td>03-16 ~ 04-15（31 天）</td>
+              <td class="num">16</td>
+              <td class="num"><b>10.3</b></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">RW-20260305-003</td>
+              <td><a class="cell-link" href="#">对账批处理重构</a></td>
+              <td><span class="tag">功能测试中</span></td>
+              <td class="num">100.0</td>
+              <td>03-01 ~ 03-31（31 天）</td>
+              <td class="num">31</td>
+              <td class="num"><b>100.0</b></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">合计（3 个任务）</td>
+              <td class="num">—</td>
+              <td class="num">150.3</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="note">
+          第 2 行的 <b>10.3</b> 是重点：<code>20.0 × 16 ÷ 31 = 10.32 → 10.3</code>，分母是任务<b>完整的</b>计划天数 31，
+          不是与区间的重叠天数 16。若按 16 当分母会算成 20.0，跨月任务的各月之和就不再等于任务工作量。
+        </p>
+
+        <div class="alert alert--info" style="margin-top:var(--space-4)">
+          <span class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.8" r=".9"/></svg></span>
+          <div>
+            <b>口径：</b>按系数 1.20、计产能 5 人、区间工作日 22 天核算；计入状态 待开始 / 开发中 / 功能测试中 / 已交付正式版（已投产按配置移出）。
+            <span class="anno">includedStatus 与 onlineExcluded 取接口返回值，脚注不在前端拼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. 三种级别 + 无产能人员 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 预警三档与「无计产能人员」</h2>
+      <span class="hint">阈值 &gt;10% 红、0~10% 黄、≤0 绿；capacity=0 不显示 0%</span>
+    </div>
+
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:130px">级别</th>
+            <th style="width:110px" class="num">已排期</th>
+            <th style="width:110px" class="num">理论产能</th>
+            <th style="width:110px" class="num">缺口</th>
+            <th style="width:100px" class="num">缺口率</th>
+            <th>预警条</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-danger"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L21 19.5H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg>预警</span></td>
+            <td class="num">150.3</td>
+            <td class="num">132.0</td>
+            <td class="num"><b style="color:var(--color-danger)">+18.3</b></td>
+            <td class="num">13.9%</td>
+            <td><span style="color:var(--color-danger)">超出 13.9%（18.3 人天），建议后移排期或补人</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></svg>提醒</span></td>
+            <td class="num">138.6</td>
+            <td class="num">132.0</td>
+            <td class="num"><b style="color:var(--color-warning)">+6.6</b></td>
+            <td class="num">5.0%</td>
+            <td><span style="color:var(--color-warning)">小幅超出 5.0%，暂不需调整，留意后续排期</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>正常</span></td>
+            <td class="num">117.3</td>
+            <td class="num">132.0</td>
+            <td class="num"><b style="color:var(--color-success)">−14.7</b></td>
+            <td class="num">−11.1%</td>
+            <td><span style="color:var(--color-success)">有富余 14.7 人天（约 0.6 人/月），可承接更多任务</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-danger"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L21 19.5H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg>预警</span></td>
+            <td class="num">150.3</td>
+            <td class="num">0.0</td>
+            <td class="num"><b style="color:var(--color-danger)">+150.3</b></td>
+            <td class="num"><b>—</b></td>
+            <td><span style="color:var(--color-danger)">区间内没有计产能人员，无法核算产能；请先在人员管理里开启「计产能」</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert--warning" style="margin-top: var(--space-4)">
+        <span class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L21 19.5H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg></span>
+        <div>
+          <b>最后一行是刻意的：<code>gapRatio</code> 为 <code>null</code> 时显示「—」，不显示 <code>0%</code>。</b>
+          产能为 0 而排期有活，是「无法核算」而不是「刚好平衡」。写成 0% 会让系统管理员以为一切正常，
+          这是本项目明确禁止的「兜底当 0」（方案 §2.3 R-08 / §8.4）。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 人员负载 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 人员负载 · 默认态（系统管理员）</h2>
+      <span class="hint">占比 = 负载 ÷ 个人产能，不是缺口率</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">人员负载</h3>
+      <p class="page-sub">按人均分任务人天（余数给负责人），分母为个人理论产能 = 1 × 区间工作日 × 系数。</p>
+
+      <div style="display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;">
+        <span class="range-box">2026-03-01 <span class="sep">→</span> 2026-03-31</span>
+        <span class="tag">工作日 22 · 系数 1.20 · 个人产能 26.4 人天</span>
+        <span class="tag tag-danger">超载 2 人</span>
+        <span class="tag">无排期 0 人</span>
+        <button class="btn" style="margin-left:auto">导出</button>
+      </div>
+
+      <div class="panel" style="margin-top:var(--space-4); padding:0">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px">姓名</th>
+              <th style="width:90px">类型</th>
+              <th style="width:80px" class="num">任务数</th>
+              <th style="width:110px" class="num">已排期</th>
+              <th style="width:110px" class="num">个人产能</th>
+              <th style="width:100px" class="num">缺口</th>
+              <th style="width:230px">占比</th>
+              <th style="width:90px">级别</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">张伟</td>
+              <td>自有</td>
+              <td class="num">2</td>
+              <td class="num">70.0</td>
+              <td class="num">26.4</td>
+              <td class="num" style="color:var(--color-danger)">+43.6</td>
+              <td>
+                <div class="lbar"><div class="track"><div class="fill" style="width:100%"></div></div><span class="num"><b>265.2%</b></span></div>
+              </td>
+              <td><span class="tag tag-danger">预警</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">周杰</td>
+              <td>外援</td>
+              <td class="num">1</td>
+              <td class="num">50.0</td>
+              <td class="num">26.4</td>
+              <td class="num" style="color:var(--color-danger)">+23.6</td>
+              <td>
+                <div class="lbar"><div class="track"><div class="fill" style="width:71.4%"></div></div><span class="num"><b>189.4%</b></span></div>
+              </td>
+              <td><span class="tag tag-danger">预警</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">李娜</td>
+              <td>自有</td>
+              <td class="num">1</td>
+              <td class="num">20.0</td>
+              <td class="num">26.4</td>
+              <td class="num" style="color:var(--color-success)">−6.4</td>
+              <td>
+                <div class="lbar"><div class="track"><div class="fill ok" style="width:28.6%"></div></div><span class="num">75.8%</span></div>
+              </td>
+              <td><span class="tag tag-ok">正常</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">赵敏</td>
+              <td>自有</td>
+              <td class="num">1</td>
+              <td class="num">5.2</td>
+              <td class="num">26.4</td>
+              <td class="num" style="color:var(--color-success)">−21.2</td>
+              <td>
+                <div class="lbar"><div class="track"><div class="fill ok" style="width:7.4%"></div></div><span class="num">19.7%</span></div>
+              </td>
+              <td><span class="tag tag-ok">正常</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">孙磊</td>
+              <td>外援</td>
+              <td class="num">1</td>
+              <td class="num">5.1</td>
+              <td class="num">26.4</td>
+              <td class="num" style="color:var(--color-success)">−21.3</td>
+              <td>
+                <div class="lbar"><div class="track"><div class="fill ok" style="width:7.3%"></div></div><span class="num">19.3%</span></div>
+              </td>
+              <td><span class="tag tag-ok">正常</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3">合计（5 人）</td>
+              <td class="num">150.3</td>
+              <td class="num">132.0</td>
+              <td class="num" style="color:var(--color-danger)">+18.3</td>
+              <td colspan="2">与产能总览的 workload / capacity / gap 完全一致</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <p class="note">
+        <b>占比为什么是 265.2% 而不是某个「缺口率」：</b>PRD CM-03 的口径是「占个人理论产能的比例」——
+        70.0 ÷ 26.4 = 265.2%，意思是「一个人扛了 2.65 个人的活」。
+        若这里改用团队的缺口率算法（<code>(70.0−26.4)÷26.4 = 165.2%</code>），或更糟——用缺口率却按团队阈值标色，
+        就会出现「189.4% 却显示正常」这类自相矛盾的画面。两个百分比分母相同、含义不同，字段名因此也必须不同
+        （契约：<code>loadRatio</code> vs <code>gapRatio</code>，见方案 §2.3 R-14）。
+      </p>
+      <p class="note">
+        第 3、4 行的 20.0 / 5.2 / 5.1 体现均分规则：40.0 两人参与 → 20.0 / 20.0；10.3 两人参与 → <b>5.2（负责人）+ 5.1</b>。
+        余数必须给负责人，否则 5.2 + 5.2 = 10.4，与任务合计多出 0.1（方案 §5.5）。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 4. 月度趋势 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 月度趋势 · 默认态（系统管理员）<span class="anno">P2 / M3 · API-14</span></h2>
+      <span class="hint">期限段 + 截止月 + 12 个月双柱 + 逐月明细 + 月份分布</span>
+    </div>
+    <div class="screen">
+      <h3 class="page-title">月度趋势</h3>
+      <p class="page-sub">
+        逐月看「已排期工作量 vs 理论产能」。每个月都按当月首日到末日单独核算，口径与产能总览完全一致；
+        跨月任务按天拆分到各月，所以各月相加与整段核算可能有 ±0.1 的差（方案 L-02），本页不做加总。
+      </p>
+
+      <div class="toolbar">
+        <div class="seg">
+          <span class="item">近 3 个月</span>
+          <span class="item on">近 6 个月</span>
+          <span class="item">近 12 个月</span>
+        </div>
+        <span class="range-box">截止月 <span class="sep">·</span> 2026-03</span>
+        <button class="btn">刷新</button>
+        <span class="note" style="margin:0 0 0 auto">缺省截止为当前月</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="cell-strong">已排期与理论产能</span>
+          <span class="legend" style="margin:0">
+            <span class="item"><span class="dot" style="background:var(--series-1)"></span>已排期工作量</span>
+            <span class="item"><span class="dot" style="background:var(--series-2)"></span>理论产能</span>
+          </span>
+        </div>
+
+        <div class="trend" role="img" aria-label="近 6 个月已排期工作量与理论产能对比：2025-10 至 2026-03，最大缺口出现在 2025-11，超出 17.1%">
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:61%"></span><span class="tbar tbar--capacity" style="height:79%"></span></div>
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:88%"></span><span class="tbar tbar--capacity" style="height:75%"></span></div>
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:81%"></span><span class="tbar tbar--capacity" style="height:86%"></span></div>
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:83%"></span><span class="tbar tbar--capacity" style="height:79%"></span></div>
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:80%"></span><span class="tbar tbar--capacity" style="height:71%"></span></div>
+          <div class="trend-col"><span class="tbar tbar--workload" style="height:94%"></span><span class="tbar tbar--capacity" style="height:83%"></span></div>
+        </div>
+        <div class="trend-axis">
+          <span>2025-10</span><span>2025-11</span><span>2025-12</span><span>2026-01</span><span>2026-02</span><span>2026-03</span>
+        </div>
+
+        <!-- 按月计数：只数「有几个月是这个级别」，不对工作量求和 -->
+        <div class="dist">
+          <span class="tag tag-ok">正常 2 个月</span>
+          <span class="tag tag-warn">提醒 1 个月</span>
+          <span class="tag tag-danger">预警 3 个月</span>
+          <span class="unit">按月计数 · 不是合计</span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:var(--space-4)">
+        <div class="panel-head">
+          <span class="cell-strong">逐月明细</span>
+          <span class="note" style="margin:0">单位：人天 / 缺口率 %</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px">月份</th>
+              <th style="width:90px" class="num">工作日</th>
+              <th class="num">已排期工作量</th>
+              <th class="num">理论产能</th>
+              <th class="num">缺口</th>
+              <th class="num">缺口率</th>
+              <th style="width:110px">级别</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">2025-10</td><td class="num">21</td>
+              <td class="num">98.0</td><td class="num">126.0</td><td class="num">−28.0</td><td class="num">−22.2%</td>
+              <td><span class="tag tag-ok">正常</span></td>
+            </tr>
+            <tr>
+              <td class="num">2025-11</td><td class="num">20</td>
+              <td class="num">140.5</td><td class="num">120.0</td><td class="num">+20.5</td><td class="num">+17.1%</td>
+              <td><span class="tag tag-danger">预警</span></td>
+            </tr>
+            <tr>
+              <td class="num">2025-12</td><td class="num">23</td>
+              <td class="num">130.0</td><td class="num">138.0</td><td class="num">−8.0</td><td class="num">−5.8%</td>
+              <td><span class="tag tag-ok">正常</span></td>
+            </tr>
+            <tr>
+              <td class="num">2026-01</td><td class="num">21</td>
+              <td class="num">132.0</td><td class="num">126.0</td><td class="num">+6.0</td><td class="num">+4.8%</td>
+              <td><span class="tag tag-warn">提醒</span></td>
+            </tr>
+            <tr>
+              <td class="num">2026-02</td><td class="num">19</td>
+              <td class="num">128.5</td><td class="num">114.0</td><td class="num">+14.5</td><td class="num">+12.7%</td>
+              <td><span class="tag tag-danger">预警</span></td>
+            </tr>
+            <tr>
+              <td class="num">2026-03</td><td class="num">22</td>
+              <td class="num">150.3</td><td class="num">132.0</td><td class="num">+18.3</td><td class="num">+13.9%</td>
+              <td><span class="tag tag-danger">预警</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          末行 2026-03 与产能总览的 AC 基准同源（150.3 / 132.0 / +18.3 / 13.9%），可逐项对账；
+          其余月份为演示数据，用于展示「正常 / 提醒 / 预警」三档同时出现。
+        </p>
+      </div>
+
+      <p class="note">
+        <b>为什么不给「合计」</b>：12 个月的缺口率相加没有业务含义（分母逐月不同），
+        而按月工作量相加又要重新拆分跨月任务，得数会和整段核算差 ±0.1（L-02）。要看整段，请回产能总览选区间。
+        <br><b>为什么柱只有两种颜色</b>：柱子承载「量」，预警承载「判断」。给超载月份的柱染红会让同一根柱同时表达两个意思，
+        改口径时颜色与数据必然对不上；级别由表格的「级别」列与上方分布标签表达，且都带文字。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 5. 四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 状态稿：加载 / 空 / 错误 / 无权限</h2>
+      <span class="hint">空态也要给出下一步</span>
+    </div>
+
+    <div class="states">
+      <div class="state-box">
+        <div class="sk sk-line" style="width:40%"></div>
+        <div class="sk sk-bar" style="width:82%"></div>
+        <div class="sk sk-bar" style="width:64%"></div>
+        <div class="sk sk-line" style="width:90%; margin-top:var(--space-3)"></div>
+        <div class="sk sk-line" style="width:76%"></div>
+        <strong>加载态</strong>
+        <p>切换区间即重算；请求 &gt;300ms 才显示（局部 loading 遮罩），避免每次切换都闪一下骨架。</p>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 11h7"/><path d="M8.5 15h4.5"/></svg></span>
+        <strong>该区间没有排期任务</strong>
+        <p>已排期 0.0 人天、理论产能 132.0 人天、缺口 −132.0（富余）。这是<b>真实的富余</b>，不是空态。</p>
+        <button class="btn">去任务管理排期</button>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6"/><path d="M15 9l-6 6"/></svg></span>
+        <strong>核算失败</strong>
+        <p>区间非法（跨度过大 / 起止颠倒）或网络异常。错误必须说原因，并提供「重试」与「回到默认区间」。</p>
+        <button class="btn">重新核算</button>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.2"/></svg></span>
+        <strong>人员负载 · 无权限</strong>
+        <p>团队成员与只读用户可看产能总览（PRD §9），但人员负载仅系统管理员可见；菜单不显示，直链由路由守卫拦回。</p>
+        <span class="tag">仅系统管理员</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. 字段落点 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 字段落点与组件映射</h2>
+      <span class="hint">每个契约字段都有落点</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:250px">契约字段</th><th style="width:180px">落点</th><th style="width:230px">组件</th><th>规则 / 说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>startDate</code> / <code>endDate</code></td><td>区间条</td><td>el-date-picker daterange + 快捷项</td><td>快捷项（本周 / 本月 / 上月 / 本季度 / 上季度 / 未来 3 个月）换算后回填，不另调接口；也可用日期选择器自选区间（后端上限 366 天）</td></tr>
+        <tr><td><code>dayCount</code> / <code>workdayCount</code></td><td>口径脚注、人员负载工具条</td><td>文本</td><td>直接展示，前端不数日历</td></tr>
+        <tr><td><code>capacityPersonCount</code></td><td>口径脚注</td><td>文本</td><td>与人员负载页 <code>personCount</code> 同值</td></tr>
+        <tr><td><code>saturationFactor</code></td><td>口径脚注</td><td>文本</td><td>固定两位小数</td></tr>
+        <tr><td><code>onlineExcluded</code> / <code>includedStatus</code></td><td>口径脚注</td><td>文本（状态名映射）</td><td>脚注列「计入状态」，让系统管理员知道已投产算没算</td></tr>
+        <tr><td><code>workload</code> / <code>capacity</code> / <code>gap</code></td><td>数字卡 + 对比条 + 明细合计</td><td>卡片 / CSS 条 / tfoot</td><td>1 位小数；<code>gap</code> 带正负号</td></tr>
+        <tr><td><code>gapRatio</code></td><td>数字卡 4 + 预警条</td><td>文本 + el-alert</td><td>百分数 1 位；<code>null</code> → 显示「—」</td></tr>
+        <tr><td><code>alertLevel</code> / <code>alertLevelDesc</code></td><td>预警条类型 + 数字卡色</td><td>el-alert type + 常量表</td><td>1 正常 / 2 提醒 / 3 预警；文案也取接口，前端不做映射</td></tr>
+        <tr><td><code>breakdown[].taskNo</code> / <code>taskName</code></td><td>明细表 1、2 列</td><td>文本 + 文字链</td><td>文字链跳 <code>/task/detail/:id</code></td></tr>
+        <tr><td><code>breakdown[].planDays</code> / <code>overlapDays</code> / <code>allocated</code></td><td>明细表 5、6、7 列</td><td>数字列</td><td><code>planDays</code> 在括号里随区间展示，解释归属人天怎么来的</td></tr>
+        <tr><td><code>items[].loadRatio</code></td><td>人员负载「占比」列</td><td>行内条 + 文本</td><td>占比，不是缺口率；条长按最大值归一</td></tr>
+        <tr><td><code>items[].alertLevel</code></td><td>人员负载「级别」列</td><td>el-tag（icon + 文案）</td><td>与团队同一套阈值语义（占比 110% ⇔ 缺口 10%）</td></tr>
+        <tr><td><code>overloadedCount</code> / <code>idleCount</code></td><td>人员负载工具条</td><td>el-tag</td><td>「超载 N 人」「无排期 N 人」</td></tr>
+        <tr><td><code>months</code></td><td>趋势页期限段</td><td>el-radio-group（button 形态）</td><td>1~12；页面只给 3 / 6 / 12 三个常用值，不做自由输入</td></tr>
+        <tr><td><code>endMonth</code></td><td>趋势页「截止月」</td><td>el-date-picker type=month</td><td><code>yyyy-MM</code>；不选则由服务端取当前月，页面不补默认值</td></tr>
+        <tr><td><code>items[].month</code></td><td>趋势图类目轴 + 明细首列</td><td>文本</td><td>升序、长度严格等于 <code>months</code>，前端不补空月</td></tr>
+        <tr><td><code>items[].workdayCount</code></td><td>趋势明细「工作日」列</td><td>数字列</td><td>逐月不同，直接展示；前端不数日历</td></tr>
+        <tr><td><code>items[]</code> 的五值 + 级别</td><td>趋势柱（两值）+ 明细四列 + 级别标签</td><td>CSS 柱 / 数字列 / el-tag</td><td>月份分布只「按月计数」，不做工作量合计（口径见第 4 节说明）</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      图标取自 <code>icons.json</code> 的 inline SVG：<code>task</code> / <code>capacity</code> / <code>alert</code> / <code>dashboard</code>（数字卡），
+      <code>alert</code> / <code>clock</code> / <code>check</code>（级别标签），<code>lock</code>（无权限）。稿里不手画图标。
+    </p>
+  </section>
+
+  <!-- ============ 7. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>7. 验收勾选（ui.md §16 逐项自查）</h2>
+      <span class="hint">评审逐条对照</span>
+    </div>
+    <ul class="check">
+      <li>颜色/字号/间距/圆角全部取 token；图第二条系列取 §2.5 的 <code>series-2</code>，未自造蓝</li>
+      <li>每屏 1 个主操作：总览页只有「重新核算」；人员负载的「导出」是次要按钮（次级样式）</li>
+      <li>状态不只用颜色：缺口带 <code>+</code>/<code>−</code> 符号，级别带 icon + 文案，预警条有完整句子</li>
+      <li>数字卡四卡等分整行，左右边界与下方面板重合（沿用 §7.4 数据卡片规范）</li>
+      <li>异步三态齐备：加载（骨架/局部遮罩）、成功（数字刷新 + 时间戳）、失败（原因 + 重试）</li>
+      <li>图表有数据表视图：明细表即数据表，满足 §12.2「图表必须提供数据表」</li>
+      <li>对比条容器带 <code>role="img"</code> + <code>aria-label</code>，读屏可获知两个数值</li>
+      <li>空态不用「暂无数据」：写「该区间没有排期任务」并给出下一步入口</li>
+      <li><code>gapRatio=null</code> 显示「—」而非「0%」，无兜底当 0</li>
+      <li>字段名与 api-contract 一致（<code>workload</code> / <code>gapRatio</code> / <code>loadRatio</code>，未自行起名）</li>
+      <li>趋势页不做跨月合计：缺口率分母逐月不同，相加无业务含义；要看整段回产能总览选区间</li>
+      <li>趋势柱只用两个数据色，级别由标签与文字承载，不给超载月柱染红（一根柱不表达两个意思）</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

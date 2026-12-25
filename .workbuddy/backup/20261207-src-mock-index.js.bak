@@ -1,0 +1,219 @@
+/**
+ * 本地 mock 适配器（ADR-007）：无后端时按真实契约返回 {code,msg,data} 信封。
+ * 仅在 API_MODE !== 'api' 时挂载，生产构建固定走真实后端。
+ */
+import { CODE_DUPLICATE, CODE_REFERENCED, CODE_SUCCESS, CODE_UNAUTHORIZED, ROLE_MANAGER } from '@/constants';
+
+// 与 database/seeds 对齐的 10 条人员种子，hasTask 表示已有任务关联（删除应被拒 1006）
+let persons = [
+  { personId: '1900000000000000001', personName: '张伟', personType: 1, status: 1, capacityFlag: 1, remark: '默认负责人', updatedAt: '2026-01-05 09:00:00', hasTask: true },
+  { personId: '1900000000000000002', personName: '李娜', personType: 1, status: 1, capacityFlag: 1, remark: '多任务参与人', updatedAt: '2026-01-05 09:01:00', hasTask: false },
+  { personId: '1900000000000000003', personName: '王芳', personType: 1, status: 1, capacityFlag: 0, remark: '在岗但不计产能', updatedAt: '2026-01-05 09:02:00', hasTask: false },
+  { personId: '1900000000000000004', personName: '赵敏', personType: 1, status: 2, capacityFlag: 1, remark: '已离场', updatedAt: '2026-02-10 18:00:00', hasTask: true },
+  { personId: '1900000000000000005', personName: '孙磊', personType: 2, status: 1, capacityFlag: 1, remark: '外援', updatedAt: '2026-01-05 09:04:00', hasTask: false },
+  { personId: '1900000000000000006', personName: '周杰', personType: 2, status: 1, capacityFlag: 1, remark: '外援', updatedAt: '2026-01-05 09:05:00', hasTask: false },
+  { personId: '1900000000000000007', personName: '吴强', personType: 1, status: 1, capacityFlag: 1, remark: '', updatedAt: '2026-01-05 09:06:00', hasTask: false },
+  { personId: '1900000000000000008', personName: '陈静', personType: 1, status: 1, capacityFlag: 1, remark: '', updatedAt: '2026-01-05 09:07:00', hasTask: false },
+  { personId: '1900000000000000009', personName: '刘洋', personType: 2, status: 1, capacityFlag: 1, remark: '', updatedAt: '2026-01-05 09:08:00', hasTask: false },
+  { personId: '1900000000000000010', personName: '徐涛', personType: 2, status: 1, capacityFlag: 1, remark: '', updatedAt: '2026-01-05 09:09:00', hasTask: false }
+];
+
+const WHITE_LIST = ['/udp-aplt/team/auth/login', '/udp-aplt/team/person/list'];
+
+/**
+ * 生成当前时间字符串，格式与后端一致
+ * @returns {String} yyyy-MM-dd HH:mm:ss
+ */
+function now() {
+  const d = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' '
+    + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+/**
+ * 解析模拟令牌中的角色，用于权限判定
+ * @param {String} token 令牌
+ * @returns {Object} { userId, role, personId }
+ */
+function parseToken(token) {
+  if (!token) {
+    return null;
+  }
+  try {
+    return JSON.parse(decodeURIComponent(escape(window.atob(token))));
+  } catch (e) {
+    return null;
+  }
+}
+
+function toVO(person) {
+  return {
+    personId: person.personId,
+    personName: person.personName,
+    personType: person.personType,
+    personTypeDesc: person.personType === 1 ? '自有' : '外援',
+    status: person.status,
+    statusDesc: person.status === 1 ? '在岗' : '离场',
+    capacityFlag: person.capacityFlag,
+    remark: person.remark || null,
+    updatedAt: person.updatedAt
+  };
+}
+
+function stats() {
+  const onDuty = persons.filter(p => p.status === 1);
+  return {
+    activeOwnCount: onDuty.filter(p => p.personType === 1).length,
+    activeOutsourceCount: onDuty.filter(p => p.personType === 2).length,
+    capacityCount: onDuty.filter(p => p.capacityFlag === 1).length
+  };
+}
+
+function listHandler(body) {
+  const pageNo = body.pageNo || 1;
+  const pageSize = body.pageSize || 20;
+  let rows = persons.slice();
+  if (body.personType) {
+    rows = rows.filter(p => p.personType === body.personType);
+  }
+  if (body.status) {
+    rows = rows.filter(p => p.status === body.status);
+  }
+  if (body.keyword) {
+    rows = rows.filter(p => p.personName.indexOf(body.keyword.trim()) !== -1);
+  }
+  const sortBy = body.sortBy || 'createdAt';
+  const desc = (body.sortOrder || 'desc') === 'desc';
+  rows.sort((a, b) => {
+    const keyMap = { personName: 'personName', personType: 'personType', status: 'status', createdAt: 'updatedAt' };
+    const key = keyMap[sortBy] || 'updatedAt';
+    const av = a[key];
+    const bv = b[key];
+    if (av === bv) {
+      return a.personId < b.personId ? -1 : 1;
+    }
+    return (av > bv ? 1 : -1) * (desc ? -1 : 1);
+  });
+  return {
+    list: rows.slice((pageNo - 1) * pageSize, pageNo * pageSize).map(toVO),
+    total: rows.length,
+    pageNo: pageNo,
+    pageSize: pageSize
+  };
+}
+
+function createHandler(body) {
+  const name = (body.personName || '').trim();
+  if (!name) {
+    return { code: 1001, msg: '人员姓名不能为空', data: null };
+  }
+  if (persons.some(p => p.personName === name)) {
+    return { code: CODE_DUPLICATE, msg: '人员姓名已存在', data: null };
+  }
+  const person = {
+    personId: '19' + String(Date.now()) + String(Math.floor(Math.random() * 100)),
+    personName: name,
+    personType: body.personType,
+    status: body.status || 1,
+    capacityFlag: body.capacityFlag === undefined ? 1 : body.capacityFlag,
+    remark: body.remark || '',
+    updatedAt: now(),
+    hasTask: false
+  };
+  persons.unshift(person);
+  return { code: CODE_SUCCESS, msg: '操作成功！', data: toVO(person) };
+}
+
+function updateHandler(body) {
+  const target = persons.find(p => p.personId === body.personId);
+  if (!target) {
+    return { code: 1005, msg: '人员不存在，请刷新', data: null };
+  }
+  const name = (body.personName || '').trim();
+  if (persons.some(p => p.personId !== body.personId && p.personName === name)) {
+    return { code: CODE_DUPLICATE, msg: '人员姓名已存在', data: null };
+  }
+  target.personName = name;
+  target.personType = body.personType;
+  target.status = body.status;
+  target.capacityFlag = body.capacityFlag;
+  target.remark = body.remark || '';
+  target.updatedAt = now();
+  return { code: CODE_SUCCESS, msg: '操作成功！', data: toVO(target) };
+}
+
+function deleteHandler(body) {
+  const index = persons.findIndex(p => p.personId === body.personId);
+  if (index === -1) {
+    // 幂等：目标不存在仍返回成功
+    return { code: CODE_SUCCESS, msg: '操作成功！', data: null };
+  }
+  if (persons[index].hasTask) {
+    return { code: CODE_REFERENCED, msg: '该人员存在关联任务，不可删除，请置为「离场」', data: null };
+  }
+  persons.splice(index, 1);
+  return { code: CODE_SUCCESS, msg: '操作成功！', data: null };
+}
+
+/**
+ * axios 自定义适配器：按路径分发到对应 mock 处理器
+ * @param {Object} config axios 配置
+ * @returns {Promise} 标准响应对象
+ */
+export default function mockAdapter(config) {
+  const url = (config.url || '').split('?')[0];
+  const body = config.data ? JSON.parse(config.data) : {};
+  const tokenInfo = parseToken(config.headers ? config.headers.token : null);
+
+  let envelope;
+  if (url.indexOf('/udp-aplt/team/auth/login') !== -1) {
+    const role = body.role;
+    if (['manager', 'member', 'viewer'].indexOf(role) === -1) {
+      envelope = { code: 1001, msg: '角色不合法', data: null };
+    } else if (role === 'member' && !body.personId) {
+      envelope = { code: 1001, msg: '成员登录必须选择人员身份', data: null };
+    } else {
+      const personId = role === 'member' ? body.personId : null;
+      const payload = { userId: role === 'member' ? personId : role, role: role, personId: personId };
+      envelope = {
+        code: CODE_SUCCESS,
+        msg: '操作成功！',
+        data: Object.assign({ token: window.btoa(unescape(encodeURIComponent(JSON.stringify(payload)))) }, payload)
+      };
+    }
+  } else if (WHITE_LIST.indexOf(url) === -1 && !tokenInfo) {
+    // 与后端一致：非白名单缺少令牌返回 1009
+    envelope = { code: CODE_UNAUTHORIZED, msg: '登录态失效，请重新登录', data: null };
+  } else if (url.indexOf('/udp-aplt/team/person/list') !== -1) {
+    envelope = { code: CODE_SUCCESS, msg: '操作成功！', data: listHandler(body) };
+  } else if (url.indexOf('/udp-aplt/team/person/stats') !== -1) {
+    envelope = { code: CODE_SUCCESS, msg: '操作成功！', data: stats() };
+  } else if (['/udp-aplt/team/person/create', '/udp-aplt/team/person/update', '/udp-aplt/team/person/delete'].indexOf(url) !== -1) {
+    if (tokenInfo.role !== ROLE_MANAGER) {
+      envelope = { code: 1003, msg: '当前角色无权限', data: null };
+    } else if (url.indexOf('/create') !== -1) {
+      envelope = createHandler(body);
+    } else if (url.indexOf('/update') !== -1) {
+      envelope = updateHandler(body);
+    } else {
+      envelope = deleteHandler(body);
+    }
+  } else {
+    envelope = { code: 1005, msg: '接口不存在：' + url, data: null };
+  }
+
+  // 模拟网络时延，便于观察 loading 态
+  return new Promise(resolve => {
+    window.setTimeout(() => {
+      resolve({
+        data: envelope,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: config,
+        request: {}
+      });
+    }, 120);
+  });
+}

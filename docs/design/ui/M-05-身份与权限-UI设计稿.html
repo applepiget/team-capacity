@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-05 身份与权限 UI 设计稿 v1.1</title>
+<!--
+  模块：M-05 身份与权限（登录子集 + 账号管理删除与角色清空）
+  用途：S4 界面化的静态交付物，编码前评审基线；同时作为前端实现的视觉对照。
+  v1.1（2026-12-25）：新增第 8 节「账号管理 · 删除账号与角色清空」，关联方案
+                     docs/design/M-05-账号删除与角色清空-变更设计方案.md（v0.1），
+                     实现对照 views/account/AccountList.vue、api/userApi.js。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+    3) 覆盖：默认态、空态、错误态、加载态、无权限态。
+    4) 字段名与 api-contract 一致，示例数据用业务真实术语。
+    5) 不做真实交互，状态用静态分区演示。
+  取值说明：主色按 Q-008（2026-12-07 已确认）取 ui.md §2 的
+            #D21F3E / #B01A34 / #8E152A，与前端 tokens.css 完全一致，无待确认项。
+  实现对照：frontend/team-capacity/src/views/login/Login.vue
+            frontend/team-capacity/src/views/Layout.vue
+            frontend/team-capacity/src/components/AppNav.vue
+            frontend/team-capacity/src/views/common/ModulePlaceholder.vue
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2；Q-008 已确认 #D21F3E 系，禁止在此自造红） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --font-num: "Inter", "Roboto Mono", ui-monospace, monospace;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    /* ---------- 布局（ui.md §5.2） ---------- */
+    --header-height: 56px;
+    --aside-width: 240px;
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+  a { color: var(--color-primary-600); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  /* ---------- 稿件外层（区段容器） ---------- */
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0;
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 按钮（el-button 映射） ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 32px; padding: 0 var(--space-4);
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0);
+    color: var(--color-neutral-700);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary {
+    background: var(--color-primary-500);
+    border-color: var(--color-primary-500);
+    color: var(--color-neutral-0);
+  }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-primary:active { background: var(--color-primary-700); border-color: var(--color-primary-700); }
+  .btn-block { width: 100%; }
+  .btn-danger { color: var(--color-danger); border-color: var(--color-danger-border); }
+  .btn-danger:hover { background: var(--color-danger-bg); border-color: var(--color-danger); }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+  /* ---------- 表单控件 ---------- */
+  .field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .field > label { font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--color-neutral-600); }
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);   /* ≥3:1，不用 neutral-200 */
+    border-radius: var(--radius-md);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+  .input:focus-visible, .select:focus-visible {
+    outline: none; border-color: var(--color-primary-600); box-shadow: var(--shadow-focus);
+  }
+  .input.is-error { border-color: var(--color-danger); }
+  .err { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-danger); }
+  .req::after { content: " *"; color: var(--color-danger); }
+  .hint { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+
+  /* 表单行：左标签右控件（对应 el-form label-width="90px"） */
+  .form-row { display: flex; align-items: flex-start; gap: 0; margin-bottom: var(--space-5); }
+  /* 标签行高 = 控件高度（ui.md §11.1），两侧等高即垂直居中，不用 padding-top 凑 */
+  .form-row > .rlabel {
+    flex: 0 0 90px;
+    font-size: var(--text-body); line-height: 32px; color: var(--color-neutral-600);
+    text-align: right; padding-right: var(--space-3);
+  }
+  /* 与代码一致：控件区行高同为 32px，单选组等行内控件才能和标签对齐 */
+  .form-row > .rcontrol { flex: 1 1 auto; min-width: 0; line-height: 32px; }
+
+  /* 单选组（el-radio-group） */
+  .radio-group { display: flex; align-items: center; gap: var(--space-4); height: 32px; }
+  .radio { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-body); color: var(--color-neutral-700); }
+  .radio i {
+    width: 14px; height: 14px; border-radius: var(--radius-full);
+    border: 1px solid var(--color-neutral-400); background: var(--color-neutral-0);
+    display: inline-block; position: relative;
+  }
+  .radio.on i { border-color: var(--color-primary-500); }
+  .radio.on i::after {
+    content: ""; position: absolute; inset: 3px;
+    border-radius: var(--radius-full); background: var(--color-primary-500);
+  }
+  .radio.on { color: var(--color-neutral-900); }
+
+  /* ---------- 卡片 ---------- */
+  .card {
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .card-body { padding: var(--space-6); }
+  .section-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-800);
+  }
+
+  /* ---------- 组件标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2);
+    height: 18px; line-height: 18px; font-size: 11px;
+    color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle; font-weight: 400;
+  }
+  .note { font-size: var(--text-caption); line-height: 1.7; color: var(--color-neutral-500); }
+  .note code { padding: 1px var(--space-1); font-family: var(--font-num); background: var(--color-neutral-100); border-radius: var(--radius-xs); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    padding: var(--space-3) var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-neutral-200);
+    color: var(--color-neutral-700);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+
+  /* ---------- 标签 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); border-radius: var(--radius-xs);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+  }
+  .tag-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .tag-warn { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 168px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25);
+    text-align: center; font-size: var(--text-sm); line-height: var(--lh-sm);
+    color: var(--color-neutral-500);
+  }
+  .state-box .icon { font-size: 24px; line-height: 1; color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-700); }
+  .state-box .anno { margin-left: 0; }
+  .skeleton-line {
+    height: 12px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-200) 50%, var(--color-neutral-100) 75%);
+  }
+
+  /* ---------- 登录页 ---------- */
+  .login-stage {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 520px; padding: var(--space-8);
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--color-neutral-50) 0%, var(--color-primary-50) 100%);
+  }
+  .login-card {
+    width: 460px; padding: var(--space-8) var(--space-8) var(--space-5);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .login-title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-h2); line-height: var(--lh-h2); font-weight: 600;
+    text-align: center; color: var(--color-neutral-900);
+  }
+  .login-subtitle {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-sm); line-height: var(--lh-sm);
+    text-align: center; color: var(--color-neutral-500);
+  }
+  /* 提交按钮行：不嵌在表单行里（表单行有 90px 标签缩进，按钮会被整体右移），
+     直接撑满卡片内容宽，左右留白对称 */
+  .submit-row { margin-bottom: var(--space-1); }
+  .login-footer {
+    margin-top: var(--space-4);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    text-align: center; color: var(--color-neutral-500);
+  }
+  .login-tip {
+    margin-top: var(--space-1);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-warning);
+  }
+
+  /* ---------- 框架骨架（Layout） ---------- */
+  .frame {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    overflow: hidden; background: var(--color-neutral-0);
+  }
+  .frame-header {
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--header-height); padding: 0 var(--space-6);
+    background: var(--color-neutral-0);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .frame-brand {
+    font-size: var(--text-h4); font-weight: 600; color: var(--color-neutral-900);
+  }
+  .frame-user { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .frame-name { font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: 500; color: var(--color-neutral-800); }
+  .frame-divider { width: 1px; height: var(--space-4); background: var(--color-neutral-200); }
+  /* 退出登录：高 32px 保证最小点击区（ui.md §7.1），hover 用中性底不抢主色 */
+  .frame-logout {
+    display: inline-flex; align-items: center;
+    height: 32px; padding: 0 var(--space-3);
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+    border-radius: var(--radius-md);
+  }
+  .frame-logout:hover { color: var(--color-neutral-800); background: var(--color-neutral-100); }
+  .role-tag {
+    height: 22px; padding: 0 var(--space-2); display: inline-flex; align-items: center;
+    font-size: var(--text-caption); border-radius: var(--radius-xs);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+  }
+  .frame-body { display: flex; min-height: 320px; }
+  .frame-aside {
+    flex: 0 0 var(--aside-width); padding: var(--space-3) 0;
+    background: var(--color-neutral-50);
+    border-right: 1px solid var(--color-neutral-200);
+  }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 44px; padding: 0 var(--space-4);
+    font-size: var(--text-body); color: var(--color-neutral-700);
+    border-left: 3px solid transparent;
+  }
+  .nav-item.on {
+    background: var(--color-primary-50);
+    border-left-color: var(--color-primary-500);
+    color: var(--color-primary-600); font-weight: 500;
+  }
+  .nav-item .disabled { color: var(--color-neutral-400); }
+  .badge-mini {
+    font-size: 11px; line-height: 16px; padding: 0 var(--space-1);
+    border-radius: var(--radius-xs);
+    background: var(--color-warning-bg); color: var(--color-warning);
+    border: 1px solid var(--color-warning-border);
+  }
+  .frame-main { flex: 1 1 auto; padding: var(--content-padding); background: var(--color-neutral-0); }
+
+  /* ---------- 占位页（ModulePlaceholder） ---------- */
+  .mp-wrap { display: flex; align-items: flex-start; justify-content: center; padding: var(--space-12) var(--space-4); }
+  .mp-card {
+    width: 100%; max-width: 560px; padding: var(--space-6);
+    border: 1px dashed var(--color-neutral-300);
+    border-radius: var(--radius-md);
+    background: var(--color-neutral-25);
+  }
+  .mp-title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-800);
+  }
+  .mp-summary { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: 1.7; color: var(--color-neutral-600); }
+  .mp-meta { margin: 0; font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); }
+  .mp-meta code { padding: 1px var(--space-1); font-family: var(--font-num); background: var(--color-neutral-100); border-radius: var(--radius-xs); }
+  .mp-badge {
+    display: inline-block; margin-left: var(--space-2); padding: 1px var(--space-2);
+    font-size: var(--text-caption); line-height: var(--lh-caption); font-weight: 400;
+    color: var(--color-warning); background: var(--color-warning-bg);
+    border: 1px solid var(--color-warning-border); border-radius: var(--radius-xs);
+    vertical-align: middle;
+  }
+
+  /* 两个方案并排比较 */
+  .side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .demo-label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-05 身份与权限 UI 设计稿</b>　版本 v1.1　状态：v0.1 变更方案同批评审中　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-05-身份与权限-设计方案.md（v0.2）、docs/design/M-05-账号删除与角色清空-变更设计方案.md（v0.1）　
+  关联契约：API-05-001 login、POST /udp-aplt/team/user/delete、POST /udp-aplt/team/user/updateRoles　
+  覆盖页面：登录页 / 框架骨架（顶栏+侧栏）/ 模块占位页 / 无权限表现 / 账号管理（删除与角色清空）
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 页面清单 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">评审先对范围，再看细节</span>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr><th style="width:180px">页面 / 区块</th><th style="width:150px">路由</th><th style="width:150px">可见角色</th><th style="width:190px">数据来源</th><th>状态覆盖</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="cell-strong">登录页</td><td><code>/login</code></td><td>未登录（全部）</td><td>API-05-001 login<br>API-01-002 person/list</td><td>默认·空（无在岗人员）·错误·加载</td></tr>
+            <tr><td class="cell-strong">框架骨架</td><td>全局</td><td>已登录</td><td>前端 store（role / personName）</td><td>系统管理员·团队成员·只读 三种菜单差异</td></tr>
+            <tr><td class="cell-strong">模块占位页</td><td>各未开发模块</td><td>已登录</td><td>路由 meta（title / summary / badge）</td><td>待开发态</td></tr>
+            <tr><td class="cell-strong">无权限表现</td><td>全局</td><td>非授权角色</td><td>前端路由守卫 + 按钮级判断</td><td>菜单不渲染·重定向·按钮隐藏</td></tr>
+            <tr><td class="cell-strong">账号管理（v1.1 新增）</td><td><code>/account</code></td><td>拥有 <code>account:manage</code></td><td><code>/user/list</code> <code>/user/stats</code> <code>/user/delete</code> <code>/user/updateRoles</code> <code>/user/bindPerson</code></td><td>默认·空·错误·加载·无权限（第 8 节）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1. 登录页默认态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 登录页 · 系统管理员默认态</h2>
+      <span class="hint">角色选择式登录，无口令（ADR-008）</span>
+    </div>
+
+    <div class="login-stage">
+      <div class="login-card">
+        <h1 class="login-title">团队开发任务与产能管理系统</h1>
+        <p class="login-subtitle">选择身份进入，无需口令</p>
+
+        <div class="form-row">
+          <div class="rlabel req">登录身份</div>
+          <div class="rcontrol">
+            <div class="radio-group">
+              <span class="radio on"><i></i>系统管理员</span>
+              <span class="radio"><i></i>团队成员</span>
+              <span class="radio"><i></i>只读用户</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button class="btn btn-primary btn-block">进入系统</button>
+        </div>
+
+        <div class="login-footer">当前为角色选择式登录，权限范围由所选角色决定</div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      组件映射：<code>el-form</code> + <code>el-radio-group</code> + <code>el-button</code>。
+      背景为 <code>neutral-50 → primary-50</code> 135° 渐变，主色仅作为极浅氛围出现，
+      不铺大面积品牌红（ui.md §2.6 的 60-30-10 配比）。卡片 460px 宽、<code>radius-lg</code> + <code>shadow-lg</code>。
+      <br />
+      提交按钮<b>不放进</b> <code>el-form-item</code>：表单设了 <code>label-width: 90px</code>，每个表单项内容区都会预留
+      90px 左缩进，按钮放进去会被整体右移——左边空 90px、右边贴边，视觉上不居中。
+      移出表单后按钮撑满卡片内容宽，左右留白对称，同时也是登录页唯一的主操作。
+    </p>
+  </section>
+
+  <!-- ============ 2. 登录页 · 团队成员态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 登录页 · 团队成员态（含姓名下拉）</h2>
+      <span class="hint">切换角色后条件显示</span>
+    </div>
+
+    <div class="side-by-side">
+      <div>
+        <p class="demo-label">2.1 已加载在岗人员（可搜索）</p>
+        <div class="card">
+          <div class="card-body" style="padding:var(--space-6)">
+            <div class="form-row">
+              <div class="rlabel req">登录身份</div>
+              <div class="rcontrol">
+                <div class="radio-group">
+                  <span class="radio"><i></i>系统管理员</span>
+                  <span class="radio on"><i></i>团队成员</span>
+                  <span class="radio"><i></i>只读用户</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="rlabel req">成员姓名</div>
+              <div class="rcontrol">
+                <select class="select" style="width:100%">
+                  <option>李静</option><option>王磊</option><option>陈晓</option>
+                </select>
+                <div class="hint" style="margin-top:var(--space-1)">支持输入姓名首字筛选；仅列在岗人员</div>
+              </div>
+            </div>
+            <div class="submit-row">
+              <button class="btn btn-primary btn-block">进入系统</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-label">2.2 校验失败（未选姓名）</p>
+        <div class="card">
+          <div class="card-body" style="padding:var(--space-6)">
+            <div class="form-row">
+              <div class="rlabel req">登录身份</div>
+              <div class="rcontrol">
+                <div class="radio-group">
+                  <span class="radio"><i></i>系统管理员</span>
+                  <span class="radio on"><i></i>团队成员</span>
+                  <span class="radio"><i></i>只读用户</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="rlabel req">成员姓名</div>
+              <div class="rcontrol">
+                <select class="select is-error" style="width:100%"><option>请选择本人</option></select>
+                <span class="err" style="display:block;margin-top:var(--space-1)">请选择本人姓名</span>
+              </div>
+            </div>
+            <div class="submit-row">
+              <button class="btn btn-primary btn-block">进入系统</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      错误提示紧贴控件下方，红框 + 文案双编码（不只靠颜色，ui.md §8 无障碍要求）。
+      校验失败时不发起请求，焦点落在首个错误项。
+    </p>
+  </section>
+
+  <!-- ============ 3. 登录页四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 登录页状态稿：空 / 错误 / 加载 / 跳转</h2>
+      <span class="hint">缺一不合格</span>
+    </div>
+    <div class="states">
+      <div class="state-box">
+        <div class="icon">▢</div>
+        <strong>暂无可选人员</strong>
+        <div>暂无在岗人员，请先由系统管理员在人员管理中添加。</div>
+        <span class="anno">空态 · 阻断进入，不展示空下拉</span>
+      </div>
+      <div class="state-box">
+        <div class="icon" style="color:var(--color-danger)">!</div>
+        <strong>登录失败</strong>
+        <div>身份无效或人员已离场，请重新选择。</div>
+        <span class="anno">错误态 · 文案 = 原因 + 下一步</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">◌</div>
+        <strong>正在加载人员…</strong>
+        <div style="width:70%;display:flex;flex-direction:column;gap:var(--space-2)">
+          <span class="skeleton-line" style="width:100%"></span>
+          <span class="skeleton-line" style="width:64%"></span>
+        </div>
+        <span class="anno">加载态 · 下拉 loading，按钮不变灰</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">↪</div>
+        <strong>令牌失效，已返回登录</strong>
+        <div>登录状态已过期，请重新选择身份进入。</div>
+        <span class="anno">1009 分支 · 带 redirect 回跳原页面</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. 框架骨架 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 框架骨架 · 三角色菜单差异</h2>
+      <span class="hint">顶栏白底 + 侧栏 240px</span>
+    </div>
+
+    <p class="demo-label">4.1 系统管理员（manager）：7 个模块全可见，未开发模块带「待开发」徽标</p>
+    <div class="frame">
+      <div class="frame-header">
+        <div class="frame-brand">团队开发任务与产能管理</div>
+        <div class="frame-user"><span class="role-tag">系统管理员</span><span class="frame-divider"></span><span class="frame-logout">退出登录</span></div>
+      </div>
+      <div class="frame-body">
+        <div class="frame-aside">
+          <div class="nav-item"><span>人员管理</span></div>
+          <div class="nav-item on"><span>任务管理</span></div>
+          <div class="nav-item"><span>产能核算</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>工时记录</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>统计报表</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>权限管理</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>系统设置</span><span class="badge-mini">待开发</span></div>
+        </div>
+        <div class="frame-main">
+          <div class="note">内容区：<code>padding: 24px</code>，页面标题用 <code>--text-h3</code>，卡片 <code>radius-lg</code> + <code>neutral-200</code> 边框。</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="demo-label" style="margin-top:var(--space-6)">4.2 团队成员（member）：无「权限管理 / 系统设置」，其余只读</p>
+    <div class="frame">
+      <div class="frame-header">
+        <div class="frame-brand">团队开发任务与产能管理</div>
+        <div class="frame-user"><span class="frame-name">李静</span><span class="role-tag">团队成员</span><span class="frame-divider"></span><span class="frame-logout">退出登录</span></div>
+      </div>
+      <div class="frame-body">
+        <div class="frame-aside">
+          <div class="nav-item"><span>人员管理</span></div>
+          <div class="nav-item on"><span>任务管理</span></div>
+          <div class="nav-item"><span>产能核算</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>工时记录</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>统计报表</span><span class="badge-mini">待开发</span></div>
+        </div>
+        <div class="frame-main">
+          <div class="note">菜单项由 <code>router/menu.js</code> 按角色过滤；前端隐藏 ≠ 有权，服务端仍二次校验（ADR-008）。</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="demo-label" style="margin-top:var(--space-6)">4.3 只读用户（viewer）：仅查看，列表页不出现任何写操作按钮</p>
+    <div class="frame">
+      <div class="frame-header">
+        <div class="frame-brand">团队开发任务与产能管理</div>
+        <div class="frame-user"><span class="role-tag">只读用户</span><span class="frame-divider"></span><span class="frame-logout">退出登录</span></div>
+      </div>
+      <div class="frame-body">
+        <div class="frame-aside">
+          <div class="nav-item"><span>人员管理</span></div>
+          <div class="nav-item on"><span>任务管理</span></div>
+          <div class="nav-item"><span>产能核算</span><span class="badge-mini">待开发</span></div>
+          <div class="nav-item"><span>统计报表</span><span class="badge-mini">待开发</span></div>
+        </div>
+        <div class="frame-main">
+          <div class="note">写操作按钮级隐藏：新增 / 编辑 / 删除 / 流转 / 改工作量全部不渲染，而非 disabled。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-4)">
+      <div class="card-body">
+        <div class="section-title">顶栏右侧的构成规则</div>
+        <table>
+          <thead>
+            <tr><th style="width:150px">元素</th><th style="width:170px">出现条件</th><th>取值</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">姓名</td>
+              <td>仅 <code>role = member</code></td>
+              <td>13px / 500 / <code>neutral-800</code>。系统管理员与只读用户没有 personName，<b>整段不渲染</b>——留空 span 会让 <code>gap: 12px</code> 变成一段莫名留白</td>
+            </tr>
+            <tr>
+              <td class="cell-strong">角色标签</td>
+              <td>始终</td>
+              <td>高 22px、<code>radius-xs</code>、<code>neutral-100</code> 底 + <code>neutral-600</code> 字（ui.md §7.8 Tag）</td>
+            </tr>
+            <tr>
+              <td class="cell-strong">竖分隔线</td>
+              <td>始终</td>
+              <td>1px <code>neutral-200</code>，高 16px，把「身份信息」与「操作」分成两组</td>
+            </tr>
+            <tr>
+              <td class="cell-strong">退出登录</td>
+              <td>始终</td>
+              <td>文字按钮，但点击区补足 <b>32px 高</b>（ui.md §7.1 最小点击区）；hover 用 <code>neutral-100</code> 底而非主色底——退出是次要操作，不抢主色</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">
+          2.4.11 的图标集里没有 <code>el-icon-switch-button</code>，所以不给退出登录配图标，
+          避免塞一个语义不对的符号（<code>close</code> 是「取消」不是「退出会话」）。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. 模块占位页 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 模块占位页 · 待开发态</h2>
+      <span class="hint">文案全部来自路由 meta，新增模块无需建空页</span>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="mp-wrap">
+          <div class="mp-card">
+            <p class="mp-title">产能核算<span class="mp-badge">待开发</span></p>
+            <p class="mp-summary">按月核算人员可用产能与任务负载，输出负载率与超载预警。</p>
+            <p class="mp-meta">路由 <code>/capacity</code><span style="margin:0 var(--space-2)">·</span>状态 待开发</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      占位页刻意不用主色、不用「暂无数据」措辞：虚线卡片 + 警告徽标表达「尚未实现」，
+      与「实现了但没有数据」的空态在视觉上必须可区分（ui.md §6.3 状态语义）。
+    </p>
+  </section>
+
+  <!-- ============ 6. 无权限拦截 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 无权限时用户看到什么</h2>
+      <span class="hint">不做独立 403 页，靠三层收敛</span>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr><th style="width:170px">层次</th><th style="width:230px">表现</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">菜单</td>
+              <td>无权模块的菜单项不渲染</td>
+              <td>由 <code>router/menu.js</code> 按角色过滤，用户看不到进不去的入口</td>
+            </tr>
+            <tr>
+              <td class="cell-strong">路由</td>
+              <td>直接重定向到本角色落地页</td>
+              <td>
+                <code>permission.js</code> 命中 <code>meta.roles</code> 不匹配时 <code>next({ path: home })</code>；
+                <code>home</code> 由 <code>firstAccessiblePath(menuTree, role)</code> 计算，不写死。
+                落地页自身无权限时放行并 <code>console.warn</code> 留痕，避免无限重定向。
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-strong">按钮</td>
+              <td>写操作按钮不渲染（不是置灰）</td>
+              <td>新增 / 编辑 / 删除 / 流转 / 改工作量按 <code>canManage</code> 与「是否本人参与」判断</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="states" style="margin-top:var(--space-4)">
+      <div class="state-box">
+        <div class="icon">↪</div>
+        <strong>被重定向到落地页</strong>
+        <div>只读用户点开「权限管理」的链接 → 直接落在其可访问的首个页面，不出现拦截页。</div>
+        <span class="anno">路由层 · 无独立 403 页</span>
+      </div>
+      <div class="state-box">
+        <div class="icon">🔒</div>
+        <strong>无写权限</strong>
+        <div>列表照常可读，工具栏不出现「新增人员」，操作列整列不渲染。</div>
+        <span class="anno">按钮层 · 隐藏而非置灰</span>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:var(--space-3)">
+      不单独做 403 页：本项目只有一个登录入口、角色在登录时确定，用户无法主动进入无权页面，
+      拦一个永远看不到的页面没有价值。前端隐藏只减少无效操作，服务端仍二次校验（ADR-008）。
+    </p>
+  </section>
+
+  <!-- ============ 7. 字段落点 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>7. 字段落点与组件映射</h2>
+      <span class="hint">每个字段的展示 / 可编辑 / 隐藏结论</span>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr><th style="width:180px">字段（api-contract）</th><th style="width:150px">落点</th><th style="width:130px">控件</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>role</code></td><td>登录页 · 可编辑</td><td>el-radio-group</td><td>必填；切换时清空 <code>personId</code>，避免残留误提交</td></tr>
+            <tr><td><code>personId</code></td><td>登录页 · 条件可编辑</td><td>el-select（filterable）</td><td>仅 <code>role = member</code> 时出现且必填</td></tr>
+            <tr><td><code>token</code></td><td>隐藏</td><td>—</td><td>写入 <code>localStorage.team_token</code>，界面不展示</td></tr>
+            <tr><td><code>personName</code></td><td>顶栏 · 只读展示</td><td>文本</td><td>登录接口不回姓名，由下拉项补全后存入 store</td></tr>
+            <tr><td><code>roleDesc</code></td><td>顶栏 · 只读展示</td><td>.role-tag</td><td>系统管理员 / 团队成员 / 只读用户</td></tr>
+            <tr><td>菜单树</td><td>侧栏 · 只读展示</td><td>AppNav</td><td>由角色过滤；未开发模块追加「待开发」徽标</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. 账号管理：删除账号与角色清空（v1.1 新增） ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>8. 账号管理 · 删除账号与角色清空</h2>
+      <span class="hint">v1.1 变更基线 · 关联方案 M-05-账号删除与角色清空-变更设计方案.md v0.1</span>
+    </div>
+
+    <h3 class="section-title">8.1 列表默认态（操作列新增「删除」，无角色行可观测）<span class="anno">el-table</span></h3>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>账号</th><th>绑定人员</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-strong">wanger<br><span class="hint">创建于 2026-12-25 10:12:00</span></td>
+              <td>王二</td>
+              <td><span class="tag">团队成员</span></td>
+              <td><span class="tag tag-ok">启用</span></td>
+              <td>2026-12-25 11:03:22</td>
+              <td>改角色　改绑定　重置密码　停用　<button class="btn btn-danger">删除</button><span class="anno">el-button type="danger"</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">admin<br><span class="hint">当前 · 创建于 2026-12-22 09:00:00</span></td>
+              <td>未绑定</td>
+              <td><span class="tag">系统管理员</span></td>
+              <td><span class="tag tag-ok">启用</span></td>
+              <td>2026-12-25 12:20:11</td>
+              <td>改角色　改绑定　重置密码　停用　<button class="btn btn-danger" disabled>删除</button><span class="anno">当前账号置灰</span></td>
+            </tr>
+            <tr>
+              <td class="cell-strong">lisi<br><span class="hint">创建于 2026-12-24 16:40:00</span></td>
+              <td>未绑定</td>
+              <td><span class="tag tag-warn">— 无角色</span></td>
+              <td><span class="tag tag-ok">启用</span></td>
+              <td>从未登录</td>
+              <td>改角色　改绑定　重置密码　停用　<button class="btn btn-danger">删除</button><span class="anno">空角色账号不可登录</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:var(--space-3)">
+          删除为物理删除，释放账号名与人员绑定；若删除后系统不再存在可管理账号，服务端拒绝并回滚（1001）。「改绑定」下拉清空即解绑，不要求换绑他人或分配角色。
+        </p>
+      </div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:var(--space-6)">8.2 删除账号二次确认弹窗（默认 / 提交中 / 失败）<span class="anno">el-dialog</span></h3>
+    <div class="states">
+      <div class="card"><div class="card-body">
+        <strong>默认态</strong><span class="anno">确认文案 = 动作 + 后果 + 不可恢复</span>
+        <p class="hint" style="margin-top:var(--space-3)">确认删除账号「wanger」？删除后该账号与角色关联将被永久移除，账号名与绑定人员「王二」释放，可用于重新建号。此操作不可恢复。</p>
+        <div style="margin-top:var(--space-4)"><button class="btn">取消</button> <button class="btn btn-danger">确认删除</button></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <strong>提交中 / 失败态</strong><span class="anno">确认按钮 loading；失败展示原因</span>
+        <p class="hint" style="margin-top:var(--space-3)">确认删除账号「admin」？……</p>
+        <p class="err" style="margin-top:var(--space-2)">不能删除当前登录账号</p>
+        <p class="err">至少保留一个同时拥有账号管理与角色权限管理权限的启用账号</p>
+        <div style="margin-top:var(--space-4)"><button class="btn">取消</button> <button class="btn btn-danger" disabled>确认删除</button></div>
+      </div></div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:var(--space-6)">8.3 修改角色弹窗 · 允许清空角色（校验与提交中态）<span class="anno">el-dialog</span></h3>
+    <div class="states">
+      <div class="card"><div class="card-body">
+        <strong>角色空选态</strong><span class="anno">el-select multiple，允许留空</span>
+        <div class="form-row">
+          <span class="rlabel">账号</span>
+          <span class="rcontrol"><code>lisi</code> <span class="hint">未绑定人员</span></span>
+        </div>
+        <div class="form-row">
+          <span class="rlabel">角色</span>
+          <span class="rcontrol"><span class="select" style="display:inline-block;width:100%;color:var(--color-neutral-400)">请选择角色（可清空）</span></span>
+        </div>
+        <p><span class="tag tag-warn">清空角色后该账号将无法登录，需重新分配角色或删除账号</span></p>
+        <div style="margin-top:var(--space-4)"><button class="btn">取消</button> <button class="btn btn-primary">确定</button></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <strong>成功 / 失败反馈</strong><span class="anno">异步三态：进行中 · 成功 · 失败</span>
+        <p class="hint" style="margin-top:var(--space-3)">成功：「角色已清空，该账号将无法登录；重新分配角色后恢复」，列表角色列显示「— 无角色」并刷新统计。</p>
+        <p class="err">失败：展示服务端 msg，例如「角色「xxx」已停用，不能分配」，弹窗保持打开，不刷新列表。</p>
+        <p class="hint">新建账号弹窗仍要求至少选择一个角色，保持创建即可用。</p>
+      </div></div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:var(--space-6)">8.4 页面四态与字段落点</h3>
+    <div class="states">
+      <div class="state-box"><div class="icon">◌</div><strong>空态</strong><div>暂无账号；引导新建账号或批量创建</div><span class="anno">table-empty</span></div>
+      <div class="state-box"><div class="icon">↻</div><strong>加载态</strong><div>表格局部 v-loading；删除确认按钮 loading</div><span class="anno">操作不消失</span></div>
+      <div class="state-box"><div class="icon">!</div><strong>错误态</strong><div>列表加载失败显示原因 + 重试；删除失败保留确认弹窗并提示原因</div><span class="anno">文案 = 原因 + 下一步</span></div>
+      <div class="state-box"><div class="icon">🔒</div><strong>无权限态</strong><div>无 <code>account:manage</code> 时不渲染账号菜单与「删除」按钮</div><span class="anno">按钮层隐藏</span></div>
+    </div>
+    <div class="card" style="margin-top:var(--space-4)">
+      <div class="card-body">
+        <table>
+          <thead><tr><th style="width:180px">字段（api-contract）</th><th style="width:150px">落点</th><th style="width:130px">控件</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>userId</code></td><td>行操作 · 隐藏</td><td>—</td><td>删除 / 改角色 / 改绑定共用定位键，不展示</td></tr>
+            <tr><td><code>roleIds</code></td><td>修改角色弹窗 · 可编辑</td><td>el-select multiple</td><td>允许 <code>[]</code>，清空后账号保留但不可登录；新建弹窗仍必填</td></tr>
+            <tr><td><code>personId</code></td><td>改绑定弹窗 · 可编辑</td><td>el-select（clearable）</td><td>留空即解绑，与角色校验互不影响</td></tr>
+            <tr><td><code>roles</code></td><td>列表 · 只读展示</td><td>role-chip</td><td>空数组展示「— 无角色」，不隐藏该账号行</td></tr>
+            <tr><td>delete 响应</td><td>列表与统计 · 刷新</td><td>toast</td><td><code>Result.ok()</code> 无 data；重新调用 <code>/user/list</code> 与 <code>/user/stats</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>9. 验收勾选（ui.md §16 自查）</h2>
+      <span class="hint">勾选后作为评审依据</span>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <thead><tr><th style="width:44px">✓</th><th>自查项</th><th style="width:220px">本稿结论</th></tr></thead>
+          <tbody>
+            <tr><td>☑</td><td>页面四态齐备（空 / 错误 / 加载 / 无权限）</td><td>第 3、6、8.4 节覆盖</td></tr>
+            <tr><td>☑</td><td>未出现 ui.md 之外的取值</td><td>全部走 :root token（含第 8 节）</td></tr>
+            <tr><td>☑</td><td>异步动作三态（进行中 / 成功 / 失败）与二次确认</td><td>第 8.2、8.3 节覆盖</td></tr>
+            <tr><td>☑</td><td>正文对比度 ≥ 4.5:1，边框控件 ≥ 3:1</td><td>输入框边框用 <code>neutral-400</code>，非 200</td></tr>
+            <tr><td>☑</td><td>焦点可见、仅键盘可完成登录</td><td>Tab → 单选 → 下拉 → 回车提交</td></tr>
+            <tr><td>☑</td><td>不依赖颜色单编码</td><td>错误为红框 + 文案；角色为文字标签</td></tr>
+            <tr><td>☑</td><td>只使用 element-ui 组件</td><td>表单 / 下拉 / 按钮 / 导航均映射到 el-*</td></tr>
+            <tr><td>□</td><td>主色最终值已确认（Q-008）</td><td>待确认，确认后改 <code>--color-primary-*</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

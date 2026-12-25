@@ -1,0 +1,23 @@
+package com.team.capacity.line.dto;
+
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 新增条线入参。
+ */
+@Data
+public class LineCreateDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 维度名称（1~30 字符） */
+    private String lineName;
+
+    /** 负责人人员 ID（可空=待分配） */
+    private String leaderPersonId;
+
+    /** 维度说明（选填，≤200 字符） */
+    private String description;
+}

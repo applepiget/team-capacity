@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  内网 Maven settings 模板
+
+  用法：
+    mvn -s deploy/intranet/settings-intranet.xml \
+        -f deploy/intranet/pom-intranet.xml clean package
+
+  需要把两处 CHANGE-ME 换成实际值：
+    1) <servers>/<server>/<url> 对应的 username / password（私服账号）
+    2) <mirrors>/<mirror>/<url>（私服地址）
+
+  说明：
+    - mirrorOf=* 会把所有仓库请求（含中央仓库与 pom 里的 intranet-repo）都转给私服，
+      所以 pom 里的 intranet.repo.url 占位值无需改（被 mirror 覆盖）
+    - 用 -s 指定本文件时，不再读取 ~/.m2/settings.xml；若私服需本地仓库路径、代理等，
+      把 ~/.m2/settings.xml 里的 <localRepository> / <proxies> 合并进来
+    - 不要提交真实的 username/password，构建完成后从工作区删除或加到 .gitignore
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <servers>
+        <server>
+            <id>intranet-repo</id>
+            <username>CHANGE-ME</username>
+            <password>CHANGE-ME</password>
+        </server>
+    </servers>
+
+    <mirrors>
+        <mirror>
+            <id>intranet-repo</id>
+            <name>Intranet Nexus</name>
+            <mirrorOf>*</mirrorOf>
+            <url>http://CHANGE-ME/nexus/content/groups/public</url>
+        </mirror>
+    </mirrors>
+</settings>

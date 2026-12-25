@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>〔模块名〕UI 设计稿 v0.1</title>
+<!--
+  用途：S4 界面化的静态交付物，编码前评审用。
+  用法：复制本文件为 docs/design/ui/<模块>-UI设计稿.html，替换〔〕占位内容。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接在浏览器打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见下方 :root）。
+    3) 必须覆盖：默认态、空态、错误态、加载态、无权限态，以及关键弹窗/抽屉。
+    4) 字段名与 api-contract 一致，示例数据用业务真实术语，禁止 lorem。
+    5) 不做真实交互，状态用静态分区或纯 CSS 演示。
+  取值说明：下方 token 取自 ui.md §2–§4；主色按 Q-008（2026-12-07 已确认）取 §2 的
+            #D21F3E / #B01A34 / #8E152A，全站唯一，改值只能走 ui.md 版本号。
+-->
+<style>
+  :root {
+    /* 主色（ui.md §2.2；Q-008 已确认 #D21F3E 系，禁止在此自造红） */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* 中性色（ui.md §2.3） */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-900: #111827;
+    /* 语义色（ui.md §2.4） */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    /* 字号（ui.md §3.2） */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* 间距（ui.md §4.1） */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px;
+    /* 圆角与阴影（ui.md §4.2/§4.3） */
+    --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  /* ---------- 页面骨架（三段式） ---------- */
+  .page { padding: var(--space-6) var(--space-8) var(--space-8); }
+  .page-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--space-6);
+  }
+  .page-head h1 {
+    margin: 0;
+    font-size: var(--text-h1); line-height: var(--lh-h1); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .page-head .sub {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm); color: var(--color-neutral-500);
+  }
+
+  .card {
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-6);
+  }
+  .card-body { padding: var(--space-6); }
+
+  .section-title {
+    display: flex; align-items: center; gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h4); line-height: var(--lh-h4); font-weight: 600;
+    color: var(--color-neutral-800, #1F2937);
+  }
+
+  /* ---------- 按钮（el-button 映射） ---------- */
+  .btn {
+    height: 32px; padding: 0 var(--space-4);
+    font-family: inherit; font-size: var(--text-body);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0);
+    color: var(--color-neutral-700);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary {
+    background: var(--color-primary-500); border-color: var(--color-primary-500); color: #FFFFFF;
+  }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-primary:active { background: var(--color-primary-700); border-color: var(--color-primary-700); }
+
+  /* ---------- 筛选区 ---------- */
+  .filters { display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .field > label { font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .input, .select {
+    height: 32px; min-width: 200px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);   /* ≥3:1，不用 neutral-200 */
+    border-radius: var(--radius-md);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+  .input:focus-visible { outline: none; border-color: var(--color-primary-600); box-shadow: var(--shadow-focus); }
+
+  /* ---------- 表格（el-table 映射） ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    padding: var(--space-3) var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td {
+    height: 44px; padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--color-neutral-200);
+    color: var(--color-neutral-700);
+  }
+  tbody tr:hover td { background: var(--color-primary-50); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+
+  /* ---------- 状态标记 ---------- */
+  .tag {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    height: 22px; padding: 0 var(--space-2);
+    font-size: var(--text-caption); border-radius: var(--radius-xs, 2px);
+    background: var(--color-neutral-100); color: var(--color-neutral-600);
+  }
+  .tag-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .tag-warn { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+
+  /* ---------- 分页 ---------- */
+  .pager {
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm); color: var(--color-neutral-600);
+  }
+  .pager .pg {
+    min-width: 28px; height: 28px; padding: 0 var(--space-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-neutral-300); border-radius: var(--radius-sm);
+    background: var(--color-neutral-0);
+  }
+  .pager .pg.on { background: var(--color-primary-500); border-color: var(--color-primary-500); color: #FFFFFF; }
+
+  /* ---------- 四态示例 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .state-box {
+    min-height: 160px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25);
+    text-align: center; font-size: var(--text-sm); color: var(--color-neutral-500);
+  }
+  .state-box .icon { font-size: 24px; color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-700); }
+
+  .alert {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-danger-border);
+    background: var(--color-danger-bg); color: var(--color-danger);
+  }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-demo { display: flex; gap: var(--space-6); align-items: flex-start; }
+  .modal {
+    width: 480px; background: var(--color-neutral-0);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--text-h4); font-weight: 600; color: var(--color-neutral-900);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .modal-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+  .modal-foot {
+    padding: var(--space-4) var(--space-6);
+    display: flex; justify-content: flex-end; gap: var(--space-3);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+  .err { font-size: var(--text-caption); color: var(--color-danger); }
+  .req::after { content: " *"; color: var(--color-danger); }
+
+  /* ---------- 组件标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2);
+    padding: 0 var(--space-2); height: 18px; line-height: 18px;
+    font-size: 11px;                       /* 仅标注用，不进入产品 UI */
+    color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); color: var(--color-neutral-500); margin-top: var(--space-2); }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>〔模块名〕UI 设计稿</b>　版本 v0.1　状态：待评审　评审人：〔〕　依据：.ai/specs/ui.md　
+  关联方案：docs/design/〔模块〕-设计方案.md　关联契约：api-contract 的 API-〔〕
+</div>
+
+<div class="page">
+
+  <!-- ============ 1. 列表页（默认态） ============ -->
+  <div class="page-head">
+    <div>
+      <h1>〔页面标题，与菜单/面包屑一致〕</h1>
+      <div class="sub">〔一句话说明本页能做什么；含数据口径或更新时间〕</div>
+    </div>
+    <button class="btn btn-primary">新增〔对象〕</button>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="filters">
+        <div class="field">
+          <label for="kw">关键字</label>
+          <input id="kw" class="input" placeholder="〔姓名/编号〕" />
+        </div>
+        <div class="field">
+          <label for="st">状态</label>
+          <select id="st" class="select">
+            <option>全部</option>
+            <option>〔状态 A〕</option>
+            <option>〔状态 B〕</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dt">〔日期区间〕</label>
+          <input id="dt" class="input" placeholder="开始日期 — 结束日期" />
+        </div>
+        <button class="btn btn-primary">查询</button>
+        <button class="btn">重置</button>
+      </div>
+      <div class="note">控件对应：el-input / el-select / el-date-picker / el-button；筛选条件与 API-〔〕请求字段一一对应。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding-bottom:0">
+      <div class="section-title">〔列表标题〕<span class="anno">el-table</span></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:48px">序号</th>
+          <th>〔名称〕</th>
+          <th>〔类型〕</th>
+          <th class="num">〔数量〕</th>
+          <th class="num">〔占比〕</th>
+          <th>〔状态〕</th>
+          <th style="width:140px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td class="cell-strong">〔示例名称〕</td>
+          <td>〔自有〕</td>
+          <td class="num">12.5</td>
+          <td class="num">86%</td>
+          <td><span class="tag tag-ok">✔ 已生效</span></td>
+          <td><a href="#">编辑</a>　<a href="#">删除</a></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td class="cell-strong">〔示例名称〕</td>
+          <td>〔外援〕</td>
+          <td class="num">8.0</td>
+          <td class="num">112%</td>
+          <td><span class="tag tag-warn">▲ 超载</span></td>
+          <td><a href="#">编辑</a>　<a href="#">删除</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pager">
+      共 128 条
+      <span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">›</span>
+      <span class="anno">el-pagination</span>
+    </div>
+  </div>
+
+  <!-- ============ 2. 四态 ============ -->
+  <div class="card">
+    <div class="card-body">
+      <div class="section-title">状态稿：空 / 错误 / 加载 / 无权限<span class="anno">必填，不可省略</span></div>
+      <div class="states">
+        <div class="state-box">
+          <div class="icon">▢</div>
+          <strong>暂无数据</strong>
+          <div>当前筛选条件下没有〔对象〕，可调整条件或新增。</div>
+        </div>
+        <div class="state-box">
+          <div class="icon" style="color:var(--color-danger)">!</div>
+          <strong>加载失败</strong>
+          <div>〔原因：网络异常 / 服务不可用〕，请稍后重试。</div>
+          <button class="btn">重新加载</button>
+        </div>
+        <div class="state-box">
+          <div class="icon">◌</div>
+          <strong>正在加载…</strong>
+          <div>骨架屏示意（> 2s 时显示，避免 < 300ms 的闪烁）。</div>
+        </div>
+        <div class="state-box">
+          <div class="icon">🔒</div>
+          <strong>无访问权限</strong>
+          <div>当前角色不可查看〔功能〕，请联系系统管理员。</div>
+        </div>
+      </div>
+      <div class="note">错误与空态文案须说明「原因 + 下一步」；不可只写「暂无」「失败」。</div>
+    </div>
+  </div>
+
+  <!-- ============ 3. 表单弹窗 ============ -->
+  <div class="card">
+    <div class="card-body">
+      <div class="section-title">编辑弹窗（含校验错误态）<span class="anno">el-dialog + el-form</span></div>
+      <div class="modal-demo">
+        <div class="modal">
+          <div class="modal-head">新增〔对象〕</div>
+          <div class="modal-body">
+            <div class="alert">保存失败：〔姓名〕已存在，请修改后重试。</div>
+            <div class="field">
+              <label class="req" for="f1">〔名称〕</label>
+              <input id="f1" class="input" style="border-color:var(--color-danger)" value="〔重复值〕" />
+              <span class="err">该名称已存在，请更换</span>
+            </div>
+            <div class="field">
+              <label for="f2">〔类型〕</label>
+              <select id="f2" class="select"><option>〔自有〕</option><option>〔外援〕</option></select>
+            </div>
+            <div class="field">
+              <label for="f3">〔数量〕</label>
+              <input id="f3" class="input" placeholder="单位：人天，支持 0.5 步进" />
+              <span class="note">单位与精度须与接口字段一致，不在单元格重复单位。</span>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn">取消</button>
+            <button class="btn btn-primary">保存</button>
+          </div>
+        </div>
+        <div style="max-width:420px">
+          <div class="note">
+            交互约定：<br />
+            · 失焦校验单字段，提交时全量校验并聚焦首个错误；<br />
+            · 主操作在右、取消在左，每屏仅 1 个主按钮；<br />
+            · 有未保存改动时关闭需二次确认；<br />
+            · 弹窗最高 85vh，内容超高时内部滚动、头尾固定。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4. 页面清单（本稿覆盖范围） ============ -->
+  <div class="card">
+    <div class="card-body">
+      <div class="section-title">本稿覆盖的页面与接口</div>
+      <table>
+        <thead>
+          <tr><th>页面 / 区块</th><th>路由</th><th>可见角色</th><th>数据来源接口</th><th>状态覆盖</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>〔列表页〕</td><td>/〔path〕</td><td>系统管理员 / 成员</td><td>API-〔〕 list</td><td>默认·空·错误·加载</td></tr>
+          <tr><td>〔编辑弹窗〕</td><td>—</td><td>系统管理员</td><td>API-〔〕 create/update</td><td>默认·校验失败·提交中</td></tr>
+          <tr><td>〔无权限占位〕</td><td>—</td><td>非授权角色</td><td>—</td><td>无权限</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        勾选记录：□ 字段已全部有落点　□ 四态齐备　□ 仅键盘可完成主流程　□ 对比度实测达标　□ 未出现 ui.md 之外的取值
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

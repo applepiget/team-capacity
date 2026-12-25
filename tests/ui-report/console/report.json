@@ -1,0 +1,129 @@
+{
+  "pages": {
+    "login": {
+      "url": "http://[::1]:8080/login",
+      "actualUrl": "/login",
+      "title": "登录 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "person": {
+      "url": "http://[::1]:8080/person",
+      "actualUrl": "/person",
+      "title": "人员管理 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "task": {
+      "url": "http://[::1]:8080/task",
+      "actualUrl": "/task",
+      "title": "任务列表 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "delivery": {
+      "url": "http://[::1]:8080/delivery",
+      "actualUrl": "/delivery",
+      "title": "版本交付 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "milestone": {
+      "url": "http://[::1]:8080/milestone",
+      "actualUrl": "/milestone",
+      "title": "里程碑提醒 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "capacity": {
+      "url": "http://[::1]:8080/capacity",
+      "actualUrl": "/capacity",
+      "title": "产能管理 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "capacity-trend": {
+      "url": "http://[::1]:8080/capacity/trend",
+      "actualUrl": "/capacity/trend",
+      "title": "月度趋势 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "config": {
+      "url": "http://[::1]:8080/config",
+      "actualUrl": "/config/",
+      "title": "系统配置 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "role": {
+      "url": "http://[::1]:8080/role",
+      "actualUrl": "/role",
+      "title": "角色权限 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "account": {
+      "url": "http://[::1]:8080/account",
+      "actualUrl": "/account",
+      "title": "账号管理 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "line": {
+      "url": "http://[::1]:8080/line",
+      "actualUrl": "/line",
+      "title": "条线管理 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "line-evaluation": {
+      "url": "http://[::1]:8080/line?view=evaluation",
+      "actualUrl": "/line?view=evaluation",
+      "title": "条线管理 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "line-contribution": {
+      "url": "http://[::1]:8080/line/contribution",
+      "actualUrl": "/line/contribution",
+      "title": "综合排名 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "line-records": {
+      "url": "http://[::1]:8080/line/records",
+      "actualUrl": "/line/records",
+      "title": "记录中心 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "line-settings": {
+      "url": "http://[::1]:8080/line/settings",
+      "actualUrl": "/line/settings",
+      "title": "条线设置 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "task-detail": {
+      "url": "http://[::1]:8080/task -> click:clicked",
+      "actualUrl": "/task/detail/2133759104668274688",
+      "title": "任务详情 - 团队开发任务与产能管理系统",
+      "fatalCount": 0,
+      "problems": []
+    },
+    "task-dialog": {
+      "url": "http://[::1]:8080/task (新建弹窗开关)",
+      "actualUrl": "/task",
+      "title": "",
+      "fatalCount": 0,
+      "problems": []
+    }
+  },
+  "allProblems": [],
+  "summary": {
+    "pagesChecked": 17,
+    "totalFatal": 0,
+    "verdict": "PASS"
+  }
+}

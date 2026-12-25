@@ -1,0 +1,30 @@
+{
+  "loginText": "团队开发任务与产能管理系统\n账号\n密码\n登录\n账号由管理员创建并分配角色；忘记密码请联系管理员重置",
+  "loginShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\01-login.png",
+  "taskUrl": "/task",
+  "taskMenu": "人员管理 | 任务管理 | 任务列表 | 版本交付 | 里程碑提醒 | 产能管理 | 产能总览 | 人员负载 | 月度趋势 | 条线管理 | 排名总览 | 综合排名 | 记录中心 | 条线设置 | 系统配置 | 系统配置 | 角色权限 | 账号管理",
+  "taskRowCount": 12,
+  "taskFirstRow": "M-202608-12751 分析师工作台2026年功能优化[第4期] 功能测试中 555 人天 2027-01-29 — —",
+  "taskListShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\02-task-list.png",
+  "dialogVisible": true,
+  "dialogTitle": "批量导入任务",
+  "dialogShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\03-task-dialog.png",
+  "milestoneLayout": null,
+  "detailUrl": "/task/detail/2133759104668274688",
+  "detailText": "团队开发任务与产能管理系统\nadmin\n系统管理员\n退出登录\n 人员管理\n 任务管理\n任务列表\n版本交付\n里程碑提醒\n 产能管理\n 条线管理\n 系统配置\n 返回列表\nM-202608-12751\n功能测试中\n编辑\n分析师工作台2026年功能优化[第4期]\n分类\n普通\n类型\n项目类\n牵头部门\n中国银行软件中心（合肥）开发二部\n牵头产品\nUDP-APLT\n拟定批次\n27年1月独立\n实施团队\n数据分析开发团队\n633\n总工作量（人天）\n—\n计划区间\n—\n负责人\n0 人\n参与人数\n里程碑进度\n须满足 测试版本时间 ≤ 正式版本时间 ≤ 投产时间\n测试版本时间\n2026-12-17\n已过 6 天\n正式版本时间\n2027-01-14\n剩余 22 天\n投产时间\n2027-01-29\n剩余 37 天\n基本信息\n任务分类\n普通\n任务类型\n项目类\n软件中心需求编号\nFR-202601-60555\n牵头部门\n中国银行软件中心（合肥）开发二部\n牵头产品\nUDP-APLT\n拟定批次\n27年1月独立\n任务单状态\n归档\n产品英文名称\nUDP-APLT\n版本情况\n有版本\n实施部门名称\n中国银行软件中心（合肥）开发二部\n实施团队名称\n数据分析开发团队\n任务描述\n—\n工作量明细\n单位：人天\n总工作量\n633人天\n功能工作量\n537人天\n非功能工作量\n18人天\n管控工作量\n0人天\n厂商功能工作量\n216人天\n厂商非功能",
+  "detailMemberRows": 5,
+  "detailShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\04-task-detail.png",
+  "personRowCount": 12,
+  "personShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\05-person.png",
+  "memberView": {
+    "totalRows": 12,
+    "fixedRows": 12,
+    "rowsWithWorkloadBtn": 0,
+    "hasCreateBtn": false,
+    "roleLabel": true
+  },
+  "memberShot": "C:\\Users\\Admin1\\Desktop\\aicoding实践\\AI协作项目骨架_1796113401241215019\\tests\\ui-report\\06-task-list-member.png",
+  "problems": [],
+  "fatalProblems": [],
+  "verdict": "PASS"
+}

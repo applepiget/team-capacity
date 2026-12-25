@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M-04 配置与日历 UI 设计稿 v1.0</title>
+<!--
+  模块：M-04 配置与日历
+  用途：S4 界面化的静态交付物，**与《M-04-配置与日历-设计方案.md》同批交付**（方案 §6 的视觉基线）。
+  约束：
+    1) 单文件、无外链、无构建、无后端依赖，双击可直接打开。
+    2) 颜色/字号/间距/圆角/阴影只取 .ai/specs/ui.md 的 token（见 :root）。
+    3) 覆盖：默认态、日历三态点选、校验与反馈、四态（加载/错误/无权限/无例外日）。
+    4) 字段名与 api-contract 一致（API-16/17/20/21），示例数据用业务真实术语。
+    5) 不做真实交互，状态用静态分区演示。
+  取值说明：主色按 Q-008（2026-12-07 已确认）取 ui.md §2 的
+            #D21F3E / #B01A34 / #8E152A，与前端 tokens.css 完全一致。
+  实现对照（待实现）：frontend/team-capacity/src/views/config/ConfigPage.vue
+                      frontend/team-capacity/src/views/config/SettingForm.vue
+                      frontend/team-capacity/src/views/config/CalendarGrid.vue
+-->
+<style>
+  :root {
+    /* ---------- 主色（ui.md §2.2） ---------- */
+    --color-primary-50:  #FEF3F5;
+    --color-primary-100: #FCE4E8;
+    --color-primary-200: #F8C6CF;
+    --color-primary-500: #D21F3E;
+    --color-primary-600: #B01A34;
+    --color-primary-700: #8E152A;
+    /* ---------- 中性色（ui.md §2.3） ---------- */
+    --color-neutral-0:   #FFFFFF;
+    --color-neutral-25:  #FAFAFB;
+    --color-neutral-50:  #F7F8FA;
+    --color-neutral-100: #F1F3F5;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    /* ---------- 语义色（ui.md §2.4） ---------- */
+    --color-success: #15803D; --color-success-bg: #F0FDF4; --color-success-border: #BBF7D0;
+    --color-warning: #B45309; --color-warning-bg: #FFFBEB; --color-warning-border: #FDE68A;
+    --color-danger:  #B42318; --color-danger-bg:  #FEF3F2; --color-danger-border:  #FECDCA;
+    --color-info:    #1D4ED8; --color-info-bg:    #EFF6FF; --color-info-border:    #BFDBFE;
+    /* ---------- 字体（ui.md §3） ---------- */
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --text-h1: 28px; --lh-h1: 40px;
+    --text-h2: 24px; --lh-h2: 34px;
+    --text-h3: 20px; --lh-h3: 28px;
+    --text-h4: 16px; --lh-h4: 24px;
+    --text-body: 14px; --lh-body: 22px;
+    --text-sm: 13px; --lh-sm: 20px;
+    --text-caption: 12px; --lh-caption: 18px;
+    /* ---------- 间距（ui.md §4.1） ---------- */
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+    /* ---------- 圆角与阴影（ui.md §4.2/§4.3） ---------- */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06);
+    --shadow-md: 0 4px 12px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 8px 24px rgba(17, 24, 39, .12);
+    --shadow-focus: 0 0 0 3px rgba(210, 31, 62, .16);
+    /* ---------- 布局（ui.md §5.2） ---------- */
+    --content-padding: 24px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    color: var(--color-neutral-700);
+    background: var(--color-neutral-25);
+  }
+
+  /* ---------- 稿件元信息 ---------- */
+  .doc-meta {
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-caption); line-height: var(--lh-caption);
+    color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .doc-meta b { color: var(--color-neutral-700); font-weight: 500; }
+
+  .doc { padding: var(--space-6) var(--space-8) var(--space-12); }
+  .block { margin-bottom: var(--space-10); }
+  .block-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin: 0 0 var(--space-4); padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+  .block-head h2 {
+    margin: 0; font-size: var(--text-h3); line-height: var(--lh-h3);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .block-head .hint { font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 真实页面外框 ---------- */
+  .screen {
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);
+    background: var(--color-neutral-0); padding: var(--content-padding);
+  }
+  .page-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  .page-sub { margin: calc(-1 * var(--space-3)) 0 var(--space-4); font-size: var(--text-sm); color: var(--color-neutral-500); }
+
+  /* ---------- 面板 ---------- */
+  .panel {
+    padding: var(--space-6);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-lg);
+  }
+  .panel + .panel { margin-top: var(--space-4); }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: var(--space-4); margin-bottom: var(--space-5);
+  }
+  .panel-head h3 {
+    margin: 0; font-size: var(--text-h4); line-height: var(--lh-h4);
+    font-weight: 600; color: var(--color-neutral-900);
+  }
+  .panel-head .meta { font-size: var(--text-caption); color: var(--color-neutral-500); }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: 32px; padding: 0 var(--space-4) 2px;
+    font-family: inherit; font-size: var(--text-body); line-height: 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0); color: var(--color-neutral-700);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-50); }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--color-primary-500); border-color: var(--color-primary-500); color: var(--color-neutral-0); }
+  .btn-primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
+  .btn-primary:active { background: var(--color-primary-700); border-color: var(--color-primary-700); }
+  .btn-ghost { border-color: var(--color-neutral-300); background: var(--color-neutral-0); }
+  .btn-icon {
+    width: 32px; height: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-0); color: var(--color-neutral-600);
+  }
+  .btn-icon:hover { background: var(--color-neutral-50); color: var(--color-neutral-800); }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+  /* ---------- 表单 ---------- */
+  .form-row { display: flex; align-items: flex-start; padding: var(--space-3) 0; }
+  .form-row + .form-row { border-top: 1px dashed var(--color-neutral-200); }
+  .form-row > .label {
+    flex: 0 0 160px; padding-right: var(--space-4);
+    font-size: var(--text-body); line-height: 32px;
+    color: var(--color-neutral-600); text-align: right;
+  }
+  .form-row > .control { flex: 1 1 auto; min-width: 0; line-height: 32px; }
+  .hint { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); margin-top: var(--space-1); }
+  .unit { margin-left: var(--space-2); font-size: var(--text-sm); color: var(--color-neutral-500); }
+  .err { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-danger); margin-top: var(--space-1); }
+  .req::after { content: " *"; color: var(--color-danger); }
+
+  .input, .select {
+    height: 32px; padding: 0 var(--space-3);
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-700);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-400);   /* ≥3:1，不用 neutral-200 */
+    border-radius: var(--radius-md);
+    line-height: calc(32px - 2px);
+  }
+  .input::placeholder { color: var(--color-neutral-400); }
+  .input:focus-visible, .select:focus-visible { outline: none; border-color: var(--color-primary-600); box-shadow: var(--shadow-focus); }
+  .input.is-error { border-color: var(--color-danger); }
+
+  /* 数字输入（el-input-number） */
+  .num-input {
+    display: inline-flex; align-items: center; height: 32px;
+    border: 1px solid var(--color-neutral-400); border-radius: var(--radius-md);
+    overflow: hidden; background: var(--color-neutral-0);
+  }
+  .num-input span { width: 28px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-neutral-600); background: var(--color-neutral-50); }
+  .num-input input {
+    width: 80px; height: 30px; border: none; text-align: center;
+    font-family: inherit; font-size: var(--text-body); color: var(--color-neutral-800);
+    font-variant-numeric: tabular-nums; background: transparent;
+  }
+
+  /* 开关（el-switch） */
+  .switch { position: relative; display: inline-block; width: 40px; height: 20px; border-radius: var(--radius-full); background: var(--color-neutral-300); vertical-align: middle; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-neutral-0); transition: left 150ms; }
+  .switch.on { background: var(--color-primary-500); }
+  .switch.on::after { left: 22px; }
+  .switch-text { margin-left: var(--space-2); font-size: var(--text-sm); color: var(--color-neutral-600); }
+
+  /* ---------- 日历网格 ---------- */
+  .cal-bar { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+  .cal-bar h3 { white-space: nowrap; }
+  .cal-title { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-800); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cal-stat { font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .cal-stat b { color: var(--color-neutral-900); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
+  .cal-wd { height: 28px; line-height: 28px; text-align: center; font-size: var(--text-caption); color: var(--color-neutral-500); }
+  .cal-wd.we { color: var(--color-neutral-400); }
+  .cell {
+    position: relative; height: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1px solid var(--color-neutral-200); border-radius: var(--radius-md);
+    background: var(--color-neutral-0); font-size: var(--text-sm);
+  }
+  .cell .d { color: var(--color-neutral-700); font-variant-numeric: tabular-nums; }
+  .cell .s { font-size: var(--text-caption); color: var(--color-neutral-400); }
+  /* 默认周末：浅底 + 灰字，靠底色 + 「休」双编码（ui.md §1.4） */
+  .cell--rest { background: var(--color-neutral-50); }
+  .cell--rest .d { color: var(--color-neutral-400); }
+  /* 例外休息（节假日） */
+  .cell--off { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+  .cell--off .d { color: var(--color-danger); }
+  .cell--off .s { color: var(--color-danger); }
+  /* 例外上班（调休）：用 info 而非主色——它不是主操作也不是关键数据 */
+  .cell--on { background: var(--color-info-bg); border-color: var(--color-info-border); }
+  .cell--on .d { color: var(--color-info); }
+  .cell--on .s { color: var(--color-info); }
+  /* 未保存变更：虚线主色边 + 右上角圆点 */
+  .cell--pending { border: 1px dashed var(--color-primary-500); background: var(--color-primary-50); }
+  .cell--pending::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary-500); }
+  .cell--blank { border: none; background: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+  .legend .item { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .legend .dot { width: 14px; height: 14px; border-radius: var(--radius-xs); border: 1px solid var(--color-neutral-200); background: var(--color-neutral-0); }
+  .legend .dot.rest { background: var(--color-neutral-50); }
+  .legend .dot.off { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+  .legend .dot.on { background: var(--color-info-bg); border-color: var(--color-info-border); }
+  .legend .dot.pending { border: 1px dashed var(--color-primary-500); background: var(--color-primary-50); }
+
+  /* ---------- 提示条 ---------- */
+  .alert {
+    display: flex; align-items: flex-start; gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md); font-size: var(--text-sm);
+    border: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); color: var(--color-neutral-700);
+  }
+  .alert .ai { flex: none; margin-top: 1px; }
+  .alert--danger  { border-color: var(--color-danger-border);  background: var(--color-danger-bg);  color: var(--color-danger); }
+  .alert--warning { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
+  .alert--success { border-color: var(--color-success-border); background: var(--color-success-bg); color: var(--color-success); }
+  .alert--info    { border-color: var(--color-info-border);    background: var(--color-info-bg);    color: var(--color-info); }
+  .alert b { font-weight: 600; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-left: 3px solid var(--color-success);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-size: var(--text-body); color: var(--color-neutral-700);
+  }
+  .toast .ic { color: var(--color-success); }
+
+  /* ---------- 四态 ---------- */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .state-box {
+    min-height: 180px; padding: var(--space-6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+    border: 1px dashed var(--color-neutral-300); border-radius: var(--radius-md);
+    background: var(--color-neutral-25); text-align: center;
+  }
+  .state-box .ic { color: var(--color-neutral-400); }
+  .state-box strong { font-size: var(--text-body); font-weight: 500; color: var(--color-neutral-800); }
+  .state-box p { margin: 0; font-size: var(--text-sm); color: var(--color-neutral-500); max-width: 340px; }
+  .state-box .tag { font-size: var(--text-caption); }
+
+  /* 骨架屏（加载态） */
+  .sk { border-radius: var(--radius-sm); background: var(--color-neutral-100); }
+  .sk-line { height: 12px; margin: 0 auto var(--space-2); }
+  .sk-num { width: 120px; height: 26px; margin: 0 auto var(--space-2); }
+  .sk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); }
+  .sk-cell { height: 52px; border-radius: var(--radius-md); background: var(--color-neutral-100); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  thead th {
+    height: 44px; padding: 0 var(--space-4);
+    text-align: left; font-weight: 500; color: var(--color-neutral-600);
+    background: var(--color-neutral-50);
+    border-top: 1px solid var(--color-neutral-200);
+    border-bottom: 1px solid var(--color-neutral-200);
+    white-space: nowrap;
+  }
+  tbody td { height: 44px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-700); vertical-align: middle; }
+  tbody tr:hover td { background: var(--color-neutral-50); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .cell-strong { color: var(--color-neutral-900); font-weight: 500; }
+
+  /* ---------- 标注 ---------- */
+  .anno {
+    display: inline-block; margin-left: var(--space-2);
+    padding: 0 var(--space-2); height: 18px; line-height: 18px;
+    font-size: 11px; color: var(--color-neutral-500); background: var(--color-neutral-100);
+    border-radius: var(--radius-sm); vertical-align: middle;
+  }
+  .note { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--color-neutral-500); margin-top: var(--space-2); }
+  .note code { font-family: ui-monospace, monospace; background: var(--color-neutral-100); padding: 0 3px; border-radius: var(--radius-xs); }
+  .check { list-style: none; margin: 0; padding: 0; }
+  .check li { position: relative; padding-left: 26px; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-neutral-700); }
+  .check li::before { content: "☐"; position: absolute; left: 0; top: -1px; font-size: 15px; color: var(--color-neutral-400); }
+</style>
+</head>
+<body>
+
+<div class="doc-meta">
+  <b>M-04 配置与日历 UI 设计稿</b>　版本 v1.0　状态：待评审　依据：.ai/specs/ui.md　
+  关联方案：docs/design/M-04-配置与日历-设计方案.md（同批交付）　关联契约：API-16 / API-17 / API-20 / API-21
+</div>
+
+<div class="doc">
+
+  <!-- ============ 0. 覆盖范围 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>0. 本稿覆盖范围</h2>
+      <span class="hint">1 个页面 · 4 条接口 · 四态齐备</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:170px">页面 / 区块</th><th style="width:110px">路由</th><th style="width:110px">可见角色</th><th style="width:300px">数据来源接口</th><th>状态覆盖</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-strong">系统配置</td>
+          <td><code>/config</code></td>
+          <td>系统管理员</td>
+          <td>API-16 config/get<br>API-17 config/save<br>API-20 config/calendarList<br>API-21 config/calendarSave</td>
+          <td>默认 · 加载 · 错误 · 无权限 · 无例外日</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      本稿只画页面与状态，不含业务规则实现。规则出处：方案 §2.3（R-01~R-12）与 §4（接口卡片）。
+      页面按「参数在上、日历在下」两个 panel 组织：两者是同一件事的两半，**保存互不影响**（参数保存不覆盖日历，反之亦然）。
+    </p>
+  </section>
+
+  <!-- ============ 1. 默认态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>1. 系统配置 · 默认态（系统管理员）</h2>
+      <span class="hint">参数表单 + 工作日历网格</span>
+    </div>
+
+    <div class="screen">
+      <h3 class="page-title">系统配置</h3>
+      <p class="page-sub">产能系数与工作日历，仅系统管理员可维护；修改后即刻生效，无需重启。</p>
+
+      <!-- panel 1：产能参数 -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>产能参数</h3>
+          <span class="meta">最近修改：2026-12-07 10:12:33 · 张伟</span>
+        </div>
+
+        <div class="form-row">
+          <div class="label"><span class="req">饱和度系数</span></div>
+          <div class="control">
+            <span class="num-input"><span>−</span><input value="1.20" readonly><span>＋</span></span>
+            <span class="anno">el-input-number step 0.05, min 0.50, max 3.00, precision 2</span>
+            <div class="hint">理论产能 = 计产能人数 × 区间工作日数 × 系数。默认 1.20；系数调大 → 产能变多 → 更容易显示富余。</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="label">已投产任务移出已排期</div>
+          <div class="control">
+            <span class="switch on"></span><span class="switch-text">已开启</span>
+            <span class="anno">el-switch，对应 onlineExcluded=1</span>
+            <div class="hint">开启后，状态为「已投产」的任务不再计入已排期工作量；关闭则该部分工作量继续参与对比。</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="label"><span class="req">里程碑临近天数</span></div>
+          <div class="control">
+            <span class="num-input"><span>−</span><input value="7" readonly><span>＋</span></span>
+            <span class="unit">天</span>
+            <span class="anno">el-input-number 1~30 整数</span>
+            <div class="hint">任务详情与里程碑提醒按此天数判定「临近」，不在本页展示提醒结果。</div>
+          </div>
+        </div>
+
+        <div class="form-row" style="justify-content: flex-end; padding-top: var(--space-5);">
+          <button class="btn btn-primary">保存配置</button>
+        </div>
+      </div>
+
+      <!-- panel 2：工作日历 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="cal-bar">
+            <h3>工作日历</h3>
+            <button class="btn-icon" aria-label="上一月">‹</button>
+            <span class="cal-title">2026 年 3 月</span>
+            <button class="btn-icon" aria-label="下一月">›</button>
+          </div>
+          <span class="cal-stat">本月工作日 <b>22</b> 天 · 休息 <b>9</b> 天　<span class="anno">取 API-20 的 workdayCount / restDayCount，前端不累加</span></span>
+        </div>
+
+        <div class="cal">
+          <div class="cal-wd we">日</div><div class="cal-wd">一</div><div class="cal-wd">二</div>
+          <div class="cal-wd">三</div><div class="cal-wd">四</div><div class="cal-wd">五</div><div class="cal-wd we">六</div>
+
+          <!-- 第 1 周 -->
+          <div class="cell cell--rest"><span class="d">1</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">2</span></div>
+          <div class="cell"><span class="d">3</span></div>
+          <div class="cell"><span class="d">4</span></div>
+          <div class="cell cell--off"><span class="d">5</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">6</span></div>
+          <div class="cell cell--on"><span class="d">7</span><span class="s">班</span></div>
+
+          <!-- 第 2 周 -->
+          <div class="cell cell--rest"><span class="d">8</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">9</span></div>
+          <div class="cell"><span class="d">10</span></div>
+          <div class="cell"><span class="d">11</span></div>
+          <div class="cell"><span class="d">12</span></div>
+          <div class="cell"><span class="d">13</span></div>
+          <div class="cell cell--rest"><span class="d">14</span><span class="s">休</span></div>
+
+          <!-- 第 3 周 -->
+          <div class="cell cell--rest"><span class="d">15</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">16</span></div>
+          <div class="cell"><span class="d">17</span></div>
+          <div class="cell"><span class="d">18</span></div>
+          <div class="cell"><span class="d">19</span></div>
+          <div class="cell"><span class="d">20</span></div>
+          <div class="cell cell--rest"><span class="d">21</span><span class="s">休</span></div>
+
+          <!-- 第 4 周 -->
+          <div class="cell cell--rest"><span class="d">22</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">23</span></div>
+          <div class="cell"><span class="d">24</span></div>
+          <div class="cell"><span class="d">25</span></div>
+          <div class="cell"><span class="d">26</span></div>
+          <div class="cell"><span class="d">27</span></div>
+          <div class="cell cell--rest"><span class="d">28</span><span class="s">休</span></div>
+
+          <!-- 第 5 周 -->
+          <div class="cell cell--rest"><span class="d">29</span><span class="s">休</span></div>
+          <div class="cell"><span class="d">30</span></div>
+          <div class="cell"><span class="d">31</span></div>
+          <div class="cell cell--blank"></div><div class="cell cell--blank"></div><div class="cell cell--blank"></div><div class="cell cell--blank"></div>
+        </div>
+
+        <div class="legend">
+          <span class="item"><span class="dot"></span>默认工作日（周一至周五）</span>
+          <span class="item"><span class="dot rest"></span>默认休息（周末）</span>
+          <span class="item"><span class="dot on"></span>例外上班（调休）</span>
+          <span class="item"><span class="dot off"></span>例外休息（节假日）</span>
+          <span class="item"><span class="dot pending"></span>未保存变更</span>
+          <span class="item" style="margin-left:auto"><button class="btn btn-primary">保存日历</button></span>
+        </div>
+
+        <p class="note">
+          本月把 <b>3-05</b>（周四）设为休息、<b>3-07</b>（周六）设为上班：一减一增互相抵消，工作日数仍为 <b>22</b>。
+          这正是「数字取接口、不在前端算」的意义——前端按 31 天和周末自己去推，就会推成 22 天并看不出这两处改动已被算进去。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. 三态点选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>2. 日历格的三态与点选</h2>
+      <span class="hint">点击循环：默认 → 例外 → 回到默认</span>
+    </div>
+
+    <div class="panel">
+      <div class="cal" style="grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); max-width: 620px;">
+        <div>
+          <div class="cell" style="height:60px"><span class="d">2</span></div>
+          <p class="note" style="text-align:center">默认工作日</p>
+        </div>
+        <div>
+          <div class="cell cell--rest" style="height:60px"><span class="d">8</span><span class="s">休</span></div>
+          <p class="note" style="text-align:center">默认周末</p>
+        </div>
+        <div>
+          <div class="cell cell--on" style="height:60px"><span class="d">7</span><span class="s">班</span></div>
+          <p class="note" style="text-align:center">例外上班（dayType=1）</p>
+        </div>
+        <div>
+          <div class="cell cell--off" style="height:60px"><span class="d">5</span><span class="s">休</span></div>
+          <p class="note" style="text-align:center">例外休息（dayType=2）</p>
+        </div>
+        <div>
+          <div class="cell cell--pending" style="height:60px"><span class="d">10</span></div>
+          <p class="note" style="text-align:center">未保存变更</p>
+        </div>
+      </div>
+
+      <table style="margin-top: var(--space-6)">
+        <thead>
+          <tr><th style="width:220px">当前状态</th><th style="width:180px">点击后</th><th style="width:120px">请求 dayType</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>默认工作日（周一~周五）</td><td>设为休息</td><td class="num">2</td><td>写入例外表，该日不计工作日</td></tr>
+          <tr><td>默认休息（周六日）</td><td>设为上班（调休）</td><td class="num">1</td><td>写入例外表，该日计入工作日</td></tr>
+          <tr><td>例外休息（dayType=2）</td><td>回到默认 → 默认工作日</td><td class="num">0</td><td>删除该例外行（R-09），不是写 0</td></tr>
+          <tr><td>例外上班（dayType=1）</td><td>回到默认 → 默认周末</td><td class="num">0</td><td>同上</td></tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert--info" style="margin-top: var(--space-4)">
+        <span class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.6v.1"/></svg></span>
+        <div>
+          <b>只提交变更格，不发逐格请求。</b>
+          点格子只记「待保存」，底部「保存日历」一次性提交变更集合（API-21）。
+          逐格发请求会产生 31 次往返，中途失败就留下改了一半的日历——比不改更糟。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 校验与反馈 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>3. 校验与反馈</h2>
+      <span class="hint">失败说原因 + 下一步；成功说结果</span>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 var(--space-4); font-size: var(--text-h4); line-height: var(--lh-h4); font-weight:600; color: var(--color-neutral-900)">3.1 参数越界（API-17 返回 1001）</h3>
+      <div class="form-row">
+        <div class="label"><span class="req">饱和度系数</span></div>
+        <div class="control">
+          <span class="num-input" style="border-color: var(--color-danger)"><span>−</span><input value="3.40" readonly><span>＋</span></span>
+          <div class="err">系数须在 0.50 ~ 3.00 之间（当前 3.40）</div>
+        </div>
+      </div>
+      <p class="note">校验失败时保留用户输入不回滚——重新填一遍比改一个数字更烦。提示文案与接口 <code>msg</code> 一致。</p>
+
+      <h3 style="margin: var(--space-6) 0 var(--space-4); font-size: var(--text-h4); line-height: var(--lh-h4); font-weight:600; color: var(--color-neutral-900)">3.2 日历保存失败（API-21 返回 2005）</h3>
+      <div class="alert alert--danger">
+        <span class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 21 20H3z"/><path d="M12 10v4"/><path d="M12 16.8v.1"/></svg></span>
+        <div>
+          <b>保存失败：日期 2026-02-30 不存在。</b>
+          该批 3 处变更均未写入，请修正后重新提交。
+        </div>
+      </div>
+
+      <h3 style="margin: var(--space-6) 0 var(--space-4); font-size: var(--text-h4); line-height: var(--lh-h4); font-weight:600; color: var(--color-neutral-900)">3.3 保存成功（Toast，顶部居中，3s）</h3>
+      <div class="toast">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        已保存 · 2026 年 3 月工作日 22 天（3-05 休息、3-07 上班）
+      </div>
+      <p class="note">成功文案带「天数变化」这一结果，而不是只说「操作成功」——系统管理员真正想确认的就是这个数。</p>
+    </div>
+  </section>
+
+  <!-- ============ 4. 四态 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>4. 状态稿：加载 / 错误 / 无权限 / 无例外日</h2>
+      <span class="hint">不留白屏，每种都有下一步</span>
+    </div>
+
+    <div class="states">
+      <div class="state-box">
+        <div class="sk sk-num"></div>
+        <div class="sk sk-line" style="width:70%"></div>
+        <div class="sk sk-line" style="width:52%"></div>
+        <div class="sk-grid" style="width:100%; margin-top:var(--space-3)">
+          <div class="sk-cell"></div><div class="sk-cell"></div><div class="sk-cell"></div><div class="sk-cell"></div><div class="sk-cell"></div><div class="sk-cell"></div><div class="sk-cell"></div>
+        </div>
+        <strong>加载态</strong>
+        <p>首次进入用骨架屏（>2s 的请求按 §9 分级）；参数区与日历区各自骨架，互不阻塞。</p>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><path d="M12 16.2v.1"/></svg></span>
+        <strong>加载失败</strong>
+        <p>配置读取失败：无法确定当前系数，页面处于「未知」状态，不可编辑。</p>
+        <button class="btn">重新加载</button>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+        <strong>无权限</strong>
+        <p>团队成员与只读用户不该看到本页。菜单不显示，直接输入 URL 由路由守卫拦回首页。</p>
+        <span class="tag">仅系统管理员</span>
+      </div>
+
+      <div class="state-box">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16"/><path d="M4 12h16"/><path d="M4 16.5h10"/></svg></span>
+        <strong>无例外日（默认规则生效）</strong>
+        <p>日历没有例外行 ≠ 空数据。这是<b>正常态</b>：整月按「周一至周五上班」计算，工作日数与自然周一致。不显示任何「暂无数据」字样（§14.1）。</p>
+      </div>
+    </div>
+
+    <p class="note">
+      <b>为什么本页没有「空态」</b>：配置是单行表，永远有值（无行时接口按默认值懒初始化并回写，方案 §5.2）。
+      没有「空」这个概念，硬造一个空态只会让人以为配置丢了。
+    </p>
+  </section>
+
+  <!-- ============ 5. 字段落点 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>5. 字段落点与组件映射</h2>
+      <span class="hint">每个契约字段都有落点，无取回不用的字段</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:250px">契约字段</th><th style="width:180px">落点</th><th style="width:230px">组件</th><th>规则 / 说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>saturationFactor</code></td><td>参数区第 1 行</td><td>el-input-number（step .05 / 0.50~3.00 / precision 2）</td><td>固定两位小数展示，<code>1.20</code> 不显示成 <code>1.2</code></td></tr>
+        <tr><td><code>onlineExcluded</code></td><td>参数区第 2 行</td><td>el-switch（1 开 / 0 关）</td><td>开启 = 已投产移出已排期；文案写清方向，不让用户猜 0/1</td></tr>
+        <tr><td><code>nearDays</code></td><td>参数区第 3 行</td><td>el-input-number（整数 1~30）</td><td>单位「天」放控件右侧，不塞进输入框</td></tr>
+        <tr><td><code>updatedAt</code> / <code>updatedBy</code></td><td>panel 头右侧</td><td>文本</td><td>「最近修改：时间 · 人」，无记录时整段不渲染</td></tr>
+        <tr><td><code>year</code> / <code>month</code></td><td>日历头</td><td>两个 icon 按钮 + 年月文本<br>（或 el-date-picker type=month）</td><td>切换即请求 API-20，请求期间日历区 loading</td></tr>
+        <tr><td><code>workdayCount</code> / <code>restDayCount</code></td><td>日历头右侧统计</td><td>文本</td><td>直接展示，前端不做 <code>31 − workdayCount</code></td></tr>
+        <tr><td><code>days[].calendarDate</code></td><td>格子上的日号</td><td>—</td><td>由后端给出，前端不用 Date 推算</td></tr>
+        <tr><td><code>days[].dayOfWeek</code></td><td>表头对齐</td><td>—</td><td>按 ISO 1=周一…7=周日，网格从周日起排</td></tr>
+        <tr><td><code>days[].isWorkday</code> / <code>dayType</code></td><td>格子底色与「休/班」角标</td><td>—</td><td>颜色 + 文字双编码（§1.4）</td></tr>
+        <tr><td><code>days[].isException</code></td><td>例外底色（不额外加标记）</td><td>—</td><td>例外态靠底色即可区分默认态，未保存态另用虚线</td></tr>
+        <tr><td><code>days[].remark</code></td><td>格子 Tooltip</td><td>el-tooltip</td><td>如「清明调休」；无备注则不出 Tooltip</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      图标：本页用到 <code>calendar</code>（工作日历标题）、<code>info</code> / <code>alert</code> / <code>check</code>（提示条）、
+      <code>lock</code>（无权限）。全部取自 <code>icons.json</code> 的 inline SVG，不在稿里手画。
+    </p>
+  </section>
+
+  <!-- ============ 6. 验收勾选 ============ -->
+  <section class="block">
+    <div class="block-head">
+      <h2>6. 验收勾选（ui.md §16 逐项自查）</h2>
+      <span class="hint">评审时逐条对照，不靠「看着还行」</span>
+    </div>
+    <ul class="check">
+      <li>颜色、字号、间距、圆角全部取自 token，无自造值（本稿 <code>:root</code> 与 <code>tokens.css</code> 一致）</li>
+      <li>每屏 1 个主按钮：参数区「保存配置」、日历区「保存日历」——两者分属两个 panel，各自只有 1 个主操作</li>
+      <li>状态不只用颜色表达：例外上班/休息均带「班」「休」文字，未保存带虚线边 + 圆点</li>
+      <li>控件六态齐备：按钮 default / hover / active / focus / disabled 已定义；保存中按钮 loading + 文案「保存中…」</li>
+      <li>异步动作三态：加载（骨架）、成功（Toast）、失败（就地错误 + 重试）均有画面</li>
+      <li>表单标签与控件垂直对齐（标签行高 = 控件高 32px），未用 padding 凑</li>
+      <li>键盘可达：日历格为 <code>button</code>，Enter/Space 切换；Tab 顺序=日历顺序；焦点环 2px 主色</li>
+      <li>对比度：正文 neutral-700 / 白底 10.3:1；例外色用 danger/info 深色文字配浅底（≥4.5:1）</li>
+      <li>文案无「暂无数据」四字；失败文案带原因与下一步</li>
+      <li>字段名与 api-contract 一致（<code>saturationFactor</code> 等，未自行起名）</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

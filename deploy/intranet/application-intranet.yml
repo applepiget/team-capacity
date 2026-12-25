@@ -1,0 +1,82 @@
+# =============================================================================
+# 内网环境配置（profile: intranet）
+#
+# 依据：.ai/specs/内网迁移规范/application-dev.yml（aplt-process / 应用编号 E34403000001）
+# 说明：本文件只写「与本地 application.yml 的差异 + 内网专属段」，同名项覆盖 application.yml。
+#       本地 application.yml 未做任何修改。
+#
+# 启用方式（三选一，部署时用第一种即可）：
+#   1) /opt/team-capacity/team-capacity.env 增加一行：SPRING_PROFILES_ACTIVE=intranet
+#   2) 启动参数：--spring.profiles.active=intranet
+#   3) 环境变量：export SPRING_PROFILES_ACTIVE=intranet
+# =============================================================================
+
+server:
+  port: ${SERVER_PORT:8081}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    # 平台应用编号为 E34403000001；team-capacity 需向 TSF 运维申请自己的应用名/编号后替换
+    name: ${TSF_APP_NAME:team-capacity}
+  servlet:
+    multipart:
+      # 与本地一致（业务限制：M-06 导入模板 5MB）；内网平台为 1024MB，如需调整改这里
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 1MB
+  cloud:
+    sofa:
+      # ---- 环境级参数，照搬 aplt-process（同环境所有应用共用） ----
+      instanceid: T2
+      acvip:
+        endpoint: xcbercnmdx-fuzai.t5.bocsys.cn
+      ldc:
+        region: nm
+        datacenter: xcnmlt
+      registry:
+        datacenters: xcnmlt
+      discovery:
+        # 与平台一致：不注册、只订阅
+        # 若要纳入 TSF 服务治理（控制台可见、可路由），把 register-enabled 改为 true
+        register-enabled: false
+        subscribe-enabled: true
+  datasource:
+    # 内网平台是 spring.datasource.druid.tdsql.*（dynamic-datasource 多数据源结构）；
+    # 本项目 DataSourceConfig 读取标准 spring.datasource.*，此处做结构映射。
+    # 注意：aplt_dev 是平台自己的库，team-capacity 需独立的库与账号（见 README 待确认第 6 条）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://81.88.153.53:15342/team_capacity?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=utf8&allowMultiQueries=true&useLocalSessionStates=true&useConfigs=maxPerformance&rewriteBatchedStatements=true}
+    username: ${SPRING_DATASOURCE_USERNAME:team_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+# =============================================================================
+# 内网敏感配置解密（DBSP / HSM）
+#
+# 仅当口令需要写成 BENC(...,keyIdent:421CAAB7) 密文时启用；默认注释掉。
+# 启用前提（缺一不可）：
+#   a) dbsp-property-decipher-starter 已在 pom-intranet.xml 中；
+#   b) 加密机 hsm.url 可达；
+#   c) 加密机证书链可被 JDK 信任（aplt-process 此前正是因 PKIX 证书不受信任启动失败）；
+#   d) secretId / secretKey / rootCert 由运维发放给 team-capacity 专用，
+#      不能直接沿用平台 UDP-APLT 的凭证。
+#
+# 启用后，把上面 spring.datasource.password 换成 BENC(...) 密文即可。
+# =============================================================================
+#application:
+#  property-decipher:
+#    decryptorClassName: com.bocsoft.dbsp.decipher.hsm.DefaultHsmPropertyDecryptor
+#    hsm:
+#      decrypt-key: XT31A2-UG8YTN-5XK50GU
+#hsm:
+#  connectTimeout: 6000
+#  connectionRequestTimeout: 30000
+#  socketTimeout: 60000
+#  url: https://82.186.46.226:18081/csmp-api/ST0081CSGT02
+#secretId: UDP-APLT
+#secretKey: <向运维申请>
+#rootCert: <向运维申请>

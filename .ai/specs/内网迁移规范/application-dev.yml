@@ -1,0 +1,1236 @@
+server:
+  port: 18081
+  servlet:
+    encoding:
+      charset: utf-8
+      force-response: true
+      enabled: true
+spring:
+  servlet:
+    multipart:
+      max-file-size: 1024MB
+      max-request-size: 10240MB
+  application:
+    name: E34403000001
+  cloud: #配置连接sofa的相关参数
+    sofa:
+#      instanceid: dev5   #必须项。可选值：dev1到dev7,dev9到dev10，具体取值以鸿鹄平台-开发者中心为准
+#      acvip:
+#        endpoint: 22.10.201.127  #必须项。
+#      ldc:
+#        region: bj  #必须项。
+#        datacenter: devhf1  #必须项。
+      instanceid: T2  #必须项。可选值：dev1到dev7,dev9到dev10，具体取值以鸿鹄平台-开发者中心为准
+      acvip:
+        endpoint: xcbercnmdx-fuzai.t5.bocsys.cn #必须项。
+      ldc:
+        region: nm  #必须项。
+        datacenter: xcnmlt #必须项。
+      registry:
+        datacenters: xcnmlt #T-BERC信创sdk新增参数必填项，2507批次配置x86机房对应值
+      discovery: #可选项。配置注册订阅开关，默认为true
+        register-enabled: false  #注册开关，默认为true，如无需注册需配置为false
+        subscribe-enabled: true  #订阅开关，默认为true，如无需订阅需配置为false
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  datasource:
+    druid:
+      tdsql:
+        driverClassName: com.mysql.cj.jdbc.Driver
+#        url: jdbc:mysql://22.11.110.148:15358/aplt?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=Asia/Shanghai
+#        username: aplt
+        # !}{{t4kd
+        # Udpaplt01!!!!
+#        password: FD689ED4690087EA2F3B20EACF66E461
+#        url: jdbc:mysql://82.202.70.3:15327/aplt_t1?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=Asia/Shanghai
+#        username: aplt_t3
+#        password: BENC(rs4NihrAGY4xm4S4wyiatg==,keyIdent:421CAAB7)
+        url: jdbc:mysql://81.88.153.53:15342/aplt_dev?serverTimezone=GMT%2B8&useSSL=false&useLocalSessionStates=true&useConfigs=maxPerformance&rewriteBatchedStatements=true&allowMultiQueries=true&netTimeoutForStreamingResults=0
+        username: APLT_DEV_ADMIN
+        password: Udpaplt01!!!!
+
+        #        url: jdbc:mysql://82.186.50.71:15207/aplt_t3?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=Asia/Shanghai
+        #        username: aplt
+        #        password: BB44E23588B570AB098136D7975ABE4E
+        initialSize: 1
+        minIdle: 5
+        maxActive: 20
+        maxWait: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 30000
+        validationQuery: select 1
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+      gbase:
+        driverClassName: com.gbase.jdbc.Driver
+        url: jdbc:gbase://22.11.100.213:5258/
+        prourl: jdbc:gbase://22.11.100.213:5258/
+        username: gbase
+        # gbase20110531!
+        password: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+        newurl: jdbc:gbase://22.11.100.213:5258/
+        newuser: gbase
+        newpass: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+        prouser: gbase
+        propass: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+        initialSize: 2
+        minIdle: 2
+        maxActive: 10
+        maxWait: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 30000
+        validationQuery: select 1 from dual
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+        max_bad_records: 1000
+        connectTimeOut: 20000
+
+        newmachine_url: jdbc:gbase://22.11.100.213:5258/
+        newmachine_username: gbase
+        newmachine_password: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+        newmachine_prourl: jdbc:gbase://22.11.100.213:5258/
+        newmachine_prouser: gbase
+        newmachine_propass: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+        newmachine_newurl: jdbc:gbase://22.11.100.213:5258/
+        newmachine_newuser: gbase
+        newmachine_newpass: BENC(15neLDbsi07qGmtgCPGSnA==,keyIdent:421CAAB7)
+
+restTemplate:
+  readTimeOut: 800000
+  connectTimeOut: 800000
+
+custom:
+  tokenSecret: 0d0d2dd424cea667d327e78998111706
+  #  dataApplyURL: http://22.11.55.121:18086/dataTask/getData
+  dataApplyURL: http://22.11.54.183:18087/dataTask/getData
+  maxRows: 1000000
+  maxTimes: 3
+  biURL: http://22.11.121.17:8080
+  biAdminUser: admin
+  biAdminPassword: BENC(KAgEG5nKceXMIKBBfMrhnA==,keyIdent:421CAAB7)
+  biAnalystRole: analyst
+  analystRole: 1
+  approverRole: 2
+  adminRole: 3
+  dppAnalystRole: 1000000082
+  dppNewAnalystRole: 1000010674
+  dppApproverRole: 1000000032
+  dppAdminRole: 1000000033
+  dppNormalAnalystRole: 1000010103
+  dppDataScientistRole: 1000010669
+  dppDataDeveloperRole: 1000010670
+  dppAnalystRole_S: 1000010480
+  dppNewAnalystRole_S: 1000010675
+  dppApproverRole_S: 1000010482
+  dppAdminRole_S: 1000010479
+  dppNormalAnalystRole_S: 1000010481
+  dppDataScientistRole_S: 1000010672
+  dppDataDeveloperRole_S: 1000010671
+  dppDataProductApproverRole: 1000000129
+  dppAnalystRole_T: 1000010576
+  dppApproverRole_T: 1000010579
+  dppAdminRole_T: 1000010580
+  dppTestRole_T: 1000000089
+  dppNormalAnalystRole_T: 1000010433
+  dppApproverRole_P: 1000010572
+  dppAdminRole_P: 1000000084
+  #  1000010432
+  dppAnalystRole_P: 1000000082
+  dppNormalAnalystRole_P: 1000010437
+
+  dppAnalystRole_B: 1000000133
+  dppApproverRole_B: 1000000134
+  dppAdminRole_B: 1000010676
+  dppDataScientistRole_B: 1000000136
+  dppDataDeveloperRole_B: 1000000135
+  dppGroupRole_B: 1000000137
+  dppDataProductApproverRole_B: 1000000132
+
+  dppAnalystRole_A: 1000010480
+  dppApproverRole_A: 1000010482
+  dppAdminRole_A: 1000010479
+  dppDataScientistRole_A: 1000010672
+  dppDataDeveloperRole_A: 1000010671
+
+  dppAnalystRole_C: 1000010576
+  dppApproverRole_C: 1000010579
+  dppAdminRole_C: 1000010580
+  dppTestRole_C: 1000000089
+
+  dppApproverRole_E: 1000010572
+  dppAdminRole_E: 1000000084
+  dppAnalystRole_E: 1000000082
+
+  dppDataManager_BB: 1000010150 # 数据下载管理员(分行)
+  dppDataManager_BH: 1000010151 # 数据下载管理员(总行)
+  #  dppDataManager_D: 1000010152  #数据下载管理员(数据服务团队)
+
+#  运维人员角色
+  opsAdminRole_S: 1000022720
+  opsAdminRole: 1000022717
+  opsAdminRole_T: 1000022719
+  opsAdminRole_P: 1000022718
+  opsAdminRole_B: 1000022720
+  dppLLMAdminRole: 2000000238
+
+  sentDate: 20991231 #申请到期时间
+  hiveDatabaseName: udp_ods_hive
+  tokenValidPeriod: 30
+  desensitationFlag: true # 脱敏标志
+  resource: 0.01 # 用户的存储资源（T）
+  maxPicture: 5
+  maxFile: 5
+  serviceName: udpaplt_getdata
+  tbdsResourceTotal: 50 #
+  gbaseResourceTotal: 2 # gbase总量
+  dppFileApproverRole: 1000010387
+  iReportUrl: http://22.11.122.18:8080
+  iReportTokenUrl: http://22.11.122.18:8080/login
+  iReportProUrl: http://22.11.122.18:8080
+  iReportTokenProUrl: http://22.11.122.18:8080/login
+  dataStationTokenUrl: http://22.11.122.18:8082/login
+  iReportAdminUser: devadmin
+  iReportAdminPassword: BENC(wxpQa/CgY+d2VQGlCFOFuw==,keyIdent:421CAAB7)
+  iReportTenant: DEFAULT
+  dppBiApproverRoleHeadFormal: 1000000081
+  dppBiApproverRoleHeadGray: 1000000085
+  gatewayUrl: 22.11.213.76:18081
+  biURL_P: http://81.89.133.3:8080
+  biAdminUser_P: admin
+  biAdminPassword_P: BENC(KAgEG5nKceXMIKBBfMrhnA==,keyIdent:421CAAB7)
+  dppDownloadRole: 1000010438
+  dppProjectRole: 1000010438
+  dppGroupRole: 1000010667 # 租户管理员，用于创建项目、变更项目、终止项目的审批（因展现层开发环境不可用，此处是功能测试环境的）
+  isTest: Y # 测试环境标识，生产及开发环境设置为N
+  # eddpHomeUrl: https://eddp.t5.bocsys.cn/#/assetHome/
+  eddpHomeUrl: http://22.10.202.88//#/assetHome/
+  eddpRegisterModelUrl: http://22.10.248.157:9010/#/loginbase?detailType=algrithm&businessType=1
+  eddpRegisterReportUrl: http://22.10.248.157:9010/#/loginbase?detailType=report&businessType=1
+  newMachineRoomUrl: http://82.187.17.91:7000/ #旧机房跳新机房的URL
+  labelCenterDatabase: c_dmpa_label # 标签中心数据库名
+  labelCenterGbaseDatabase: c_dmpa_label # 标签中心数据库名
+  shareDocument: true # 租户管理员文档共享菜单开关
+  flowUrl: http://81.89.132.244:8070  #数据开发工具接口地址
+  modelRepositoryAdministratorRole: 1000010572
+
+# mybatis-plus相关配置
+mybatis-plus:
+  type-aliases-package: com.bocsoft.udp.entity
+  mapper-locations: classpath*:/mappers/*Mapper.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+dpp:
+  url: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  roleuser: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser
+  url_S: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  roleuser_S: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser
+  url_T: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  url_P: http://22.10.205.46:9000/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  bi_url: http://82.186.134.135:8080
+  bi_user: bi_aplt
+  bi_password: BENC(v4RbX3tGHFAndtkIx/jkKw==,keyIdent:421CAAB7)
+  bi_context: /bi_analyst
+  selectMainLineInfo: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/selectMainLineInfo/dacp
+
+  url_A: http://22.10.194.49:8080/api/udp-dpp-o-001/E34402OUsInf/operation/roleuser/role/group
+  roleuser_A: http://22.10.194.49:8080/api/udp-dpp-o-001/E34402OUsInf/operation/roleuser
+  #  url: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  #  roleuser: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser
+  #  url_S: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  #  roleuser_S: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser
+  #  url_T: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+  #  url_P: http://82.186.55.172:8080/api/udp-dpp-001/E34402InfMng/operation/roleuser/role/group
+
+  groupid_S: "7"
+  groupid_D: "2"
+  groupid_T: "9"
+  groupid_P: "8"
+  groupid_A: "0"
+  groupid_B: "10"
+  groupid_C: "0"
+  groupid_E: "0"
+  source: UDP-APLT
+  ftp:
+    ipAddr: 22.11.121.13
+    port: 21
+    userName: APLTUsr
+    #    pwd:Udpaplt02!
+    pwd: BENC(U8zP2ryFs8pSq8P0U3ZA2g==,keyIdent:421CAAB7)
+      #    A92C282A3265A4AFBF66EC0C7DC5962F
+      #    pwd: Zyglb0c!
+    # FTP 主目录/开始配置子目录
+    path:
+    # FTP 重连次数
+    retryConnCount: 3
+    # FTP 重连间隔时间，单位为秒
+    retryInterval: 3
+    #    本地临时目录
+    localpath: /home
+  #    通过P5调用展现层相关信息
+  basic-info:
+    # 网关路径
+    context: "E34402CTX"
+    # 网关编码
+    client: "E34402GWG004"
+    # 应用编码
+    service: "E34402AuthBt"
+    service_new: "E34402PrdInf"
+    service3: "E34402InfMng"
+    # 网关地址
+    url: ""
+    # 目标编码
+    serCode: "E34402AuthBt"
+
+dlake:
+  authorityApplyUrl: http://22.11.54.183:18087/dbus/dlake-cluster_default/dbus-task/api/authority/apply
+  checkSqlUrl: http://22.11.54.183:18087/dataTask/checkSql
+  checkUdpDateUrl: http://22.11.54.183:18087/dataTask/checkPartition
+  getTableAvgSizeUrl: http://22.11.54.183:18087/dataTask/getPartitionSize
+  #  authorityApplyUrl: http://22.11.220.151:18000/dbus/dlake-cluster_default/dbus-task/api/authority/apply
+  #  checkSqlUrl: http://22.11.55.86:18086/dataTask/checkSql
+  #  checkUdpDateUrl: http://22.11.55.86:18086/dataTask/checkPartition
+  #  getTableAvgSizeUrl: http://22.11.55.86:18086/dataTask/getPartitionSize
+  #  fileTransUrl: http://22.11.54.183:18087/data/file/trans
+  fileTransUrl: http://82.187.21.141/dcmpa/T20501filsvr/data/file/trans
+  authorityType: project
+  size: 1,5,40
+  date: 365,31,1,1
+  appz: 29991231
+  selDate: 31
+  edwSysId: up
+  getStatusUrl: http://22.11.54.183:18087/dataTask/getStatus
+  updatePriorityUrl: http://22.11.54.183:18087/dataTask/updatePriorityByApplicationId
+  getValueUrl: http://22.11.54.183:18089/redisInfo/getValue
+
+employee:
+  url: http://22.11.121.46:8080/V1/eduVo/queryBasicInformation
+  formatVer: 01
+
+dacp:
+  # 协同平台开发环境
+  # url: http://22.11.118.212:18081
+  url: http://81.88.163.77:18081
+  #  url: http://22.11.213.57:18082
+  completeTasks: /common/flow-engine/completeBatchTask
+  startProcess: /common/flow-engine/startProcess
+  stopProcess: /common/flow-engine/stopProcess
+  v2startProcess: /dacp/data-apply-v2/startProcess
+  taskList: /common/flow-engine/taskList
+  completeState: "null"
+  autoApprover: "1761321"
+
+tsf:
+  swagger:
+    enabled: true
+
+idex:
+  url: https://22.11.118.179/openapi/oauth2/analystplatform/idex
+
+
+webConfig:
+  #  tioneUrl: http://22.11.110.132:80
+  dppUrl: http://onedata.t2.bocsys.cn/onedata/user/login
+  dppFromURL: http://onedata.t2.bocsys.cn/onedata/user/login?fromUrl=http://22.87.100.55:7000/home
+  dppUrl_S: http://onedata.t2.bocsys.cn/onedata/user/login
+  dppFromURL_S: http://onedata.t2.bocsys.cn/onedata/user/login?fromUrl=http://22.87.100.55:7000/home
+  dppEnterURL_S: http://127.0.0.1:8082/
+  dppEnterURL_D: http://127.0.0.1:8081/
+  biWebURL: http://22.11.121.17:8080/bi
+  biWebURL_P: http://81.89.133.3:8080/bi
+  messageURL: http://22.11.213.157:18081
+  approvalUrl: http://22.11.142.101/onedata/user/login?fromUrl=http://127.0.0.1:8080
+  apltUrl_T: http://aplt-s.t.bocsys.cn:7002/
+  apltUrl_P: http://aplt-s.t.bocsys.cn:7003/
+  fileSize: 20
+  dppFromUrl_BI: http://onedata.t2.bocsys.cn/onedata/user/login?fromUrl=http://127.0.0.1:8081/bi/list # # M-202602-00274
+
+
+ftp:
+  ip: 81.89.133.6
+  port: 21
+  username: apltftp
+  # password: PwdXa22o2nian
+  password: BENC(38btxqtefCLIjawLTQ2z5A==,keyIdent:421CAAB7)
+  path: upload
+  hivescriptpath: /aplt/
+
+tbdsclient:
+  ip: 22.11.124.252
+  port: 22
+  username: asvr01
+  password: BENC(hrOFIJiMnWnzC10H7WEPmQ==,keyIdent:421CAAB7)
+  hivescriptpath: /home/asvr01/jyl8384/kill_v2.sh
+
+tione:
+  config:
+    describeHistoryFlows:
+      xTcService: tiflow
+      xTcAction: DescribeHistoryFlows
+      xTcVersion: "2021-01-25"
+    deleteFlow:
+      xTcService: tiflow
+      xTcAction: DeleteFlow
+      xTcVersion: "2021-01-25"
+    deleteUserHeader: # 删除TiOne用户
+      xTcService: ti-auth
+      xTcAction: DeleteUsers
+      xTcVersion: "2020-10-10"
+    deleteGroupHeader: # 删除TiOne项目
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/DeleteAppGroup
+      xTcVersion: "2020-10-10"
+    getUsersHeader:
+      xTcService: ti-auth
+      xTcAction: DescribeUsers
+      xTcVersion: "2020-10-10"
+    createGroupHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/CreateAppGroup
+      xTcVersion: "2020-10-10"
+    createUserHeader:
+      xTcService: ti-auth
+      xTcAction: CreateUser
+      xTcVersion: "2020-10-10"
+    addGroupUserHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/CreateMembers
+      xTcVersion: "2020-10-10"
+    deleteGroupUserHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/DeleteMember
+      xTcVersion: "2020-10-10"
+    describeAppGroupsHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/DescribeAppGroups
+      xTcVersion: "2020-10-10"
+    getAvailableAppGroupResourcesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/GetAvailableAppGroupResources
+      xTcVersion: "2020-10-10"
+    getTotalAppGroupResourcesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/GetTotalAppGroupResources
+      xTcVersion: "2020-10-10"
+    describeModelsHeader:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/DescribeModels
+      xTcVersion: "2020-10-12"
+    getGroupUserHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/DescribeMembers
+      xTcVersion: "2020-10-10"
+    createDataSourceHeader:
+      xTcService: ti-data-center-proxy
+      xTcAction: CreateDataSource
+      xTcVersion: "2020-10-12"
+    describeDataSourceListHeader:
+      xTcService: ti-data-center-proxy
+      xTcAction: DescribeDataSourceList
+      xTcVersion: "2020-10-12"
+    deleteDataSourceHeader:
+      xTcService: ti-data-center-proxy
+      xTcAction: DeleteDataSource
+      xTcVersion: "2020-10-12"
+    createSecretKeyHeader:
+      xTcService: ti-auth
+      xTcAction: CreateSecretKey
+      xTcVersion: "2020-11-19"
+    getSecretKeyListHeader:
+      xTcService: ti-auth
+      xTcAction: GetSecretKeyList
+      xTcVersion: "2020-11-19"
+    getTotalBusinessResourcesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/GetTotalBusinessResources
+      xTcVersion: "2020-10-10"
+    getClusterAvailableResourcesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/GetClusterAvailableResources
+      xTcVersion: "2020-10-10"
+    createTIDataCenterDataSourceHeader:
+      xTcService: ti-dc-data-source-backend
+      xTcAction: CreateTIDataCenterDataSource
+      xTcVersion: "2021-06-06"
+    deleteTIDataCenterDataSourceHeader:
+      xTcService: ti-dc-data-source-backend
+      xTcAction: DeleteTIDataCenterDataSource
+      xTcVersion: "2021-06-06"
+    describeTIDataCenterDataSourcesHeader:
+      xTcService: ti-dc-data-source-backend
+      xTcAction: DescribeTIDataCenterDataSources
+      xTcVersion: "2021-06-06"
+    describeFlowsHeader:
+      xTcService: tiflow
+      xTcAction: DescribeFlows
+      xTcVersion: "2021-01-25"
+    describeFlowMetaInfoHeader:
+      xTcService: tiflow
+      xTcAction: DescribeFlowMetaInfo
+      xTcVersion: "2021-01-25"
+    describeLastExecutionHeader:
+      xTcService: tiflow
+      xTcAction: DescribeLastExecution
+      xTcVersion: "2021-01-25"
+    describeOutputPathHeader:
+      xTcService: tiflow
+      xTcAction: DescribeOutputPath
+      xTcVersion: "2021-01-25"
+    createEncryptFileHeader:
+      xTcService: tiflow
+      xTcAction: CreateEncryptFile
+      xTcVersion: "2021-01-25"
+    describeEncryptFileHeader:
+      xTcService: tiflow
+      xTcAction: DescribeEncryptFile
+      xTcVersion: "2021-01-25"
+    downloadModelHeader:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/DownloadModel
+      xTcVersion: "2020-10-12"
+    exportFlowHeader:
+      xTcService: tiflow
+      xTcAction: ExportFlow
+      xTcVersion: "2021-01-25"
+    downloadFileHeader:
+      xTcService: ti-static-file-server
+      xTcAction: DownloadFile
+      xTcVersion: "2021-06-06"
+    describeServiceGroups:
+      xTcService: ti-ems
+      xTcAction: DescribeServiceGroups
+      xTcVersion: "2020-10-13"
+    describeAPIConfigs:
+      xTcService: ti-ems
+      xTcAction: DescribeAPIConfigs
+      xTcVersion: "2021-08-10"
+    deleteAPIConfig:
+      xTcService: ti-ems
+      xTcAction: DeleteAPIConfig
+      xTcVersion: "2020-10-13"
+    describeClusterInfosHeader:
+      xTcService: ti-ems
+      xTcAction: DescribeClusterInfos
+      xTcVersion: "2020-10-13"
+    describeConfigMapsHeader:
+      xTcService: ti-ems-server
+      xTcAction: DescribeConfigMaps
+      xTcVersion: "2020-10-13"
+    describeSecretsHeader:
+      xTcService: ti-ems-server
+      xTcAction: DescribeSecrets
+      xTcVersion: "2020-10-13"
+    describeRegistrysHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: DescribeRegistrys
+      xTcVersion: "2020-10-10"
+    describeImagesHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: DescribeImages
+      xTcVersion: "2020-10-10"
+    describeTemplatesHeader:
+      xTcService: ti-template-server
+      xTcAction: Template/DescribeTemplates
+      xTcVersion: "2020-10-13"
+    describeTemplateVersionsHeader:
+      xTcService: ti-template-server
+      xTcAction: Template/DescribeTemplateVersions
+      xTcVersion: "2020-10-13"
+    createServiceHeader:
+      xTcService: ti-ems-server
+      xTcAction: CreateService
+      xTcVersion: "2020-10-13"
+    downloadModelAsyncHeader:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/DownloadModelAsync
+      xTcVersion: "2021-11-01"
+    describeAsyncTaskHeader:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/DescribeAsyncTask
+      xTcVersion: "2021-11-01"
+    downLoadModelFileHeader:
+      xTcService: ti-model-server
+      xTcAction: DownloadFile
+      xTcVersion: "2021-11-01"
+    createModelHeader:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/CreateModel
+      xTcVersion: "2020-10-12"
+    describeUploadKeyHeader:
+      xTcService: ti-file-manager
+      xTcAction: FileManager/DescribeUploadKey
+      xTcVersion: "2021-06-06"
+    putObjectHeader:
+      xTcService: ti-file-manager
+      xTcAction: FileManager/PutObject
+      xTcVersion: "2021-06-06"
+    describeModelDetail:
+      xTcService: ti-model-server
+      xTcAction: ModelServer/DescribeModel
+      xTcVersion: "2020-10-12"
+    createAPIConfigDetailHeader:
+      xTcService: ti-ems-server
+      xTcAction: CreateAPIConfig
+      xTcVersion: "2020-10-13"
+    updateAPIConfigHeader:
+      xTcService: ti-ems-server
+      xTcAction: UpdateAPIConfig
+      xTcVersion: "2020-10-13"
+    describeAPIConfigHeader:
+      xTcService: ti-ems-server
+      xTcAction: DescribeAPIConfig
+      xTcVersion: "2020-10-13"
+    modifyServiceHeader:
+      xTcService: ti-ems-server
+      xTcAction: ModifyService
+      xTcVersion: "2020-10-13"
+    deleteServiceHeader:
+      xTcService: ti-ems-server
+      xTcAction: DeleteService
+      xTcVersion: "2020-10-13"
+    describeMonitorDataHeader:
+      xTcService: ti-ems-server
+      xTcAction: DescribeMonitorData
+      xTcVersion: "2020-10-13"
+    registerBusinessModule:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/BusinessModule/RegisterBusinessModule
+      xTcVersion: "2020-10-10"
+    describeBusinessModules:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/BusinessModule/DescribeBusinessModules
+      xTcVersion: "2020-10-10"
+    deleteBusinessModule:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/BusinessModule/DeleteBusinessModule
+      xTcVersion: "2020-10-10"
+    pullImageHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: PullImage
+      xTcVersion: "2020-10-10"
+    describeImageTasksHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: DescribeImageTasks
+      xTcVersion: "2020-10-10"
+    checkImageVersionInProjectHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: CheckImageVersionInProject
+      xTcVersion: "2021-07-15"
+    describeNotebookInstancesHeader:
+      xTcService: ti-notebook-server
+      xTcAction: Notebook/DescribeNotebookInstances
+      xTcVersion: "2020-10-16"
+    describeNotebooksHeader:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/DescribeNotebooks
+      xTcVersion: "2024-12-12"
+    describeFileDirectoryHeader:
+      xTcService: ti-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/DescribeFileDirectory
+      xTcVersion: "2024-12-12"
+    getRelatedBusinessModulesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/GetRelatedBusinessModules
+      xTcVersion: "2020-10-10"
+    getRelatedAppGroupsHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/GetRelatedAppGroups
+      xTcVersion: "2020-10-10"
+    importFlowHeader:
+      xTcService: tiflow
+      xTcAction: ImportFlow
+      xTcVersion: "2021-01-25"
+    describeUserRolesHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/AppGroup/DescribeUserRoles
+      xTcVersion: "2020-10-10"
+    createTemplateHeader:
+      xTcService: ti-template-server
+      xTcAction: Template/CreateTemplate
+      xTcVersion: "2020-10-13"
+    describeTemplateVersionHeader:
+      xTcService: ti-template-server
+      xTcAction: Template/DescribeTemplateVersion
+      xTcVersion: "2020-10-13"
+    createTemplateVersionHeader:
+      xTcService: ti-template-server
+      xTcAction: Template/CreateTemplateVersion
+      xTcVersion: "2020-10-13"
+    setProjectSpaceQuota:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/SetProjectSpaceQuota
+      xTcVersion: "2020-10-10"
+    createFlowHeader:
+      xTcService: tiflow
+      xTcAction: CreateFlow
+      xTcVersion: "2021-01-25"
+    describeImageTaskHeader:
+      xTcService: ti-image-admin-svr
+      xTcAction: DescribeImageTask
+      xTcVersion: "2020-10-10"
+    createHadoopUserHeader:
+      xTcService: ti-dc-data-source-backend
+      xTcAction: CreateHadoopUser
+      xTcVersion: "2021-06-06"
+    saveFlowHeader:
+      xTcService: tiflow
+      xTcAction: SaveFlow
+      xTcVersion: "2021-01-25"
+    describeFlowParamHeader:
+      xTcService: tiflow
+      xTcAction: DescribeFlowParam
+      xTcVersion: "2021-01-25"
+    modifyFlowParamHeader:
+      xTcService: tiflow
+      xTcAction: ModifyFlowParam
+      xTcVersion: "2021-01-25"
+    ModifyBusinessModuleHeader:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/BusinessModule/ModifyBusinessModule
+      xTcVersion: "2020-10-10"
+    RunFlowHeader:
+      xTcService: tiflow
+      xTcAction: RunFlow
+      xTcVersion: "2021-01-25"
+    describeBatchJobFlowModelInfoHeader:
+      xTcService: tiflow
+      xTcAction: DescribeBatchJobFlowModelInfo
+      xTcVersion: "2021-01-25"
+    saveFullFlowAsModelHeader:
+      xTcService: tiflow
+      xTcAction: SaveFullFlowAsModel
+      xTcVersion: "2021-01-25"
+    importBatchJobFlowFromModelHeader:
+      xTcService: tiflow
+      xTcAction: ImportBatchJobFlowFromModel
+      xTcVersion: "2021-01-25"
+    startNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/StartNotebook
+      xTcVersion: "2024-12-12"
+    stopNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/StopNotebook
+      xTcVersion: "2024-12-12"
+    deleteNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/DeleteNotebook
+      xTcVersion: "2024-12-12"
+    createNotebookImage:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/CreateNotebookImage
+      xTcVersion: "2024-12-12"
+    getAllAvailableAppGroupResources:
+      xTcService: ti-resource-server
+      xTcAction: ResourceServer/Resources/GetAllAvailableAppGroupResources
+      xTcVersion: "2020-10-10"
+    describePlatformImages:
+      xTcService: ti-image-admin-svr
+      xTcAction: DescribePlatformImages
+      xTcVersion: "2020-10-10"
+    describeTIDataCenterDataSourcePathDetails:
+      xTcService: ti-train-data-center
+      xTcAction: DescribeTIDataCenterDataSourcePathDetails
+      xTcVersion: "2021-06-06"
+    describeDatasets:
+      xTcService: ti-train-data-center
+      xTcAction: DescribeDatasets
+      xTcVersion: "2021-06-06"
+    describeHadoopClustersForSelect:
+      xTcService: ti-dc-data-source-backend
+      xTcAction: DescribeHadoopClustersForSelect
+      xTcVersion: "2021-06-06"
+    createNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/CreateNotebook
+      xTcVersion: "2024-12-12"
+    modifyNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: ModifyNotebook
+      xTcVersion: "2024-12-12"
+    describeNotebookSecondaryStatus:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/DescribeNotebookSecondaryStatus
+      xTcVersion: "2024-12-12"
+    importBatchJobFlowFromModel:
+      xTcService: tiflow
+      xTcAction: ImportBatchJobFlowFromModel
+      xTcVersion: "2021-01-25"
+    describeNotebook:
+      xTcService: ti-cloud-notebook-server
+      xTcAction: /trpc.ticloud.notebook.NotebookManager/DescribeNotebook
+      xTcVersion: "2024-12-12"
+    modifyFlow:
+      xTcService: tiflow
+      xTcAction: ModifyFlow
+      xTcVersion: "2021-01-25"
+
+    # Tione的集群ID，和TBDS531相对应
+    tioneClusterId: 1718535767833182767
+    # Tione的集群名称
+    tioneClusterName: 平台内置大数据集群
+    # Tione生产态的集群ID
+    tioneProductClusterId: 1778192167999635456
+    # Tione生产态的集群名称
+    tioneProductClusterName: 平台内置大数据集群
+    secretId: 16111e9bb6ca4708abb0b4db2f
+    secretKey: fd46f3cb84c141ffa52dd9c8d6
+    produceHost: 82.201.45.50
+    produceUrl: http://82.201.45.50/gateway/
+    produceBaseUrl: http://82.201.45.50/
+    businessId: 1
+    businessName: "公共业务"
+    uin: "superadmin"
+    type: "internal"
+    appGroupAdmins: "superadmin" # 支持多个，逗号隔开
+    roles: "ProjectMember,AnnotationAdministrator,AlgorithmProvider" # 支持多个，逗号隔开
+    switch: true # tione请求开关
+    hdfsDataSource: "TYPE_DATA_SOURCE_TBDS_HDFS"
+    hiveDataSource: "TYPE_DATA_SOURCE_TBDS_HIVE"
+    clusterId: "global"
+    clusterName: "本地集群"
+    tioneFlowExportPath: "/aplt/flowtemp"
+    tioneProFlowUrl: http://{0}/studio/static/viewport/index.html?flowId=
+    tioneSkipLink: http://{0}/login?TiBusinessId={1}&TiProjectId={2}&s_url=
+    queryNotebookInfo: http://{0}/one/notebook/detail/{1}?detail=info
+    openNotebookJupyter: http://{0}/one/notebook/redirectjupyter/{1}?ide=jupyter
+    openNotebookVscode: http://{0}/tmp/one/notebook/redirectjupyter/{1}?ide=vscode
+    openFlowInfo: http://{0}/studio/static/viewport/index.html?flowId=
+    connectTimeOut: 800000
+    readTimeOut: 800000
+
+# 数据字典
+eddp:
+  #  url: http://22.10.248.68:8098
+  url: http://22.11.212.205:8098
+  serCode: E34700AP0006
+  # 连接超时时间，单位毫秒，1000毫秒为1秒
+  tableListUrl: http://22.11.213.99:8098/getTmdInst/getInstInfo # 分页模糊查询表清单数据
+  tableInfoUrl: http://22.11.213.99:8098/getTmdInst/getStrUctureByTable # 根据表名称查询表结构数据
+  tableDataUrl: http://22.87.100.70:8080/eddp-api/EDDP-CLUSTER_default/eddp-api/getTmdInst/table/exampleData # 查询样例数据
+  tableAreaCodeUrl: http://22.11.213.99:8098/getTmdInst/getAreaTableCount # 查询不同区域的表数量
+  tableListByTableName: http://22.11.213.99:8098/getTmdInst/getTableDetailByTable # 根据表名查询表清单数据
+  tableOrgTypeUrl: http://22.11.213.99:8098/getTmdInst/getColumnByIsOrgAndTableName # 根据表名查询机构号
+  systemName: UDP-DLAKE
+  switch: false # 字典开关
+  notifyDelUserResult: http://22.11.214.226:8098/digitalAsset/notifyDelUserResult # 通知删除用户状态
+  notifyDelRentResult: http://22.11.214.226:8098/digitalAsset/notifyDelRentResult # 通知删除租户状态
+  getRentAcountListByUser: http://22.11.214.226:8080/eddp-api/eddp-cluster/E34700AP0006/digitalAsset/getRentAccountListByUser # 根据用户编号，查询用户管理的租户列表集合
+  notifyBatchAddUserResult: http://22.11.214.226:8098/digitalAsset/notifyBatchAddUserResult # 通知批量添加租户成员状态
+  getRentAccountUserList: http://22.11.212.205:8098/digitalAsset/getRentAccountUserList # 根据租户编号，查询数据专管员列表
+  cleanDataZone: http://22.11.214.226:8080/eddp-api/eddp-cluster/E34700AP0006/syncData/cleanDataZone # 由EDDP提供，删除租户内已加载的某个表对应的时间分区
+  #  addGroupTableName: http://22.11.213.17:8098/v1/handleGroupTableName
+  getModelUrl: http://22.11.213.83:8098/AlgModel/getModel # 查看模型的登记详情信息
+  getReportUrl: http://82.202.38.75:8080/eddp-api/eddp-cluster/E34700AP0006/DDReport/queryItemInfo # 查看报表的登记详情信息
+  parentId: dc9e4da00e6841269a62181e580e6795
+  askDataUrl: http://22.11.147.116:8098/v1/aiask/chat
+
+
+  p5:
+    client: "E34700GWG000"  # 网关编码
+    context: "eddp-api"  # 网关路径
+    service: "E34700AP0006"  # 应用编码
+    apiCode:
+      addGroupTableName: "v1/handleGroupTableName"
+      getRegisterLabelInfo: "v1/label/getLabelListByCode"
+      getLabelByCodeForCenter: "v1/label/getLabelByCodeForCenter"
+      notifyBatchDelUserResult: "v1/digitalAsset/notifyBatchDelUserResult" #回调字典批量删除用户状态
+      getRepList: "v1/repManaAplt/getRepList" #调字典查询已登记报表
+      saveOrUpdateRep: "v1/repManaAplt/saveOrUpdateRep"
+      checkFirstDept: "v1/repManaAplt/checkFirstDept"
+      adminSubRep: "v1/repManaAplt/adminSubRep"
+      deleteApprRep: "v1/repManaAplt/deleteApprRep"
+      getItemDictList: "v1/repManaAplt/getItemDictList"
+
+boc:
+  sys:
+    message:
+      filters:
+        provider-url-skip-write-list:
+          - '**/**'
+        sender-url-skip-write-list:
+          - '**/**'
+
+base:
+  header:
+    sysCode: E34403
+
+entityCode: "003"
+
+ribbon:
+  ReadTimeout: 80000
+  ConnectTimeout: 80000
+
+
+transaction:
+  route:
+    globalServices:
+      - unit-routing-server
+      - C09911GW0000
+      - C05011GWG000
+      - C11511gatway
+      - E34402GWG001
+    failover: # 自动同城切换(就近路由)开关 非必须 默认为false
+      auto: true
+
+
+# 需外调的组件信息
+c-hrm: # 人力资源
+  basic-info:
+    client: "C09911GW0000"  # 网关编码
+    context: "hrmservice"  # 网关路径
+    service: "C09911P7CHRM"  # 应用编码
+    url: "V1/employee/getBasicInfo"  # 接口url
+    serCode: "C09911GW0000" # 目标编码
+    empInfoList: "V1/employee/getEmpInfoList"
+c-org: # 机构
+  basic-info:
+    client: "C05011GWG000"  # 网关编码
+    context: "INMCONTEXT"  # 网关路径
+    service: "C05011P7CINM"  # 应用编码
+    # 接口url
+    tree: "v1/transfer/org/tree"
+    treeList: "v1/transfer/org/treeList"
+    batchQueryOrgInfo: "v1/transfer/org/batchQueryOrgInfo"
+    specifyRange: "v1/transfer/org/specifyRange"
+    serCode: "C05011GWG000" # 目标编码
+    headOffice: "00001"
+    bocsoft: "M2534"
+    orgUnit: "A0001"
+    orgUnitAbroad: "A0035"
+    orgUnitCompany: "IM001"
+    orgUnitCCompany: "S0003"
+    treeType: "0"
+    orgTpCode: "8"
+    minimum: "v1/transfer/org/minimum" # M-202602-00274
+dbsp:
+  formatVer: "01"
+  apiVer: "01"
+  shardingType: "09"
+  msgLvl: "1"
+  msgStatus: "1"
+  zipMethod: "00"
+  encryptFlag: "0"
+  parentTxnSerNo: "0000000000000000"
+
+c-dmpa:
+#  url: http://22.11.212.123:8080
+#  url: http://22.11.185.177:8081
+  client: "C11212GWG000"  # 网关编码
+  context: "C11212CTX"  # 网关路径
+  service: "C11212AP0001"  # 应用编码
+  service4: "C11212AP0004"  # 宽表服务编码
+  serCode: "C11212GWG000"  #（在p5的注册的服务编码）
+  apiCode:
+    deleteWorkFlow: "v1/deleteWorkFlowByWorkName"
+    workflowStates: "v1/workflow/getCreateStates"
+    getTableRemainingInfo: "/v1/getTableRemainingInfo"
+    queryAffectedWorkflow: "v1/queryAffectedWorkflow"
+    deleteProductSheetById: "v1/publish/deleteProductSheetById"
+    getWhiteList: "v1/checkInactiveCustomerByLabelCode"
+    queryLabelDomain: "/v1/queryLabelDomain"
+
+t-kbp:
+  client: "T20591GWG001"  # 网关编码
+  context: "T20591CTX"    # 网关路径
+  service: "T20591PD0001"   # 应用编码
+  serCode: "T20591GWG001"  #（在p5的注册的服务编码）
+  apiCode:
+    queryCatalog: "v1/assistant/knowledge/queryCatalog"   #查询助手(系列)目录和标签接口
+
+
+importData:
+  maxSize: 140
+  userMaxCount: 5
+  platformMaxCount: 20
+
+# 项目制相关配置
+project:
+  # 数据处理工具列表
+  bi: "bi"
+  tione: "tione"
+  idex: "idex"
+  # 数据云表
+  ireport: "ireport"
+  dataStation: "dataStation"
+  toolList:
+    - label: bi
+      value: ${project.bi}
+    - label: tione
+      value: ${project.tione}
+    - label: idex
+      value: ${project.idex}
+    - label: ireport
+      value: ${project.ireport}
+    - label: dataStation
+      value: ${project.dataStation}
+cronjob:
+  getstatusSleep: 10000
+  getstatusMaxdata: 100
+  successCode: "200"
+  retryCount: 2
+  retryWaittime: 30000
+  # splitSymbol: "\u0001\\|\u0001"
+  insertMaxdata: 20000
+  deleteTime: 30
+  dataPath: "/home/datasync/data"
+  runningPath: "/home/datasync/running"
+  successPath: "/home/datasync/success"
+  failPath: "/home/datasync/fail"
+  otherPath: "/home/datasync/other"
+  deletePath: "/home/datasync"
+
+tbds531:
+  krbConf: /appuser/aplt/kerberos
+  ftpKeytabRelativePath: keytab
+  ftpKeytabAbsolutePath: /share/keytab
+  localKeytabPath: /appuser/keytab
+  clusterId: tbds-2jofbvf6
+  clusterNamespace: user2Cluster
+  hdfsAdminUser: aplt_admin2
+  hdfsAdminPrincipal: aplt_admin2@TBDS-Q16RTLPU
+  hdfs:
+    hdfsSite: hdfs-site-test
+    coreSite: core-site-test
+    disableCache: true
+    failoverMaxAttempts: 3
+    retryMaxAttempts: 3
+  hive:
+    timeout: 60
+    principal: hadoop/_HOST@TBDS-Q16RTLPU # 公共
+    driverClassName: org.apache.hive.jdbc.HiveDriver
+    url: jdbc:hive2://t10bx1tbdsu2master03:2181,t10bx1tbdsu2master04:2181,t10bx1tbdsu2master05:2181,t10bx1tbdsu2master06:2181,t10bx1tbdsu2master07:2181/default;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2
+    routerCrossCluster: thrift://82.203.33.61:48869,thrift://82.203.33.62:48869
+    selfClusterName: usercluster2
+  gbase:
+    url: hdp://aplt_admin1@82.203.33.63:4007
+  wedata:
+    resourcePath: /datastudio/resource
+    endpoint: wedata.api3.tbds.t1.bocsys.cn
+    #userRole: 308335260844669630
+    userRole: 308335260676890624,308335260844662784
+    timeout: 60
+    workFlowExportPath: /appuser/workflowtemp/
+    originDomain: wedata.o.tbds.t1.bocsys.cn
+    retryCount: 60
+    retryWaittime: 20000
+    dataSourceKeyword: router_cross_cluster
+  tbds:
+    endpoint: tbdsnew.api3.tbds.d.bocsys.cn
+    connectTimeout: 15000
+    readTimeout: 60000
+  sso:
+    tcsUrl: http://sso.tbds.d1.bocsys.cn/v3/sso
+    redirectUrl: http://wedata.o.tbds.d1.bocsys.cn/studio/datadev/dataexploration?from=udp-aplt
+    workflowUrl: http://wedata.o.tbds.d1.bocsys.cn/studio/datadev/workflow?from=udp-aplt-workflow
+    opsUrl: http://wedata.o.tbds.d1.bocsys.cn/studio/ops/overview?from=udp-aplt-ops
+  distcp:
+    switch: on #开关 on off
+    fileSize: 50 #50GB
+
+##以下为中台的敏感配置参数解密配置
+application:
+  property-decipher:
+    decryptorClassName: com.bocsoft.dbsp.decipher.hsm.DefaultHsmPropertyDecryptor
+    hsm:
+        decrypt-key: XT31A2-UG8YTN-5XK50GU
+hsm:
+  connectTimeout: 6000
+  connectionRequestTimeout: 30000
+  socketTimeout: 60000
+  #url: https://22.11.139.153:18081/csmp-api/csmp-cryptor
+  url: https://82.186.46.226:18081/csmp-api/ST0081CSGT02
+
+secretId: UDP-APLT
+secretKey: CeVLVG+lnD6br6LH9UPgYGD0NVnctXybwCEn0cNusSQ=
+#secretKey: ahe1BoMJkQGqIKE5vauUd8GZz8laOlvza5djakhes/c=  #UAT
+#rootCert: MIIDpzCCAo+gAwIBAgIJAOcUh2Rzn6zOMA0GCSqGSIb3DQEBBQUAMGkxCzAJBgNVBAYTAkNOMQswCQYDVQQIDAJiajELMAkGA1UEBwwCYmoxFjAUBgNVBAoMDWJhbmsgb2YgY2hpbmExFjAUBgNVBAsMDWJhbmsgb2YgY2hpbmExEDAOBgNVBAMMB2NhX3Rlc3QwIBcNMjExMDI2MDAzMTI2WhgPMjEyMTEwMDIwMDMxMjZaMGkxCzAJBgNVBAYTAkNOMQswCQYDVQQIDAJiajELMAkGA1UEBwwCYmoxFjAUBgNVBAoMDWJhbmsgb2YgY2hpbmExFjAUBgNVBAsMDWJhbmsgb2YgY2hpbmExEDAOBgNVBAMMB2NhX3Rlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDwQl1U3XxSUlpw7s8kRxowt9+kfVbLH8TPilBszF5kyODQYdfnkTQduUK15dYOWGSf1uVRYl3MH9aSb5sDK9jVqADO/wKqzhMgAHVfG0jDQGNgiHEGZ04GbNhMV71jf6RS0OkxjM3bsA3xL2KVFbS273Xe+k+6cDDEpbVUKapT2JUNJfAnwT64uH/F+0WVSfwT5Yn1Ejc1HOdDr/bRyHLmuCi+SIfUSMPgZ9uRStzUnjC6MaxXncZ9d1VRncXy637V2MIch6kckIHDx3wap0BoQ3ctSoPc1yiwZlKIdLsf6BgW7quW2jL23hkXVGSvxDidGLgZ9rIh95EQWJFHgqWTAgMBAAGjUDBOMB0GA1UdDgQWBBR4wz98EGlmmC1GtfyY2C6zS+ifeTAfBgNVHSMEGDAWgBR4wz98EGlmmC1GtfyY2C6zS+ifeTAMBgNVHRMEBTADAQH/MA0GCSqGSIb3DQEBBQUAA4IBAQCiCSGAjslMn3sYl2EHbky/K0EiS/umcLi5n6w9DjEvj4gp4kBBwI7vkWMOuBsyZ2EKy159gU9FKxPVfOJqJV7BCVUapDfDzYhiUgh0rfGt6L2dJ9qEEJ+BCjtrJ+VjGltP0OzcnRXWgv8IPpwOKpL8f1xMDACY8bgqa+rahqPAD/wz5J4Xpqwye9LxGuWpfrQAA49SPZyWavUeKwE3z9ze11KVQgzFMD8FyVOlbhqUOxlo2QRRd8m0UGSLIOOxgmqYwCFyFgRd02USj6fpkY05BAYP9PjmaM/I45+4fT92hvkVTzgAF8zJ1v6jH2GhRdGchCH17Ehg2TrvOm2SS5ie
+rootCert: MIIDkDCCAnigAwIBAgIBADANBgkqhkiG9w0BAQsFADBIMQswCQYDVQQGEwJDTjEOMAwGA1UEChMFQk9DSUMxKTAnBgNVBAsTIEJPQ0lDIFJvb3QgQ2VydGlmaWNhdGUgQXV0aG9yaXR5MB4XDTEyMDczMDE2MDAwMFoXDTMyMTIzMTE1NTk1OVowSDELMAkGA1UEBhMCQ04xDjAMBgNVBAoTBUJPQ0lDMSkwJwYDVQQLEyBCT0NJQyBSb290IENlcnRpZmljYXRlIEF1dGhvcml0eTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKfn06E5Bq0m9W3Qx39BqwLd3kuNub5jokSuQfG2JweCR20jaJldovh8yaTIqxyWeYJInXtqNNhnAyx7YNDtmH/kCR6FS6iZQ8OnFetGPDDE87ajTzar03rphG7FskKp7PqiXgBjZp47kepVdlNAtrJaNJbW3ySOWpw75IU2Ya+15iqDJL9q8AMptFL87Wapyzy0sSAisZu5gRXFcxZENC44SfFuetiIg8SOujDa3/HaNY57irr4THXHZ3J5K5pwAbcU5i2UFb3zOKnzU8MdnndYhcdkOq8zl2zlLP6Q7+0iBmyIuairM1bqQTK+y9d00fFxws0GKjMEe70WQxJTlBcCAwEAAaOBhDCBgTA/BglghkgBhvhCAQ0EMhYwR2VuZXJhdGVkIGJ5IHRoZSBTZWN1cml0eSBTZXJ2ZXIgZm9yIHovT1MgKFJBQ0YpMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBSlv9rx3aHL2wWpvZuNgNv3T3Xt+zANBgkqhkiG9w0BAQsFAAOCAQEAUBL3Ox+ni+V7lns4VxWypbYOOC9b9ydwjfv8H/2qdlc66PRgCVQaZngiEH4W4M1FsTrqGy6LuQWgOMKW5hu9YZoqzEHwL0pxkOVeYQ/ogyglH288dTm26Ce8YKRups4qcgHmGaTimz15Wyi+Q8XJtgSD2mqnZN08QM0h+HfWmM3yHlTQoTJSOxfN4lfObvUQAGwMgGR1wFEFDKQ3yTG1+x3eV3n5jo0nlKvetet3WoueCAdQWx8XJRyosoI78UJrs+dlnCWzjsMxJnabmp5KXrpnuG8GVvyl23Mzn8dcaVQjGy2pCHqB9GO4YTfaLZ6c+R5F66Z6cN9cX98NaH3VXQ==
+ecp:
+  switch: true              # 启用加解密插件
+  #  name: https://csmp-gateway  # S-CSMP微服务名称， 申请接入服务后提供
+  #  path: /csmp-api/csmp-cryptor/         # S-CSMP微服务路径， 申请接入服务后提供
+  name: https://ST0081GWGT02 # S-CSMP微服务名称， 申请接入服务后提供
+  path: /csmp-api/ST0081CSGT02/  # S-CSMP微服务路径， 申请接入服务后提供
+
+security:
+  storage-key: XT31A2-UG8YTN-5XK50GU
+
+
+#berc:
+#  sofa-sub-white-list:
+#    enable: true
+#    reg-list:
+#      - "[A-Za-z0-9]{6}GW[A-Za-z0-9]{4,}"
+#      - https://csmp-gateway
+#      - csmp-gateway
+
+
+llm:
+  modelName: "Qwen2-7B-Instruct"
+  chatUrl: "http://{0}:9666/v1/chat/completions"
+  maxTryTime: 3
+  stream-executor:
+    core-pool-size: 6
+    max-pool-size: 30
+    queue-capacity: 1000
+t-mtp:
+  p5:
+    client: "T10065GW0000"  # 网关编码
+    context: "T10065CTX"  # 网关路径
+    service: "T10065000002"  # 应用编码
+    apiCode:
+      completions: "v1/model-gw/chat/completions"
+  ragChatUrl: "http://81.88.145.235:8004/tmtp/rag/v1/chat/completions"
+  completions: "http://81.88.145.245:8003/v1/model-gw/chat/completions"
+  authorization: "Bearer sk-e0cd4e205bee440c9d050ddf8cd3f"
+  channel: "llm-chat-core"
+  maxTokens: 32678
+
+c-dmvk:
+  appKey: 123456
+  collectionName: kb_info_4
+  topK: 10
+  seriesName: ZHINENGYONGSHUYUANSHUJU
+  kbLabels: 00002_d_hive
+  p5:
+    client: C11213GWG002
+    context: C11213CTXRAG
+    service: C11213ESE001
+    apiCode:
+      rag: v1/rag/chat
+
+AutoMl:
+  expSubdatabaseName: "udp_ods_hive|udp_ods_hive_t1|udp_ods_hive_t2"
+  productTioneProjectId: "1669227135"
+  TioneProjectDatabase: "aplthive_flowmodel_0jw4h_p"
+  DataSourceId: "1799485953715208192"
+  proGroupNo: 0JW4h_p
+
+Yarn:
+  jobUrl: https://82.203.33.64:5005/ws/v1/cluster/apps?state={0}&queue={1}
+  resourcesUrl: https://82.203.33.64:5005/ws/v1/cluster/scheduler
+
+label-center-ftp:
+  ip: 22.10.242.171
+  port: 21
+  username: ld_cdmpa_ftp
+  password: BENC(PL78e/uNWXU3qy36K0b4Bw==,keyIdent:421CAAB7)
+  path: dmpafilepath/datatar/udpreceive
+
+t-dims:
+  client: "T20241GWG001"  # 网关编码
+  context: "T20241CTX"    # 网关路径
+  service: "T20241BS0000"   # 应用编码
+  serCode: "T20241GWG001"  #（在p5的注册的服务编码）
+  apiCode:
+    queryPkuuid:   #通过pkuuid调阅影像
+      url: "query-pkuuid"
+      version: "00"
+
+fxqReport:
+  groupNo: 00332_d
+  analystNo: "0000000" #调用rag接口传参userId，固定为0000000
+  orgDeptId: 1169A #调用rag接口传参机构号，固为数管部机构号
+  dbName: udpaplt1
+  tioneResultTable: t_tione_result #tione结果表
+  referenceTable: t_reference_table #释义表
+  featureTable: T_FEATURE_CUSNO #入湖基础表
+  targetTableName: t_final_result_wide
+  tmpTableName: tmp_etl_source
+
+
+c-itam:
+  client: "C10711GWG001"  # 网关编码
+  context: "C10711CTX"  # 网关路径
+  service: "C10711DATAEX"  # 应用编码
+  serCode: "C10711GWG001"  #（在p5的注册的服务编码）
+  environment: pro   #环境
+  systemUuid: subsysid-P9-UDP-APLT-f97ef92fe0a4
+  tenantName: UDP-APLT
+  contactUser: 7676181
+  phoneNumber: 18000000000
+  apiCode:
+    queryP8ModifyInfo: "v1/queryP8ModifyInfo"
+    generateSubscribeRelation: "v1/generateSubscribeRelation"
+
+aml:
+  groupNo: "00332_d"
+
+t-gcp:
+  client: "T20681GWG001"  # 网关编码
+  context: "pltopenapi"    # 网关路径
+  service: "T20681OPENAP" # 应用编码
+  serCode: "T20681L00012" #（在p5的注册的服务编码）
+  apiCode:
+    queryVertexOrEdge: "v1/C00008"
+    createVertexOrEdge: "v1/C00006"
+    deleteVertexOrEdge: "v1/C00007"
+  sm2PublicKey: "BM+C8DyOvWLAn1nXWofoXk2Tdr+L+tPVTyCOP6rGhytR2t3q353eCKjZrhaCk/wcQ7kbb6qh887tZvhZk+soTtw="
+  gcpUserName: UDPAPLT_MAPP
+  gcpPassword: UdpAplt#Tgcp!2026
+  gcpGraphInstance: UDP_APLT
+  gcpSourceNo: U4DS_UDPAPLT_M
+  gcpUserCount: 10
+  gcpDelimiter: "\u0001|\u0001"
+  gcpToolPath: /home/_7464535/lib/graph_importer
+  gcpDataSourcePath: /home/_7464535/gcp
+  gcpImportPlatformAddress: http://81.89.138.139:8080
+  gcpCsvFileRowLimit: 500000
+  gcpCsvFileSizeLimit: 1  #单位GB
+  gcpConnectTimeoutMillis: 10_000
+  gcpExecuteTimeoutMillis: 120_000
+  gcpExportDataToolPath: /home/aplt/gcptools/exportDataToCsv.sh
+  gcpImportDataToolPath: /home/aplt/gcptools/importData.sh
+
+
+  url: http://81.89.138.139/#/login
+  sourceNo: U4DS_UDPAPLT_Q
+  instance: UDP_APLT
+  username: UDPAPLT_QUERY
+  password: BENC(lCnRftSxJk79H2kDelwz9waMIPbkHaGvGIBM7S68i/s=,keyIdent:421CAAB7)
+  publicKey: 34VE92-HQLGJQ-LCEWQSY
+
+key-logs:
+  apiList:
+    - /addSpecialUser # 添加租户分析师用户
+    - /deleteUser # 删除用户
+    - /deleteUsers # EDDP删除用户
+    - /updateLoginTimes # 登录分析师工作台
+    - /generateToken # 跳转BI
+    - /generateBiToken # 跳转运行态BI
+    - /generateTioneToken # 跳转apiTione
+    - /generateWedataToken # 跳转wedata sql探索
+    - /generateWedataOmcToken # 跳转Wedata运维中心
+    - /generateIReportToken # 跳转数据云表或数据开发工具
+    - /dropHiveTable # 删除hive表
+    - /dropMppTable # 删除mpp表
+    - /dropHdfsTable # 删除hdfs文件
+    - /downloadSuccess # 下载数据(download服务)
+    - /uploadFile # 上传数据
+    - /apply/submit # 分析师提交申请数据
+    - /applysubmit # 字典申请数据
+    - /approval/submit # 审批申请数据、客群文件下发审批、开发态数据服务审批下发申请
+    - /productAddSubscribeApply # 运行态订阅数据申请
+    - /productAddSubscribeApproval # 运行态审批订阅申请
+    - /sendFileApply # 客群文件下发申请
+    - /productSendApply # 开发态数据服务下发申请
+    - /setModelProductRelation # 运行态工作流关联数据服务下发
+    - /releaseDataPush # 租户间数据推送申请
+    - /dataPushApproval # 租户间审批数据推送申请
+    - /releaseAutoModel # 画布模型发布运行态申请
+    - /productionModelApprovalSecond # 产品管理员审批画布模型发布运行态申请
+    - /releaseApply # sql工作流发布运行态申请
+    - /productionWorkflowApprovalSecond # 产品管理员审批sql工作流发布运行态申请
+    - /addAsoDataTrans # 运行态hive传输gbase
+    - /idexToBi # 开发态hive传输gbase
+    - /productionPublishApply # 发布标签申请
+    - /productionPublishApproval # 审批发布标签申请
+    - /getProWorkflowInstances

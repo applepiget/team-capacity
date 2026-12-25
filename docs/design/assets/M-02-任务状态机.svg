@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="516" viewBox="0 0 900 516" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title>M-02 任务状态机：8 状态 9 事件 72 组合，仅 17 条合法迁移</title>
+<desc>正向推进为主线，两条相邻回退为纠错，暂停与取消为旁路。虚线表示旁路迁移，实线表示正向推进与回退。</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<rect x="0" y="0" width="900" height="516" fill="#FCFCFD"/>
+
+<text x="450" y="26" text-anchor="middle" font-size="14" font-weight="500" fill="#1F2937">M-02 任务状态机 · 8 状态 × 9 事件 = 72 组合，仅 17 条合法</text>
+
+<path d="M585 122 C585 188 375 188 375 122" fill="none" stroke="#B54708" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="480" y="186" text-anchor="middle" font-size="11" fill="#B54708">退回</text>
+<path d="M830 122 C830 213 630 213 630 122" fill="none" stroke="#B54708" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="730" y="204" text-anchor="middle" font-size="11" fill="#B54708">退回</text>
+
+<g>
+<rect x="90" y="64" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="165" y="86" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">待开始</text>
+<text x="165" y="105" text-anchor="middle" font-size="11" fill="#667085">10 · 初始</text>
+</g>
+
+<g>
+<rect x="300" y="64" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="375" y="86" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">开发中</text>
+<text x="375" y="105" text-anchor="middle" font-size="11" fill="#667085">20</text>
+</g>
+
+<g>
+<rect x="510" y="64" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="585" y="86" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">功能测试中</text>
+<text x="585" y="105" text-anchor="middle" font-size="11" fill="#667085">30</text>
+</g>
+
+<g>
+<rect x="720" y="64" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="795" y="86" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">已交付正式版</text>
+<text x="795" y="105" text-anchor="middle" font-size="11" fill="#667085">40</text>
+</g>
+
+<g>
+<rect x="720" y="224" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="795" y="246" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">已投产</text>
+<text x="795" y="265" text-anchor="middle" font-size="11" fill="#667085">50 · 收尾</text>
+</g>
+
+<g>
+<rect x="510" y="224" width="150" height="58" rx="8" fill="#F2F4F7" stroke="#98A2B3" stroke-width="0.8"/>
+<text x="585" y="246" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">已关闭</text>
+<text x="585" y="265" text-anchor="middle" font-size="11" fill="#667085">60 · 终态</text>
+</g>
+
+<g>
+<rect x="90" y="384" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="0.8"/>
+<text x="165" y="406" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">已暂停</text>
+<text x="165" y="425" text-anchor="middle" font-size="11" fill="#667085">70 · 记住来源</text>
+</g>
+
+<g>
+<rect x="300" y="384" width="150" height="58" rx="8" fill="#F2F4F7" stroke="#98A2B3" stroke-width="0.8"/>
+<text x="375" y="406" text-anchor="middle" font-size="13" font-weight="500" fill="#1F2937">已取消</text>
+<text x="375" y="425" text-anchor="middle" font-size="11" fill="#667085">80 · 终态</text>
+</g>
+
+<path d="M240 93 H292" fill="none" stroke="#667085" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="268" y="82" text-anchor="middle" font-size="11" fill="#667085">START</text>
+<path d="M450 93 H502" fill="none" stroke="#667085" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="478" y="82" text-anchor="middle" font-size="11" fill="#667085">提测</text>
+<path d="M660 93 H712" fill="none" stroke="#667085" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="688" y="82" text-anchor="middle" font-size="11" fill="#667085">交付</text>
+
+<path d="M795 122 V220" fill="none" stroke="#667085" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="785" y="171" text-anchor="end" font-size="11" fill="#667085">投产</text>
+<path d="M720 253 H668" fill="none" stroke="#667085" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="694" y="241" text-anchor="middle" font-size="11" fill="#667085">关闭</text>
+
+<path d="M165 122 V380" fill="none" stroke="#B54708" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="155" y="248" text-anchor="end" font-size="11" fill="#B54708">PAUSE</text>
+<path d="M185 380 V124" fill="none" stroke="#B54708" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="195" y="308" text-anchor="start" font-size="11" fill="#B54708">RESUME</text>
+
+<path d="M240 413 H292" fill="none" stroke="#B54708" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="268" y="401" text-anchor="middle" font-size="11" fill="#B54708">CANCEL</text>
+
+<text x="450" y="474" text-anchor="middle" font-size="12" fill="#667085">PAUSE：10 / 20 / 30 / 40 → 70（写入 prev_status）　　RESUME：70 → 原状态（图中以回到 10 为代表）</text>
+<text x="450" y="494" text-anchor="middle" font-size="12" fill="#667085">CANCEL：10 / 20 / 30 / 40 / 70 → 80（终态）　　未列出的组合一律返回 2001</text>
+</svg>

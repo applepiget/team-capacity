@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "id": "A01",
+      "desc": "新账号首次登录 mustChangePwd=true",
+      "pass": true,
+      "detail": "{\"code\":200,\"mustChangePwd\":true}"
+    },
+    {
+      "id": "A02",
+      "desc": "首次改密成功",
+      "pass": true,
+      "detail": "操作成功！"
+    },
+    {
+      "id": "A03",
+      "desc": "自定义角色权限生效：仅 3 个权限点、无 task:create / person:view",
+      "pass": true,
+      "detail": "[\"task:view\",\"milestone:view\",\"delivery:view\"]"
+    },
+    {
+      "id": "A04",
+      "desc": "自定义角色调用无权接口返回 1003",
+      "pass": true,
+      "detail": "1003"
+    },
+    {
+      "id": "A05",
+      "desc": "自定义角色调用有权接口返回 200",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "id": "B01",
+      "desc": "未登录访问 /task 跳转登录页",
+      "pass": true,
+      "detail": "/login?redirect=%2Ftask"
+    },
+    {
+      "id": "B02",
+      "desc": "错误密码提示账号或密码错误",
+      "pass": true,
+      "detail": "账号或密码错误"
+    },
+    {
+      "id": "B03",
+      "desc": "角色权限页正常渲染（角色列表 + 权限树）",
+      "pass": true,
+      "detail": "items=5, total=30"
+    },
+    {
+      "id": "B04",
+      "desc": "manager 角色权限区置灰并提示锁定",
+      "pass": true,
+      "detail": "disabled=30, hasTip=true"
+    },
+    {
+      "id": "B05",
+      "desc": "账号管理页渲染且列出账号",
+      "pass": true,
+      "detail": "rows=9 hasUser=true"
+    },
+    {
+      "id": "B06",
+      "desc": "自定义角色账号仅见任务/版本/里程碑相关菜单",
+      "pass": true,
+      "detail": " 任务管理 任务列表 版本交付 里程碑提醒 条线管理"
+    },
+    {
+      "id": "B07",
+      "desc": "无 task:create 权限时不显示「新建任务」",
+      "pass": true,
+      "detail": "查询"
+    },
+    {
+      "id": "B08",
+      "desc": "直接访问无权路由 /account 被重定向回首页",
+      "pass": true,
+      "detail": "/task"
+    },
+    {
+      "id": "C01",
+      "desc": "管理员在角色权限保存（新增 person:view）",
+      "pass": true,
+      "detail": "操作成功！"
+    },
+    {
+      "id": "C02",
+      "desc": "同一令牌下一次请求即获得新权限（person/list 200）",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "id": "C03",
+      "desc": "刷新后菜单出现人员管理",
+      "pass": true,
+      "detail": " 人员管理 任务管理 任务列表 版本交付 里程碑提醒 条线管理"
+    },
+    {
+      "id": "C04",
+      "desc": "新增权限后可直接访问 /person",
+      "pass": true,
+      "detail": "/person"
+    },
+    {
+      "id": "D01",
+      "desc": "页面控制台无报错",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "E01",
+      "desc": "清理：测试账号改绑 viewer 并停用，自定义角色删除成功",
+      "pass": true,
+      "detail": "操作成功！"
+    }
+  ],
+  "verdict": "PASS"
+}

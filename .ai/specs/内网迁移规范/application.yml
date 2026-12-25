@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: E34403000001
+#    name: bjhs-process
+  profiles:
+    active: dev
+#    include: unit

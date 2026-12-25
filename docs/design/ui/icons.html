@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图标库 · 团队开发任务与产能管理系统</title>
+<!--
+  本文件由 scripts/gen-icons.js 生成，不要手改。
+  改图标：编辑 src/assets/icons/icons.json → node scripts/gen-icons.js
+-->
+<style>
+  :root {
+    --c-primary-50: #FEF3F5;  --c-primary-100: #FCE4E8; --c-primary-600: #B01A34;
+    --c-neutral-0: #FFFFFF;   --c-neutral-25: #FAFAFB;  --c-neutral-50: #F7F8FA;
+    --c-neutral-100: #F1F3F5; --c-neutral-200: #E5E7EB; --c-neutral-300: #D1D5DB;
+    --c-neutral-400: #9CA3AF; --c-neutral-500: #6B7280; --c-neutral-600: #4B5563;
+    --c-neutral-700: #374151; --c-neutral-900: #111827;
+    --c-success: #15803D; --c-warning: #B45309; --c-danger: #B42318; --c-info: #1D4ED8;
+    --font: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+    --preview-size: 24px;
+    --preview-color: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 80px;
+    font-family: var(--font); font-size: 14px; line-height: 22px;
+    color: var(--c-neutral-700); background: var(--c-neutral-25);
+  }
+
+  /* ---------- 顶部工具条：搜索 + 尺寸 + 颜色 ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between;
+    padding: 12px 24px; background: rgba(255,255,255,.94);
+    border-bottom: 1px solid var(--c-neutral-200); backdrop-filter: blur(6px);
+  }
+  .bar-main { display: flex; align-items: baseline; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; line-height: 28px; color: var(--c-neutral-900); }
+  .meta { font-size: 12px; color: var(--c-neutral-500); font-family: var(--mono); }
+  .bar-tools { display: flex; align-items: center; gap: 12px; }
+  .q {
+    width: 300px; height: 32px; padding: 0 10px;
+    font-family: inherit; font-size: 13px; color: var(--c-neutral-900);
+    background: var(--c-neutral-50); border: 1px solid var(--c-neutral-200); border-radius: 6px;
+  }
+  .q:focus { outline: none; border-color: var(--c-primary-600); box-shadow: 0 0 0 3px rgba(210,31,62,.16); }
+  .seg { display: inline-flex; border: 1px solid var(--c-neutral-200); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    min-width: 34px; height: 30px; padding: 0 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--c-neutral-600);
+    background: var(--c-neutral-0); border: 0; border-right: 1px solid var(--c-neutral-200); cursor: pointer;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--c-neutral-50); }
+  .seg button.on { color: #fff; background: var(--c-primary-600); }
+  .sw { width: 22px; height: 22px; padding: 0; border: 1px solid var(--c-neutral-300); border-radius: 50%; cursor: pointer; }
+  .sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c-neutral-400); }
+
+  /* ---------- 分组 ---------- */
+  main { padding: 8px 24px 0; }
+  .group { margin-top: 24px; }
+  .group h2 {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 0 0 12px; padding-bottom: 8px;
+    font-size: 16px; line-height: 24px; color: var(--c-neutral-900);
+    border-bottom: 1px solid var(--c-neutral-200);
+  }
+  .group .note { font-size: 12px; font-weight: 400; color: var(--c-neutral-500); }
+  .group .count {
+    margin-left: auto; padding: 0 6px;
+    font-family: var(--mono); font-size: 12px; color: var(--c-neutral-500);
+    background: var(--c-neutral-100); border-radius: 2px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+
+  /* ---------- 卡片 ---------- */
+  .card {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 14px 8px 10px;
+    background: var(--c-neutral-0); border: 1px solid var(--c-neutral-200); border-radius: 8px;
+    cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease;
+  }
+  .card:hover, .card:focus { border-color: var(--c-primary-600); background: var(--c-primary-50); outline: none; }
+  .card .art {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; color: var(--preview-color);
+  }
+  .card .art svg { width: var(--preview-size); height: var(--preview-size); display: block; }
+  .card .name { font-family: var(--mono); font-size: 12px; color: var(--c-neutral-900); }
+  .card .label { font-size: 12px; color: var(--c-neutral-500); }
+  .card .svg-btn {
+    position: absolute; top: 6px; right: 6px;
+    padding: 1px 5px; font-family: var(--mono); font-size: 10px; line-height: 16px;
+    color: var(--c-neutral-500); background: var(--c-neutral-0);
+    border: 1px solid var(--c-neutral-200); border-radius: 4px;
+    opacity: 0; transition: opacity 120ms ease;
+  }
+  .card:hover .svg-btn, .card:focus-within .svg-btn { opacity: 1; }
+  .card .svg-btn:hover { color: var(--c-primary-600); border-color: var(--c-primary-600); }
+
+  .empty { padding: 48px 0; text-align: center; color: var(--c-neutral-500); }
+
+  /* ---------- 用法说明 ---------- */
+  .usage { margin: 32px 24px 0; padding: 16px; background: var(--c-neutral-0); border: 1px solid var(--c-neutral-200); border-radius: 8px; }
+  .usage h2 { margin: 0 0 8px; font-size: 14px; color: var(--c-neutral-900); }
+  .usage p { margin: 0 0 8px; font-size: 13px; color: var(--c-neutral-600); }
+  .usage pre {
+    margin: 0 0 12px; padding: 10px 12px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12px; line-height: 20px; color: var(--c-neutral-700);
+    background: var(--c-neutral-50); border: 1px solid var(--c-neutral-200); border-radius: 6px;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 8px);
+    padding: 8px 16px; font-size: 13px; color: #fff;
+    background: var(--c-neutral-900); border-radius: 6px;
+    opacity: 0; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <!-- sprite 内联：预览页单文件自包含，file:// 直接打开也能显示 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id='i-dashboard' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/></symbol>
+    <symbol id='i-task' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='4' width='15' height='16.5' rx='2'/><rect x='9' y='2.5' width='6' height='3.5' rx='1'/><path d='M8.5 11h7'/><path d='M8.5 15h4.5'/></symbol>
+    <symbol id='i-person' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c0-3.7 3.3-6 7.5-6s7.5 2.3 7.5 6'/></symbol>
+    <symbol id='i-people' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='9.5' cy='8' r='3'/><path d='M3.5 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3'/><path d='M16 5.2a3 3 0 0 1 0 5.7'/><path d='M17.5 14.3c2 .5 3.2 2.3 3.2 4.6'/></symbol>
+    <symbol id='i-capacity' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 20.5h17'/><rect x='6' y='13.5' width='3' height='7' rx='1'/><rect x='10.5' y='9' width='3' height='11.5' rx='1'/><rect x='15' y='4.5' width='3' height='16' rx='1'/></symbol>
+    <symbol id='i-config' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 7h3.3'/><circle cx='9' cy='7' r='2.2'/><path d='M11.2 7h9.3'/><path d='M3.5 12h9.9'/><circle cx='15.5' cy='12' r='2.2'/><path d='M17.7 12h2.8'/><path d='M3.5 17h2.3'/><circle cx='8' cy='17' r='2.2'/><path d='M10.2 17h10.3'/></symbol>
+    <symbol id='i-calendar' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='5' width='17' height='15.5' rx='2'/><path d='M3.5 10h17'/><path d='M8 3v4'/><path d='M16 3v4'/><circle cx='8' cy='14.2' r='.9'/><circle cx='12' cy='14.2' r='.9'/><circle cx='16' cy='14.2' r='.9'/></symbol>
+    <symbol id='i-exchange' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8.5h13'/><path d='M13.5 5l3.5 3.5-3.5 3.5'/><path d='M20 15.5H7'/><path d='M10.5 12L7 15.5l3.5 3.5'/></symbol>
+    <symbol id='i-plus' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4.5v15'/><path d='M4.5 12h15'/></symbol>
+    <symbol id='i-edit' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20l.9-4.1L15.9 4.9a2.1 2.1 0 0 1 3 3L8 18.9z'/><path d='M13.9 6.9l3 3'/></symbol>
+    <symbol id='i-trash' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6.5h16'/><path d='M9.5 6.5V4h5v2.5'/><path d='M6.5 6.5L7.5 20h9l1-13.5'/><path d='M10 10.5v6'/><path d='M14 10.5v6'/></symbol>
+    <symbol id='i-search' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><path d='M16.2 16.2L21 21'/></symbol>
+    <symbol id='i-filter' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 5.5h17l-6.8 7.8v6.2L10.3 21v-7.7z'/></symbol>
+    <symbol id='i-refresh' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12a8 8 0 1 1-2.3-5.7'/><path d='M20 4.5v4.5h-4'/></symbol>
+    <symbol id='i-download' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.5v11'/><path d='M8 11l4 4 4-4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/></symbol>
+    <symbol id='i-upload' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15.5v-12'/><path d='M8 8l4-4 4 4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/></symbol>
+    <symbol id='i-copy' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='9' width='11.5' height='11.5' rx='2'/><path d='M5.5 15.5H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h9A1.5 1.5 0 0 1 15.5 5v.5'/></symbol>
+    <symbol id='i-more' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='5.5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='18.5' cy='12' r='1.5'/></symbol>
+    <symbol id='i-close' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 6l12 12'/><path d='M18 6L6 18'/></symbol>
+    <symbol id='i-check' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12.5l5 5L19.5 7'/></symbol>
+    <symbol id='i-play' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4.8l11 7.2-11 7.2z'/></symbol>
+    <symbol id='i-pause' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='7.5' y='5' width='3.5' height='14' rx='1'/><rect x='13' y='5' width='3.5' height='14' rx='1'/></symbol>
+    <symbol id='i-done' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M8 12.3l2.6 2.6L16 9.5'/></symbol>
+    <symbol id='i-undo' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M9.5 14.5L5 10l4.5-4.5'/><path d='M5 10h9a5 5 0 0 1 0 10h-3'/></symbol>
+    <symbol id='i-ban' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M6 6l12 12'/></symbol>
+    <symbol id='i-flag' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5.5 21V4'/><path d='M5.5 5h10.5l-2 3.2 2 3.3H5.5'/></symbol>
+    <symbol id='i-clock' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7v5.2l3.4 2'/></symbol>
+    <symbol id='i-spin' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.5A8.5 8.5 0 1 1 3.5 12'/></symbol>
+    <symbol id='i-info' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 11.2v5.3'/><circle cx='12' cy='7.8' r='.9'/></symbol>
+    <symbol id='i-alert' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4L21 19.5H3z'/><path d='M12 9.5v4.2'/><circle cx='12' cy='16.6' r='.9'/></symbol>
+    <symbol id='i-error' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M9 9l6 6'/><path d='M15 9l-6 6'/></symbol>
+    <symbol id='i-arrow-up' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20V4'/><path d='M6 10l6-6 6 6'/></symbol>
+    <symbol id='i-arrow-down' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v16'/><path d='M6 14l6 6 6-6'/></symbol>
+    <symbol id='i-arrow-left' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12H4'/><path d='M10 6l-6 6 6 6'/></symbol>
+    <symbol id='i-arrow-right' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12h16'/><path d='M14 6l6 6-6 6'/></symbol>
+    <symbol id='i-chevron-down' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9.5l6 6 6-6'/></symbol>
+    <symbol id='i-chevron-up' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 14.5l6-6 6 6'/></symbol>
+    <symbol id='i-chevron-left' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M14.5 6l-6 6 6 6'/></symbol>
+    <symbol id='i-chevron-right' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M9.5 6l6 6-6 6'/></symbol>
+    <symbol id='i-sort' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M7 4.5v15'/><path d='M3.5 16L7 19.5 10.5 16'/><path d='M14 5.5h6'/><path d='M14 10.5h4.5'/><path d='M14 15.5h3'/></symbol>
+    <symbol id='i-column' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='4.5' width='17' height='15' rx='2'/><path d='M9.2 4.5v15'/><path d='M14.8 4.5v15'/></symbol>
+    <symbol id='i-eye' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/></symbol>
+    <symbol id='i-eye-off' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/><path d='M4 4l16 16'/></symbol>
+    <symbol id='i-drag' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='6' r='1.5'/><circle cx='15' cy='6' r='1.5'/><circle cx='9' cy='12' r='1.5'/><circle cx='15' cy='12' r='1.5'/><circle cx='9' cy='18' r='1.5'/><circle cx='15' cy='18' r='1.5'/></symbol>
+    <symbol id='i-shield' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.2l7 2.6v6.1c0 4-2.8 7.1-7 8.9-4.2-1.8-7-4.9-7-8.9V5.8z'/><path d='M9 12l2.2 2.2L15.5 10'/></symbol>
+    <symbol id='i-logout' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M14 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14'/><path d='M17 8.5l3.5 3.5-3.5 3.5'/><path d='M20.5 12H10'/></symbol>
+    <symbol id='i-key' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='8' cy='8' r='4.2'/><path d='M11 11l8.5 8.5'/><path d='M16.5 16.5l2-2'/><path d='M19 19l2-2'/></symbol>
+    <symbol id='i-lock' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='10.5' width='15' height='10' rx='2'/><path d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/><circle cx='12' cy='15.5' r='1.2'/></symbol>
+  </svg>
+
+  <header class="bar">
+    <div class="bar-main">
+      <h1>图标库</h1>
+      <span class="meta">v1.0.0 · 48 个 · 24 网格 · stroke 1.5 · 2026-12-07</span>
+    </div>
+    <div class="bar-tools">
+      <input id="q" class="q" type="search" placeholder="搜索：名称 / 中文 / 关键词，如 任务、delete、箭头" autocomplete="off">
+      <div class="seg" id="sizes" role="group" aria-label="预览尺寸">
+        <button type="button" data-size="16">16</button>
+        <button type="button" data-size="20">20</button>
+        <button type="button" data-size="24" class="on">24</button>
+        <button type="button" data-size="32">32</button>
+      </div>
+      <div class="seg" id="colors" role="group" aria-label="预览颜色" style="border:0">
+        <button type="button" class="sw on" data-color="#374151" style="background:#374151" title="正文灰 neutral-700"></button>
+        <button type="button" class="sw" data-color="#B01A34" style="background:#B01A34" title="主色 primary-600"></button>
+        <button type="button" class="sw" data-color="#15803D" style="background:#15803D" title="成功 success"></button>
+        <button type="button" class="sw" data-color="#B45309" style="background:#B45309" title="警告 warning"></button>
+        <button type="button" class="sw" data-color="#B42318" style="background:#B42318" title="危险 danger"></button>
+        <button type="button" class="sw" data-color="#1D4ED8" style="background:#1D4ED8" title="信息 info"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+      <section class="group" data-group="module">
+        <h2>模块与导航 <span class="note">一级菜单 20px（--icon-md）</span> <span class="count">8</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="dashboard" data-search="dashboard 概览 dashboard 概览 首页 面板 仪表盘">
+          <span class="art"><svg><use href="#i-dashboard"></use></svg></span>
+          <span class="name">dashboard</span>
+          <span class="label">概览</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="task" data-search="task 任务 task 任务 清单 工单 剪贴板">
+          <span class="art"><svg><use href="#i-task"></use></svg></span>
+          <span class="name">task</span>
+          <span class="label">任务</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="person" data-search="person 人员 person 人员 用户 成员 单个 档案">
+          <span class="art"><svg><use href="#i-person"></use></svg></span>
+          <span class="name">person</span>
+          <span class="label">人员</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="people" data-search="people 人员组 people 人员组 团队 多人 参与人">
+          <span class="art"><svg><use href="#i-people"></use></svg></span>
+          <span class="name">people</span>
+          <span class="label">人员组</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="capacity" data-search="capacity 产能 capacity 产能 工时 柱状 统计 负载">
+          <span class="art"><svg><use href="#i-capacity"></use></svg></span>
+          <span class="name">capacity</span>
+          <span class="label">产能</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="config" data-search="config 配置 config 配置 设置 参数 调节 滑块">
+          <span class="art"><svg><use href="#i-config"></use></svg></span>
+          <span class="name">config</span>
+          <span class="label">配置</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="calendar" data-search="calendar 日历 calendar 日历 日期 月份 排期">
+          <span class="art"><svg><use href="#i-calendar"></use></svg></span>
+          <span class="name">calendar</span>
+          <span class="label">日历</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="exchange" data-search="exchange 数据交换 exchange 交换 导入导出 同步 双向 箭头">
+          <span class="art"><svg><use href="#i-exchange"></use></svg></span>
+          <span class="name">exchange</span>
+          <span class="label">数据交换</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="action">
+        <h2>操作 <span class="note">按钮内 16px（--icon-sm），与文字间距 6px</span> <span class="count">12</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="plus" data-search="plus 新建 plus add 新建 新增 添加 加号">
+          <span class="art"><svg><use href="#i-plus"></use></svg></span>
+          <span class="name">plus</span>
+          <span class="label">新建</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="edit" data-search="edit 编辑 edit 编辑 修改 铅笔">
+          <span class="art"><svg><use href="#i-edit"></use></svg></span>
+          <span class="name">edit</span>
+          <span class="label">编辑</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="trash" data-search="trash 删除 trash delete 删除 移除 垃圾桶">
+          <span class="art"><svg><use href="#i-trash"></use></svg></span>
+          <span class="name">trash</span>
+          <span class="label">删除</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="search" data-search="search 搜索 search 搜索 查询 查找 放大镜">
+          <span class="art"><svg><use href="#i-search"></use></svg></span>
+          <span class="name">search</span>
+          <span class="label">搜索</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="filter" data-search="filter 筛选 filter 筛选 过滤 漏斗">
+          <span class="art"><svg><use href="#i-filter"></use></svg></span>
+          <span class="name">filter</span>
+          <span class="label">筛选</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="refresh" data-search="refresh 刷新 refresh 刷新 重新加载 循环 重试">
+          <span class="art"><svg><use href="#i-refresh"></use></svg></span>
+          <span class="name">refresh</span>
+          <span class="label">刷新</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="download" data-search="download 导出 download export 导出 下载 落地">
+          <span class="art"><svg><use href="#i-download"></use></svg></span>
+          <span class="name">download</span>
+          <span class="label">导出</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="upload" data-search="upload 导入 upload import 导入 上传">
+          <span class="art"><svg><use href="#i-upload"></use></svg></span>
+          <span class="name">upload</span>
+          <span class="label">导入</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="copy" data-search="copy 复制 copy 复制 拷贝 双页">
+          <span class="art"><svg><use href="#i-copy"></use></svg></span>
+          <span class="name">copy</span>
+          <span class="label">复制</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="more" data-search="more 更多 more 更多 省略 三点 菜单">
+          <span class="art"><svg><use href="#i-more"></use></svg></span>
+          <span class="name">more</span>
+          <span class="label">更多</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="close" data-search="close 关闭 close 关闭 取消 叉 清除">
+          <span class="art"><svg><use href="#i-close"></use></svg></span>
+          <span class="name">close</span>
+          <span class="label">关闭</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="check" data-search="check 确认 check 确认 勾 完成 通过">
+          <span class="art"><svg><use href="#i-check"></use></svg></span>
+          <span class="name">check</span>
+          <span class="label">确认</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="status">
+        <h2>状态与流转 <span class="note">状态标识 16px，语义色由父级 color 决定</span> <span class="count">8</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="play" data-search="play 开始 play start 开始 进行中 启动 三角">
+          <span class="art"><svg><use href="#i-play"></use></svg></span>
+          <span class="name">play</span>
+          <span class="label">开始</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="pause" data-search="pause 暂停 pause 暂停 挂起 双竖">
+          <span class="art"><svg><use href="#i-pause"></use></svg></span>
+          <span class="name">pause</span>
+          <span class="label">暂停</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="done" data-search="done 已完成 done success 完成 成功 对勾 圆">
+          <span class="art"><svg><use href="#i-done"></use></svg></span>
+          <span class="name">done</span>
+          <span class="label">已完成</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="undo" data-search="undo 重开 undo revert 重开 回退 撤销 退回">
+          <span class="art"><svg><use href="#i-undo"></use></svg></span>
+          <span class="name">undo</span>
+          <span class="label">重开</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="ban" data-search="ban 阻塞 ban block 阻塞 禁止 驳回 暂停">
+          <span class="art"><svg><use href="#i-ban"></use></svg></span>
+          <span class="name">ban</span>
+          <span class="label">阻塞</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="flag" data-search="flag 里程碑 flag milestone 里程碑 旗 节点">
+          <span class="art"><svg><use href="#i-flag"></use></svg></span>
+          <span class="name">flag</span>
+          <span class="label">里程碑</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="clock" data-search="clock 待处理 clock 时间 待处理 超期 时钟">
+          <span class="art"><svg><use href="#i-clock"></use></svg></span>
+          <span class="name">clock</span>
+          <span class="label">待处理</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="spin" data-search="spin 加载中 loading spin 加载 进行 旋转">
+          <span class="art"><svg><use href="#i-spin"></use></svg></span>
+          <span class="name">spin</span>
+          <span class="label">加载中</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="feedback">
+        <h2>提示 <span class="note">空态/提示条 20–24px</span> <span class="count">3</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="info" data-search="info 提示 info 提示 说明 信息">
+          <span class="art"><svg><use href="#i-info"></use></svg></span>
+          <span class="name">info</span>
+          <span class="label">提示</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="alert" data-search="alert 警告 alert warning 警告 注意 预警 三角">
+          <span class="art"><svg><use href="#i-alert"></use></svg></span>
+          <span class="name">alert</span>
+          <span class="label">警告</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="error" data-search="error 错误 error fail 错误 失败 异常 叉">
+          <span class="art"><svg><use href="#i-error"></use></svg></span>
+          <span class="name">error</span>
+          <span class="label">错误</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="dir">
+        <h2>方向与排序 <span class="note">表格排序、分页箭头 16px</span> <span class="count">9</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="arrow-up" data-search="arrow-up 向上 arrow up 上 升序 箭头">
+          <span class="art"><svg><use href="#i-arrow-up"></use></svg></span>
+          <span class="name">arrow-up</span>
+          <span class="label">向上</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="arrow-down" data-search="arrow-down 向下 arrow down 下 降序 箭头">
+          <span class="art"><svg><use href="#i-arrow-down"></use></svg></span>
+          <span class="name">arrow-down</span>
+          <span class="label">向下</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="arrow-left" data-search="arrow-left 向左 arrow left 左 返回 箭头">
+          <span class="art"><svg><use href="#i-arrow-left"></use></svg></span>
+          <span class="name">arrow-left</span>
+          <span class="label">向左</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="arrow-right" data-search="arrow-right 向右 arrow right 右 前进 箭头">
+          <span class="art"><svg><use href="#i-arrow-right"></use></svg></span>
+          <span class="name">arrow-right</span>
+          <span class="label">向右</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="chevron-down" data-search="chevron-down 展开 chevron down 展开 下拉 折叠 尖角">
+          <span class="art"><svg><use href="#i-chevron-down"></use></svg></span>
+          <span class="name">chevron-down</span>
+          <span class="label">展开</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="chevron-up" data-search="chevron-up 收起 chevron up 收起 向上 尖角">
+          <span class="art"><svg><use href="#i-chevron-up"></use></svg></span>
+          <span class="name">chevron-up</span>
+          <span class="label">收起</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="chevron-left" data-search="chevron-left 左尖角 chevron left 左 上一页 尖角">
+          <span class="art"><svg><use href="#i-chevron-left"></use></svg></span>
+          <span class="name">chevron-left</span>
+          <span class="label">左尖角</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="chevron-right" data-search="chevron-right 右尖角 chevron right 右 下一页 尖角">
+          <span class="art"><svg><use href="#i-chevron-right"></use></svg></span>
+          <span class="name">chevron-right</span>
+          <span class="label">右尖角</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="sort" data-search="sort 排序 sort 排序 升降 序列">
+          <span class="art"><svg><use href="#i-sort"></use></svg></span>
+          <span class="name">sort</span>
+          <span class="label">排序</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="table">
+        <h2>表格与布局 <span class="note">列设置、拖拽手柄 16px</span> <span class="count">4</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="column" data-search="column 列设置 column 列 表格 分栏 布局">
+          <span class="art"><svg><use href="#i-column"></use></svg></span>
+          <span class="name">column</span>
+          <span class="label">列设置</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="eye" data-search="eye 查看 eye view 查看 详情 眼睛">
+          <span class="art"><svg><use href="#i-eye"></use></svg></span>
+          <span class="name">eye</span>
+          <span class="label">查看</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="eye-off" data-search="eye-off 隐藏 eye off hide 隐藏 不可见 关闭">
+          <span class="art"><svg><use href="#i-eye-off"></use></svg></span>
+          <span class="name">eye-off</span>
+          <span class="label">隐藏</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="drag" data-search="drag 拖拽 drag 拖拽 排序 手柄 移动">
+          <span class="art"><svg><use href="#i-drag"></use></svg></span>
+          <span class="name">drag</span>
+          <span class="label">拖拽</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+      <section class="group" data-group="auth">
+        <h2>身份与权限 <span class="note">身份区与权限提示 16–20px</span> <span class="count">4</span></h2>
+        <div class="grid">
+        <div class="card" role="button" tabindex="0" data-name="shield" data-search="shield 权限 shield 权限 角色 安全 保护 盾">
+          <span class="art"><svg><use href="#i-shield"></use></svg></span>
+          <span class="name">shield</span>
+          <span class="label">权限</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="logout" data-search="logout 退出 logout exit 退出 登出 离开">
+          <span class="art"><svg><use href="#i-logout"></use></svg></span>
+          <span class="name">logout</span>
+          <span class="label">退出</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="key" data-search="key 令牌 key token 令牌 密钥 钥匙">
+          <span class="art"><svg><use href="#i-key"></use></svg></span>
+          <span class="name">key</span>
+          <span class="label">令牌</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        <div class="card" role="button" tabindex="0" data-name="lock" data-search="lock 锁定 lock 锁定 只读 禁止修改">
+          <span class="art"><svg><use href="#i-lock"></use></svg></span>
+          <span class="name">lock</span>
+          <span class="label">锁定</span>
+          <span class="svg-btn" role="button" tabindex="0" title="复制 inline SVG 片段">svg</span>
+        </div>
+        </div>
+      </section>
+    <p class="empty" id="empty" hidden>没有匹配的图标，换个关键词试试</p>
+  </main>
+
+  <section class="usage">
+    <h2>怎么用</h2>
+    <p>Vue 里（<code>AppIcon</code> 已全局注册，不用 import）：</p>
+    <pre>&lt;app-icon name="task" /&gt;                行内 16px，颜色继承文字
+&lt;app-icon name="task" size="md" /&gt;      20px，导航用
+&lt;app-icon name="alert" label="超期" /&gt;   有语义时给 label，读屏可念
+&lt;app-icon name="spin" :spin="true" /&gt;   旋转，用于加载</pre>
+    <p>HTML 设计稿里：点卡片复制 <code>&lt;app-icon … /&gt;</code>，点右上角 <code>svg</code> 复制可直接粘贴的 inline SVG（不依赖任何外部文件）。</p>
+    <p>静态页/sprite 形态：引入 <code>src/assets/icons/sprite.svg</code> 后写 <code>&lt;svg width="16" height="16"&gt;&lt;use href="#i-task"&gt;&lt;/use&gt;&lt;/svg&gt;</code>。</p>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var ICONS = {"grid":24,"strokeWidth":1.5,"icons":{"dashboard":{"group":"module","label":"概览","tags":"dashboard 概览 首页 面板 仪表盘","body":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>"},"task":{"group":"module","label":"任务","tags":"task 任务 清单 工单 剪贴板","body":"<rect x='4.5' y='4' width='15' height='16.5' rx='2'/><rect x='9' y='2.5' width='6' height='3.5' rx='1'/><path d='M8.5 11h7'/><path d='M8.5 15h4.5'/>"},"person":{"group":"module","label":"人员","tags":"person 人员 用户 成员 单个 档案","body":"<circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c0-3.7 3.3-6 7.5-6s7.5 2.3 7.5 6'/>"},"people":{"group":"module","label":"人员组","tags":"people 人员组 团队 多人 参与人","body":"<circle cx='9.5' cy='8' r='3'/><path d='M3.5 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3'/><path d='M16 5.2a3 3 0 0 1 0 5.7'/><path d='M17.5 14.3c2 .5 3.2 2.3 3.2 4.6'/>"},"capacity":{"group":"module","label":"产能","tags":"capacity 产能 工时 柱状 统计 负载","body":"<path d='M3.5 20.5h17'/><rect x='6' y='13.5' width='3' height='7' rx='1'/><rect x='10.5' y='9' width='3' height='11.5' rx='1'/><rect x='15' y='4.5' width='3' height='16' rx='1'/>"},"config":{"group":"module","label":"配置","tags":"config 配置 设置 参数 调节 滑块","body":"<path d='M3.5 7h3.3'/><circle cx='9' cy='7' r='2.2'/><path d='M11.2 7h9.3'/><path d='M3.5 12h9.9'/><circle cx='15.5' cy='12' r='2.2'/><path d='M17.7 12h2.8'/><path d='M3.5 17h2.3'/><circle cx='8' cy='17' r='2.2'/><path d='M10.2 17h10.3'/>"},"calendar":{"group":"module","label":"日历","tags":"calendar 日历 日期 月份 排期","body":"<rect x='3.5' y='5' width='17' height='15.5' rx='2'/><path d='M3.5 10h17'/><path d='M8 3v4'/><path d='M16 3v4'/><circle cx='8' cy='14.2' r='.9'/><circle cx='12' cy='14.2' r='.9'/><circle cx='16' cy='14.2' r='.9'/>"},"exchange":{"group":"module","label":"数据交换","tags":"exchange 交换 导入导出 同步 双向 箭头","body":"<path d='M4 8.5h13'/><path d='M13.5 5l3.5 3.5-3.5 3.5'/><path d='M20 15.5H7'/><path d='M10.5 12L7 15.5l3.5 3.5'/>"},"plus":{"group":"action","label":"新建","tags":"plus add 新建 新增 添加 加号","body":"<path d='M12 4.5v15'/><path d='M4.5 12h15'/>"},"edit":{"group":"action","label":"编辑","tags":"edit 编辑 修改 铅笔","body":"<path d='M4 20l.9-4.1L15.9 4.9a2.1 2.1 0 0 1 3 3L8 18.9z'/><path d='M13.9 6.9l3 3'/>"},"trash":{"group":"action","label":"删除","tags":"trash delete 删除 移除 垃圾桶","body":"<path d='M4 6.5h16'/><path d='M9.5 6.5V4h5v2.5'/><path d='M6.5 6.5L7.5 20h9l1-13.5'/><path d='M10 10.5v6'/><path d='M14 10.5v6'/>"},"search":{"group":"action","label":"搜索","tags":"search 搜索 查询 查找 放大镜","body":"<circle cx='11' cy='11' r='7'/><path d='M16.2 16.2L21 21'/>"},"filter":{"group":"action","label":"筛选","tags":"filter 筛选 过滤 漏斗","body":"<path d='M3.5 5.5h17l-6.8 7.8v6.2L10.3 21v-7.7z'/>"},"refresh":{"group":"action","label":"刷新","tags":"refresh 刷新 重新加载 循环 重试","body":"<path d='M20 12a8 8 0 1 1-2.3-5.7'/><path d='M20 4.5v4.5h-4'/>"},"download":{"group":"action","label":"导出","tags":"download export 导出 下载 落地","body":"<path d='M12 3.5v11'/><path d='M8 11l4 4 4-4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/>"},"upload":{"group":"action","label":"导入","tags":"upload import 导入 上传","body":"<path d='M12 15.5v-12'/><path d='M8 8l4-4 4 4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/>"},"copy":{"group":"action","label":"复制","tags":"copy 复制 拷贝 双页","body":"<rect x='9' y='9' width='11.5' height='11.5' rx='2'/><path d='M5.5 15.5H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h9A1.5 1.5 0 0 1 15.5 5v.5'/>"},"more":{"group":"action","label":"更多","tags":"more 更多 省略 三点 菜单","body":"<circle cx='5.5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='18.5' cy='12' r='1.5'/>"},"close":{"group":"action","label":"关闭","tags":"close 关闭 取消 叉 清除","body":"<path d='M6 6l12 12'/><path d='M18 6L6 18'/>"},"check":{"group":"action","label":"确认","tags":"check 确认 勾 完成 通过","body":"<path d='M4.5 12.5l5 5L19.5 7'/>"},"play":{"group":"status","label":"开始","tags":"play start 开始 进行中 启动 三角","body":"<path d='M8 4.8l11 7.2-11 7.2z'/>"},"pause":{"group":"status","label":"暂停","tags":"pause 暂停 挂起 双竖","body":"<rect x='7.5' y='5' width='3.5' height='14' rx='1'/><rect x='13' y='5' width='3.5' height='14' rx='1'/>"},"done":{"group":"status","label":"已完成","tags":"done success 完成 成功 对勾 圆","body":"<circle cx='12' cy='12' r='8.5'/><path d='M8 12.3l2.6 2.6L16 9.5'/>"},"undo":{"group":"status","label":"重开","tags":"undo revert 重开 回退 撤销 退回","body":"<path d='M9.5 14.5L5 10l4.5-4.5'/><path d='M5 10h9a5 5 0 0 1 0 10h-3'/>"},"ban":{"group":"status","label":"阻塞","tags":"ban block 阻塞 禁止 驳回 暂停","body":"<circle cx='12' cy='12' r='8.5'/><path d='M6 6l12 12'/>"},"flag":{"group":"status","label":"里程碑","tags":"flag milestone 里程碑 旗 节点","body":"<path d='M5.5 21V4'/><path d='M5.5 5h10.5l-2 3.2 2 3.3H5.5'/>"},"clock":{"group":"status","label":"待处理","tags":"clock 时间 待处理 超期 时钟","body":"<circle cx='12' cy='12' r='8.5'/><path d='M12 7v5.2l3.4 2'/>"},"spin":{"group":"status","label":"加载中","tags":"loading spin 加载 进行 旋转","body":"<path d='M12 3.5A8.5 8.5 0 1 1 3.5 12'/>"},"info":{"group":"feedback","label":"提示","tags":"info 提示 说明 信息","body":"<circle cx='12' cy='12' r='8.5'/><path d='M12 11.2v5.3'/><circle cx='12' cy='7.8' r='.9'/>"},"alert":{"group":"feedback","label":"警告","tags":"alert warning 警告 注意 预警 三角","body":"<path d='M12 4L21 19.5H3z'/><path d='M12 9.5v4.2'/><circle cx='12' cy='16.6' r='.9'/>"},"error":{"group":"feedback","label":"错误","tags":"error fail 错误 失败 异常 叉","body":"<circle cx='12' cy='12' r='8.5'/><path d='M9 9l6 6'/><path d='M15 9l-6 6'/>"},"arrow-up":{"group":"dir","label":"向上","tags":"arrow up 上 升序 箭头","body":"<path d='M12 20V4'/><path d='M6 10l6-6 6 6'/>"},"arrow-down":{"group":"dir","label":"向下","tags":"arrow down 下 降序 箭头","body":"<path d='M12 4v16'/><path d='M6 14l6 6 6-6'/>"},"arrow-left":{"group":"dir","label":"向左","tags":"arrow left 左 返回 箭头","body":"<path d='M20 12H4'/><path d='M10 6l-6 6 6 6'/>"},"arrow-right":{"group":"dir","label":"向右","tags":"arrow right 右 前进 箭头","body":"<path d='M4 12h16'/><path d='M14 6l6 6-6 6'/>"},"chevron-down":{"group":"dir","label":"展开","tags":"chevron down 展开 下拉 折叠 尖角","body":"<path d='M6 9.5l6 6 6-6'/>"},"chevron-up":{"group":"dir","label":"收起","tags":"chevron up 收起 向上 尖角","body":"<path d='M6 14.5l6-6 6 6'/>"},"chevron-left":{"group":"dir","label":"左尖角","tags":"chevron left 左 上一页 尖角","body":"<path d='M14.5 6l-6 6 6 6'/>"},"chevron-right":{"group":"dir","label":"右尖角","tags":"chevron right 右 下一页 尖角","body":"<path d='M9.5 6l6 6-6 6'/>"},"sort":{"group":"dir","label":"排序","tags":"sort 排序 升降 序列","body":"<path d='M7 4.5v15'/><path d='M3.5 16L7 19.5 10.5 16'/><path d='M14 5.5h6'/><path d='M14 10.5h4.5'/><path d='M14 15.5h3'/>"},"column":{"group":"table","label":"列设置","tags":"column 列 表格 分栏 布局","body":"<rect x='3.5' y='4.5' width='17' height='15' rx='2'/><path d='M9.2 4.5v15'/><path d='M14.8 4.5v15'/>"},"eye":{"group":"table","label":"查看","tags":"eye view 查看 详情 眼睛","body":"<path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/>"},"eye-off":{"group":"table","label":"隐藏","tags":"eye off hide 隐藏 不可见 关闭","body":"<path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/><path d='M4 4l16 16'/>"},"drag":{"group":"table","label":"拖拽","tags":"drag 拖拽 排序 手柄 移动","body":"<circle cx='9' cy='6' r='1.5'/><circle cx='15' cy='6' r='1.5'/><circle cx='9' cy='12' r='1.5'/><circle cx='15' cy='12' r='1.5'/><circle cx='9' cy='18' r='1.5'/><circle cx='15' cy='18' r='1.5'/>"},"shield":{"group":"auth","label":"权限","tags":"shield 权限 角色 安全 保护 盾","body":"<path d='M12 3.2l7 2.6v6.1c0 4-2.8 7.1-7 8.9-4.2-1.8-7-4.9-7-8.9V5.8z'/><path d='M9 12l2.2 2.2L15.5 10'/>"},"logout":{"group":"auth","label":"退出","tags":"logout exit 退出 登出 离开","body":"<path d='M14 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14'/><path d='M17 8.5l3.5 3.5-3.5 3.5'/><path d='M20.5 12H10'/>"},"key":{"group":"auth","label":"令牌","tags":"key token 令牌 密钥 钥匙","body":"<circle cx='8' cy='8' r='4.2'/><path d='M11 11l8.5 8.5'/><path d='M16.5 16.5l2-2'/><path d='M19 19l2-2'/>"},"lock":{"group":"auth","label":"锁定","tags":"lock 锁定 只读 禁止修改","body":"<rect x='4.5' y='10.5' width='15' height='10' rx='2'/><path d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/><circle cx='12' cy='15.5' r='1.2'/>"}}};
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast on';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.className = 'toast'; }, 1600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('已复制'); }, legacyCopy.bind(null, text));
+      } else {
+        legacyCopy(text);
+      }
+    }
+    /* file:// 或旧浏览器里 clipboard API 可能被拒，退化到选中 textarea 再 execCommand */
+    function legacyCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('已复制');
+      } catch (e) {
+        toast('复制失败，请手动选择');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function snippet(name) {
+      var i = ICONS.icons[name];
+      return "<svg width='16' height='16' viewBox='0 0 " + ICONS.grid + ' ' + ICONS.grid +
+        "' fill='none' stroke='currentColor' stroke-width='" + ICONS.strokeWidth +
+        "' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + i.body + '</svg>';
+    }
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.svg-btn');
+      if (btn) {
+        e.stopPropagation();
+        copyText(snippet(btn.parentNode.getAttribute('data-name')));
+        return;
+      }
+      var card = e.target.closest('.card');
+      if (card) {
+        copyText('<app-icon name="' + card.getAttribute('data-name') + '" />');
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = document.activeElement;
+      if (!el || el.id === 'q' || el.tagName === 'INPUT') return;
+      if (el.classList.contains('card') || el.classList.contains('svg-btn')) {
+        e.preventDefault();
+        el.click();
+      }
+    });
+
+    /* 尺寸切换 */
+    document.getElementById('sizes').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.documentElement.style.setProperty('--preview-size', b.getAttribute('data-size') + 'px');
+    });
+
+    /* 颜色切换 */
+    document.getElementById('colors').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.documentElement.style.setProperty('--preview-color', b.getAttribute('data-color'));
+    });
+
+    /* 搜索：按名称 + 中文 + 关键词过滤，同时收起空分组 */
+    document.getElementById('q').addEventListener('input', function () {
+      var q = this.value.trim().toLowerCase();
+      var hit = 0;
+      [].forEach.call(document.querySelectorAll('.group'), function (group) {
+        var shown = 0;
+        [].forEach.call(group.querySelectorAll('.card'), function (card) {
+          var ok = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+          card.hidden = !ok;
+          if (ok) shown++;
+        });
+        group.hidden = shown === 0;
+        hit += shown;
+      });
+      document.getElementById('empty').hidden = hit !== 0;
+    });
+  </script>
+</body>
+</html>

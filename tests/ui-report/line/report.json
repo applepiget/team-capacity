@@ -1,0 +1,173 @@
+{
+  "checks": [
+    {
+      "id": "A01",
+      "desc": "准备：临时人员/负责人账号/测试维度就绪",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"lineId\":\"2135573244172963840\"},\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "B-/line",
+      "desc": "管理员页面 条线排名 正常渲染",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 条线排名  按年度 / 季度 / 月度查看各评价维度的参评成员排名、"
+    },
+    {
+      "id": "B-/line/evaluation",
+      "desc": "管理员页面 主观评价 正常渲染",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 主观评价  仅系统管理员与团队负责人可访问；按年度 / 季度 / 月"
+    },
+    {
+      "id": "B-/line/contribution",
+      "desc": "管理员页面 综合排名 正常渲染",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 综合排名  按年度配置将主观评价与客观加减分合成为贡献度；支持按年度"
+    },
+    {
+      "id": "B-/line/records",
+      "desc": "管理员页面 记录中心 正常渲染",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 记录中心  加减分记录按角色数据范围展示；历史年度只读，记录撤销后保"
+    },
+    {
+      "id": "B-/line/settings",
+      "desc": "管理员页面 条线设置 正常渲染",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 条线设置  维护评价维度、负责人与年度评分规则；人员请假请在「人员管"
+    },
+    {
+      "id": "B05",
+      "desc": "条线设置展示测试维度与年度规则",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 条线设置  维护评价维度、负责人与年度评分规则；人员请假请在「人员管理」中修改，团队负责人由账号角色分配。  条线维护评分与排名规则 共 8 条有效维度 新增条线 条线名称\t负责人\t参评人数\t说明\t创建时间\t操作 技术条线 \t 待分配负责人 \t 10 \t — \t 2026-01-01 00:00:00 \t "
+    },
+    {
+      "id": "B06",
+      "desc": "条线排名已移除「主观评价」按钮，支持年度/季度/月度切换且侧栏无「评价维度」标题",
+      "pass": true,
+      "detail": "{\"hasEval\":false,\"periods\":[\"年度\",\"季度\",\"月度\"],\"sideText\":\"技术条线\\n待分配负责人 · 参评 10 人\\n项目条线\\n待分配负责人 · 参评 10 人\\n质量条线\\n待分配负责人 · 参评\",\"firstLine\":\"技术条线\"}"
+    },
+    {
+      "id": "B09",
+      "desc": "条线排名切换月度后展示当月排名与周期标签",
+      "pass": true,
+      "detail": "团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 条线排名  按年度 / 季度 / 月度查看各评价维度的参评成员排名、规则摘要与贡献度口径；历史周期只读。  统计周期 年度  季度  月度 按条线积"
+    },
+    {
+      "id": "B10",
+      "desc": "条线排名接口支持年度/季度/月度周期并返回周期标签与参评成员",
+      "pass": true,
+      "detail": "{\"y\":\"2026年度\",\"q\":\"2026年第4季度\",\"m\":\"2026年12月\"}"
+    },
+    {
+      "id": "B11",
+      "desc": "综合排名接口支持年度/季度/月度周期并返回周期标签",
+      "pass": true,
+      "detail": "{\"y\":\"2026年度\",\"q\":\"2026年第4季度\",\"m\":\"2026年12月\"}"
+    },
+    {
+      "id": "B12",
+      "desc": "综合排名页面支持切换月度并展示当月计算口径",
+      "pass": true,
+      "detail": "{\"active\":\"月度\",\"text\":\"团队开发任务与产能管理系统 admin 系统管理员 退出登录  人员管理  任务管理  产能管理  条线排名 条线排名 主观评价 综合排名 记录中心 条线设置  系统配置 综合排名  按年度配置将主观评价与客观加减分合成为贡献度；支持按年度\"}"
+    },
+    {
+      "id": "B13",
+      "desc": "季度切换到月度默认回到当前月（不沿用季度期号）",
+      "pass": true,
+      "detail": "{\"quarterLabel\":\"2026年第4季度 · 计算口径\",\"monthLabel\":\"2026年12月 · 计算口径\",\"expectMonth\":\"2026年12月\"}"
+    },
+    {
+      "id": "B07",
+      "desc": "团队成员访问主观评价页被重定向且菜单不显示该页",
+      "pass": true,
+      "detail": "{\"url\":\"/person\",\"hasMenu\":false}"
+    },
+    {
+      "id": "B08",
+      "desc": "主观评价记录接口对普通成员返回 1003",
+      "pass": true,
+      "detail": "{\"code\":1003,\"data\":null,\"msg\":\"仅系统管理员或团队负责人可查看主观评价记录\"}"
+    },
+    {
+      "id": "C01",
+      "desc": "主观评价页展示全部参评成员且每行有「评价」按钮",
+      "pass": true,
+      "detail": "{\"rows\":10,\"btnCount\":10,\"rowInfo\":[{\"name\":\"UITEST被评人\",\"hasBtn\":true},{\"name\":\"刘洋\",\"hasBtn\":true},{\"name\":\"吴强\",\"hasBtn\":true},{\"name\":\"周杰\",\"hasBtn\":true},{\"name\":\"孙磊\",\"hasBtn\":true},{\"name\":\"张伟\",\"hasBtn\":true},{\"name\":\"徐涛\",\"hasBtn\":true},{\"name\":\"李娜\",\"hasBtn\":true},{\"name\":\"王芳\",\"hasBtn\":true},{\"name\":\"陈静\",\"hasBtn\":tru"
+    },
+    {
+      "id": "C02",
+      "desc": "点击成员行「评价」打开弹窗并锁定被评成员",
+      "pass": true,
+      "detail": "{\"openByRow\":\"ok\",\"evalDlg\":{\"text\":\"新增主观评价\\n被评人\\n\\n当前成员已锁定；不能评价本人。\\n\\n分数\\n\\n按评价时间归属到月/季/年；同一周期内最新一条为该成员当前主观分，历史评价保留。\\n\\n备注\\n取消\\n \\n确定提交\",\"values\":[\"UITEST被评人\",\"\"],\"hasTarget\":true,\"disabled\":true}}"
+    },
+    {
+      "id": "C03",
+      "desc": "团队负责人提交主观评价成功",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"evaluatedAt\":\"2026-12-23 11:09:22\",\"evaluateeName\":\"UITEST被评人\",\"evaluateePersonId\":\"2134968532012765184\",\"evaluatorName\":\"UITEST条线负责人\",\"evaluatorPersonId\":\"2134968531698192384\",\"id\":\"2135573451736485888\",\"remark\":\"UI 冒烟评价\",\"score\":88.5,\"statYear\":2026},\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "C04",
+      "desc": "提交后成员行展示当前周期最新主观分 88.50 与评分人",
+      "pass": true,
+      "detail": "{\"text\":\"U UITEST被评人 \\t 88.50 \\t 2026-12-23 11:09:23 \\t UITEST条线负责人 \\t 14 次 \\t UI 冒烟评价 \\t 评价\"}"
+    },
+    {
+      "id": "C05",
+      "desc": "主观评价成员总览支持月度/季度/年度且返回全部参评成员",
+      "pass": true,
+      "detail": "{\"m\":\"2026年12月\",\"q\":\"2026年第4季度\",\"n\":10}"
+    },
+    {
+      "id": "D01",
+      "desc": "条线负责人本人加分成功（证明选填）",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"amount\":1.5,\"direction\":1,\"directionDesc\":\"加分\",\"id\":\"2135573467951665152\",\"lineDeleted\":false,\"lineId\":\"2135573244172963840\",\"lineName\":\"UITEST条线\",\"memberName\":\"张伟\",\"memberPersonId\":\"1900000000000000001\",\"occurredAt\":\"2026-12-23 11:09:26\",\"operatorName\":\"张伟\",\"operatorPersonId\":\"1900000000000000001\",\"proofFiles\":[],\"proofText\":\"本人加分证明（选填）\",\"reason\":\"UI 冒烟加分\",\"revocable\":true,\"revokedAt\":null,\"revokedBy\":null,\"revokedByName\":null,\"revokedReason\":null,\"selfAdd\":true,\"signedScore\":1.5,\"statYear\":2026,\"status\":1,\"statusDesc\":\"有效\"},\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "D02",
+      "desc": "当前年度有效记录可撤销",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":null,\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "D03",
+      "desc": "记录中心可查询已撤销记录及撤销信息",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"list\":[{\"amount\":1.5,\"direction\":1,\"directionDesc\":\"加分\",\"id\":\"2135573467951665152\",\"lineDeleted\":false,\"lineId\":\"2135573244172963840\",\"lineName\":\"UITEST条线\",\"memberName\":\"张伟\",\"memb"
+    },
+    {
+      "id": "E01",
+      "desc": "系统管理员可就任意条线对成员加分（无绑定人员）",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"amount\":2,\"direction\":1,\"directionDesc\":\"加分\",\"id\":\"2135573468417232896\",\"lineDeleted\":false,\"lineId\":\"2135573244172963840\",\"lineName\":\"UITEST条线\",\"memberName\":\"UITEST被评人\",\"memberPersonId\":\"2134968532012765184\",\"occurredAt\":\"2026-12-23 11:09:26\",\"operatorName\":\"admin\",\"operatorPersonId\":\"admin\",\"proofFiles\":[],\"proofText\":\"文字证明\",\"reason\":\"管理员任意条线加分\",\"revocable\":true,\"revokedAt\":null,\"revokedBy\":null,\"revokedByName\":null,\"revokedReason\":null,\"selfAdd\":false,\"signedScore\":2,\"statYear\":2026,\"status\":1,\"statusDesc\":\"有效\"},\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "E02",
+      "desc": "团队负责人可就任意条线对成员减分",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":{\"amount\":1,\"direction\":2,\"directionDesc\":\"减分\",\"id\":\"2135573468555644928\",\"lineDeleted\":false,\"lineId\":\"2135573244172963840\",\"lineName\":\"UITEST条线\",\"memberName\":\"UITEST被评人\",\"memberPersonId\":\"2134968532012765184\",\"occurredAt\":\"2026-12-23 11:09:26\",\"operatorName\":\"UITEST条线负责人\",\"operatorPersonId\":\"2134968531698192384\",\"proofFiles\":[],\"proofText\":null,\"reason\":\"团队负责人任意条线减分\",\"revocable\":true,\"revokedAt\":null,\"revokedBy\":null,\"revokedByName\":null,\"revokedReason\":null,\"selfAdd\":false,\"signedScore\":-1,\"statYear\":2026,\"status\":1,\"statusDesc\":\"有效\"},\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "E03",
+      "desc": "系统管理员可撤销任意条线有效加减分记录",
+      "pass": true,
+      "detail": "{\"code\":200,\"data\":null,\"msg\":\"操作成功！\"}"
+    },
+    {
+      "id": "G01",
+      "desc": "全程控制台 0 报错",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H01",
+      "desc": "清理：测试维度删除、账号解绑、临时人员离场",
+      "pass": true,
+      "detail": "ok"
+    }
+  ],
+  "problems": []
+}

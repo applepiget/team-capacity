@@ -1,0 +1,305 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-07",
+  "grid": 24,
+  "strokeWidth": 1.5,
+  "groups": [
+    { "key": "module", "title": "模块与导航", "note": "一级菜单 20px（--icon-md）" },
+    { "key": "action", "title": "操作", "note": "按钮内 16px（--icon-sm），与文字间距 6px" },
+    { "key": "status", "title": "状态与流转", "note": "状态标识 16px，语义色由父级 color 决定" },
+    { "key": "feedback", "title": "提示", "note": "空态/提示条 20–24px" },
+    { "key": "dir", "title": "方向与排序", "note": "表格排序、分页箭头 16px" },
+    { "key": "table", "title": "表格与布局", "note": "列设置、拖拽手柄 16px" },
+    { "key": "auth", "title": "身份与权限", "note": "身份区与权限提示 16–20px" }
+  ],
+  "icons": {
+    "dashboard": {
+      "group": "module",
+      "label": "概览",
+      "tags": "dashboard 概览 首页 面板 仪表盘",
+      "body": "<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>"
+    },
+    "task": {
+      "group": "module",
+      "label": "任务",
+      "tags": "task 任务 清单 工单 剪贴板",
+      "body": "<rect x='4.5' y='4' width='15' height='16.5' rx='2'/><rect x='9' y='2.5' width='6' height='3.5' rx='1'/><path d='M8.5 11h7'/><path d='M8.5 15h4.5'/>"
+    },
+    "person": {
+      "group": "module",
+      "label": "人员",
+      "tags": "person 人员 用户 成员 单个 档案",
+      "body": "<circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c0-3.7 3.3-6 7.5-6s7.5 2.3 7.5 6'/>"
+    },
+    "people": {
+      "group": "module",
+      "label": "人员组",
+      "tags": "people 人员组 团队 多人 参与人",
+      "body": "<circle cx='9.5' cy='8' r='3'/><path d='M3.5 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3'/><path d='M16 5.2a3 3 0 0 1 0 5.7'/><path d='M17.5 14.3c2 .5 3.2 2.3 3.2 4.6'/>"
+    },
+    "capacity": {
+      "group": "module",
+      "label": "产能",
+      "tags": "capacity 产能 工时 柱状 统计 负载",
+      "body": "<path d='M3.5 20.5h17'/><rect x='6' y='13.5' width='3' height='7' rx='1'/><rect x='10.5' y='9' width='3' height='11.5' rx='1'/><rect x='15' y='4.5' width='3' height='16' rx='1'/>"
+    },
+    "config": {
+      "group": "module",
+      "label": "配置",
+      "tags": "config 配置 设置 参数 调节 滑块",
+      "body": "<path d='M3.5 7h3.3'/><circle cx='9' cy='7' r='2.2'/><path d='M11.2 7h9.3'/><path d='M3.5 12h9.9'/><circle cx='15.5' cy='12' r='2.2'/><path d='M17.7 12h2.8'/><path d='M3.5 17h2.3'/><circle cx='8' cy='17' r='2.2'/><path d='M10.2 17h10.3'/>"
+    },
+    "calendar": {
+      "group": "module",
+      "label": "日历",
+      "tags": "calendar 日历 日期 月份 排期",
+      "body": "<rect x='3.5' y='5' width='17' height='15.5' rx='2'/><path d='M3.5 10h17'/><path d='M8 3v4'/><path d='M16 3v4'/><circle cx='8' cy='14.2' r='.9'/><circle cx='12' cy='14.2' r='.9'/><circle cx='16' cy='14.2' r='.9'/>"
+    },
+    "exchange": {
+      "group": "module",
+      "label": "数据交换",
+      "tags": "exchange 交换 导入导出 同步 双向 箭头",
+      "body": "<path d='M4 8.5h13'/><path d='M13.5 5l3.5 3.5-3.5 3.5'/><path d='M20 15.5H7'/><path d='M10.5 12L7 15.5l3.5 3.5'/>"
+    },
+    "plus": {
+      "group": "action",
+      "label": "新建",
+      "tags": "plus add 新建 新增 添加 加号",
+      "body": "<path d='M12 4.5v15'/><path d='M4.5 12h15'/>"
+    },
+    "edit": {
+      "group": "action",
+      "label": "编辑",
+      "tags": "edit 编辑 修改 铅笔",
+      "body": "<path d='M4 20l.9-4.1L15.9 4.9a2.1 2.1 0 0 1 3 3L8 18.9z'/><path d='M13.9 6.9l3 3'/>"
+    },
+    "trash": {
+      "group": "action",
+      "label": "删除",
+      "tags": "trash delete 删除 移除 垃圾桶",
+      "body": "<path d='M4 6.5h16'/><path d='M9.5 6.5V4h5v2.5'/><path d='M6.5 6.5L7.5 20h9l1-13.5'/><path d='M10 10.5v6'/><path d='M14 10.5v6'/>"
+    },
+    "search": {
+      "group": "action",
+      "label": "搜索",
+      "tags": "search 搜索 查询 查找 放大镜",
+      "body": "<circle cx='11' cy='11' r='7'/><path d='M16.2 16.2L21 21'/>"
+    },
+    "filter": {
+      "group": "action",
+      "label": "筛选",
+      "tags": "filter 筛选 过滤 漏斗",
+      "body": "<path d='M3.5 5.5h17l-6.8 7.8v6.2L10.3 21v-7.7z'/>"
+    },
+    "refresh": {
+      "group": "action",
+      "label": "刷新",
+      "tags": "refresh 刷新 重新加载 循环 重试",
+      "body": "<path d='M20 12a8 8 0 1 1-2.3-5.7'/><path d='M20 4.5v4.5h-4'/>"
+    },
+    "download": {
+      "group": "action",
+      "label": "导出",
+      "tags": "download export 导出 下载 落地",
+      "body": "<path d='M12 3.5v11'/><path d='M8 11l4 4 4-4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/>"
+    },
+    "upload": {
+      "group": "action",
+      "label": "导入",
+      "tags": "upload import 导入 上传",
+      "body": "<path d='M12 15.5v-12'/><path d='M8 8l4-4 4 4'/><path d='M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2'/>"
+    },
+    "copy": {
+      "group": "action",
+      "label": "复制",
+      "tags": "copy 复制 拷贝 双页",
+      "body": "<rect x='9' y='9' width='11.5' height='11.5' rx='2'/><path d='M5.5 15.5H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h9A1.5 1.5 0 0 1 15.5 5v.5'/>"
+    },
+    "more": {
+      "group": "action",
+      "label": "更多",
+      "tags": "more 更多 省略 三点 菜单",
+      "body": "<circle cx='5.5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='18.5' cy='12' r='1.5'/>"
+    },
+    "close": {
+      "group": "action",
+      "label": "关闭",
+      "tags": "close 关闭 取消 叉 清除",
+      "body": "<path d='M6 6l12 12'/><path d='M18 6L6 18'/>"
+    },
+    "check": {
+      "group": "action",
+      "label": "确认",
+      "tags": "check 确认 勾 完成 通过",
+      "body": "<path d='M4.5 12.5l5 5L19.5 7'/>"
+    },
+    "play": {
+      "group": "status",
+      "label": "开始",
+      "tags": "play start 开始 进行中 启动 三角",
+      "body": "<path d='M8 4.8l11 7.2-11 7.2z'/>"
+    },
+    "pause": {
+      "group": "status",
+      "label": "暂停",
+      "tags": "pause 暂停 挂起 双竖",
+      "body": "<rect x='7.5' y='5' width='3.5' height='14' rx='1'/><rect x='13' y='5' width='3.5' height='14' rx='1'/>"
+    },
+    "done": {
+      "group": "status",
+      "label": "已完成",
+      "tags": "done success 完成 成功 对勾 圆",
+      "body": "<circle cx='12' cy='12' r='8.5'/><path d='M8 12.3l2.6 2.6L16 9.5'/>"
+    },
+    "undo": {
+      "group": "status",
+      "label": "重开",
+      "tags": "undo revert 重开 回退 撤销 退回",
+      "body": "<path d='M9.5 14.5L5 10l4.5-4.5'/><path d='M5 10h9a5 5 0 0 1 0 10h-3'/>"
+    },
+    "ban": {
+      "group": "status",
+      "label": "阻塞",
+      "tags": "ban block 阻塞 禁止 驳回 暂停",
+      "body": "<circle cx='12' cy='12' r='8.5'/><path d='M6 6l12 12'/>"
+    },
+    "flag": {
+      "group": "status",
+      "label": "里程碑",
+      "tags": "flag milestone 里程碑 旗 节点",
+      "body": "<path d='M5.5 21V4'/><path d='M5.5 5h10.5l-2 3.2 2 3.3H5.5'/>"
+    },
+    "clock": {
+      "group": "status",
+      "label": "待处理",
+      "tags": "clock 时间 待处理 超期 时钟",
+      "body": "<circle cx='12' cy='12' r='8.5'/><path d='M12 7v5.2l3.4 2'/>"
+    },
+    "spin": {
+      "group": "status",
+      "label": "加载中",
+      "tags": "loading spin 加载 进行 旋转",
+      "body": "<path d='M12 3.5A8.5 8.5 0 1 1 3.5 12'/>"
+    },
+    "info": {
+      "group": "feedback",
+      "label": "提示",
+      "tags": "info 提示 说明 信息",
+      "body": "<circle cx='12' cy='12' r='8.5'/><path d='M12 11.2v5.3'/><circle cx='12' cy='7.8' r='.9'/>"
+    },
+    "alert": {
+      "group": "feedback",
+      "label": "警告",
+      "tags": "alert warning 警告 注意 预警 三角",
+      "body": "<path d='M12 4L21 19.5H3z'/><path d='M12 9.5v4.2'/><circle cx='12' cy='16.6' r='.9'/>"
+    },
+    "error": {
+      "group": "feedback",
+      "label": "错误",
+      "tags": "error fail 错误 失败 异常 叉",
+      "body": "<circle cx='12' cy='12' r='8.5'/><path d='M9 9l6 6'/><path d='M15 9l-6 6'/>"
+    },
+    "arrow-up": {
+      "group": "dir",
+      "label": "向上",
+      "tags": "arrow up 上 升序 箭头",
+      "body": "<path d='M12 20V4'/><path d='M6 10l6-6 6 6'/>"
+    },
+    "arrow-down": {
+      "group": "dir",
+      "label": "向下",
+      "tags": "arrow down 下 降序 箭头",
+      "body": "<path d='M12 4v16'/><path d='M6 14l6 6 6-6'/>"
+    },
+    "arrow-left": {
+      "group": "dir",
+      "label": "向左",
+      "tags": "arrow left 左 返回 箭头",
+      "body": "<path d='M20 12H4'/><path d='M10 6l-6 6 6 6'/>"
+    },
+    "arrow-right": {
+      "group": "dir",
+      "label": "向右",
+      "tags": "arrow right 右 前进 箭头",
+      "body": "<path d='M4 12h16'/><path d='M14 6l6 6-6 6'/>"
+    },
+    "chevron-down": {
+      "group": "dir",
+      "label": "展开",
+      "tags": "chevron down 展开 下拉 折叠 尖角",
+      "body": "<path d='M6 9.5l6 6 6-6'/>"
+    },
+    "chevron-up": {
+      "group": "dir",
+      "label": "收起",
+      "tags": "chevron up 收起 向上 尖角",
+      "body": "<path d='M6 14.5l6-6 6 6'/>"
+    },
+    "chevron-left": {
+      "group": "dir",
+      "label": "左尖角",
+      "tags": "chevron left 左 上一页 尖角",
+      "body": "<path d='M14.5 6l-6 6 6 6'/>"
+    },
+    "chevron-right": {
+      "group": "dir",
+      "label": "右尖角",
+      "tags": "chevron right 右 下一页 尖角",
+      "body": "<path d='M9.5 6l6 6-6 6'/>"
+    },
+    "sort": {
+      "group": "dir",
+      "label": "排序",
+      "tags": "sort 排序 升降 序列",
+      "body": "<path d='M7 4.5v15'/><path d='M3.5 16L7 19.5 10.5 16'/><path d='M14 5.5h6'/><path d='M14 10.5h4.5'/><path d='M14 15.5h3'/>"
+    },
+    "column": {
+      "group": "table",
+      "label": "列设置",
+      "tags": "column 列 表格 分栏 布局",
+      "body": "<rect x='3.5' y='4.5' width='17' height='15' rx='2'/><path d='M9.2 4.5v15'/><path d='M14.8 4.5v15'/>"
+    },
+    "eye": {
+      "group": "table",
+      "label": "查看",
+      "tags": "eye view 查看 详情 眼睛",
+      "body": "<path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/>"
+    },
+    "eye-off": {
+      "group": "table",
+      "label": "隐藏",
+      "tags": "eye off hide 隐藏 不可见 关闭",
+      "body": "<path d='M2.5 12c2.3-3.6 5.4-5.5 9.5-5.5s7.2 1.9 9.5 5.5c-2.3 3.6-5.4 5.5-9.5 5.5S4.8 15.6 2.5 12z'/><circle cx='12' cy='12' r='2.8'/><path d='M4 4l16 16'/>"
+    },
+    "drag": {
+      "group": "table",
+      "label": "拖拽",
+      "tags": "drag 拖拽 排序 手柄 移动",
+      "body": "<circle cx='9' cy='6' r='1.5'/><circle cx='15' cy='6' r='1.5'/><circle cx='9' cy='12' r='1.5'/><circle cx='15' cy='12' r='1.5'/><circle cx='9' cy='18' r='1.5'/><circle cx='15' cy='18' r='1.5'/>"
+    },
+    "shield": {
+      "group": "auth",
+      "label": "权限",
+      "tags": "shield 权限 角色 安全 保护 盾",
+      "body": "<path d='M12 3.2l7 2.6v6.1c0 4-2.8 7.1-7 8.9-4.2-1.8-7-4.9-7-8.9V5.8z'/><path d='M9 12l2.2 2.2L15.5 10'/>"
+    },
+    "logout": {
+      "group": "auth",
+      "label": "退出",
+      "tags": "logout exit 退出 登出 离开",
+      "body": "<path d='M14 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14'/><path d='M17 8.5l3.5 3.5-3.5 3.5'/><path d='M20.5 12H10'/>"
+    },
+    "key": {
+      "group": "auth",
+      "label": "令牌",
+      "tags": "key token 令牌 密钥 钥匙",
+      "body": "<circle cx='8' cy='8' r='4.2'/><path d='M11 11l8.5 8.5'/><path d='M16.5 16.5l2-2'/><path d='M19 19l2-2'/>"
+    },
+    "lock": {
+      "group": "auth",
+      "label": "锁定",
+      "tags": "lock 锁定 只读 禁止修改",
+      "body": "<rect x='4.5' y='10.5' width='15' height='10' rx='2'/><path d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/><circle cx='12' cy='15.5' r='1.2'/>"
+    }
+  }
+}
